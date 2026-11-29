@@ -501,31 +501,75 @@ const PROPS: Dictionary = {
 	},
 	&"report_pair": {
 		"name": "Two reports", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"two_reports", "from_era": 7,
+		"kind": Kind.ACHIEVEMENT, "key": &"two_reports", "from_era": 7, "until_era": 8,
 		"replaced_by": &"correction_sheets",
 	},
 	&"reference_rules": {
 		"name": "Checked rules", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"rule_that_agrees", "from_era": 7,
+		"kind": Kind.ACHIEVEMENT, "key": &"rule_that_agrees", "from_era": 7, "until_era": 8,
 		"replaced_by": [&"method_diagram", &"trial_trays", &"pattern_jig"],
 	},
 	&"method_diagram": {
 		"name": "The method, drawn out", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"method_in_other_hands", "from_era": 7,
+		"kind": Kind.ACHIEVEMENT, "key": &"method_in_other_hands", "from_era": 7, "until_era": 8,
 		"replaced_by": [&"trial_trays", &"pattern_jig"],
 	},
 	&"trial_trays": {
 		"name": "Two trial trays", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"a_fair_trial", "from_era": 7,
+		"kind": Kind.ACHIEVEMENT, "key": &"a_fair_trial", "from_era": 7, "until_era": 8,
 		"replaced_by": &"pattern_jig",
 	},
 	&"correction_sheets": {
 		"name": "Old and corrected sheets", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"correction_in_the_open", "from_era": 7,
+		"kind": Kind.ACHIEVEMENT, "key": &"correction_in_the_open", "from_era": 7, "until_era": 8,
 	},
 	&"pattern_jig": {
 		"name": "The jig and its pattern", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"pattern_that_travels", "from_era": 7,
+		"kind": Kind.ACHIEVEMENT, "key": &"pattern_that_travels", "from_era": 7, "until_era": 8,
+	},
+	&"pattern_shop": {
+		"name": "Pattern Shop", "at_x": -384.0, "z": 66, "place": &"west_village",
+		"kind": Kind.ACHIEVEMENT, "key": &"part_from_another_bench", "from_era": 8,
+	},
+	&"dispatch_shed": {
+		"name": "Dispatch Shed", "at_x": -384.0, "z": 66, "place": &"west_village",
+		"kind": Kind.ACHIEVEMENT, "key": &"crate_that_finds_its_way", "from_era": 8,
+	},
+	&"wood_master": {
+		"name": "Wooden master", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.FLAG, "key": &"path_turn_patterns", "from_era": 8,
+	},
+	&"iron_collars": {
+		"name": "Iron collars", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.FLAG, "key": &"path_turn_fittings", "from_era": 8, "alt_of": &"wood_master",
+	},
+	&"turned_sample": {
+		"name": "The first turned sample", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.ACHIEVEMENT, "key": &"first_spin", "from_era": 8, "replaced_by": &"paired_parts",
+	},
+	&"paired_parts": {
+		"name": "Matching parts", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.ACHIEVEMENT, "key": &"part_from_another_bench", "from_era": 8,
+		"replaced_by": &"shared_tools",
+	},
+	&"shared_tools": {
+		"name": "Shared tool rack", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.ACHIEVEMENT, "key": &"room_at_the_bench", "from_era": 8,
+		"replaced_by": &"sample_row",
+	},
+	&"sample_row": {
+		"name": "A row of checked samples", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.ACHIEVEMENT, "key": &"batch_to_compare", "from_era": 8,
+		"replaced_by": &"labelled_crate",
+	},
+	&"labelled_crate": {
+		"name": "The labelled crate", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.ACHIEVEMENT, "key": &"crate_that_finds_its_way", "from_era": 8,
+		"replaced_by": &"lighting_plan",
+	},
+	&"lighting_plan": {
+		"name": "Sketches of two rooms", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.ACHIEVEMENT, "key": &"power_beyond_the_bench", "from_era": 8,
 	},
 }
 

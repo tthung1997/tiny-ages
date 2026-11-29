@@ -9,8 +9,8 @@ const MAX_OVERLAP: float = 0.25
 const PAGE_BUDGET: Dictionary = {-1: 14, 0: 9, 1: 8}
 ## An age may hold more on a page when it is that age's character to (docs/ages.md, flexible density per age):
 ## the Classical Age's east shore adds a theatre and a harbour in place of the ship.
-const PAGE_BUDGET_BY_ERA: Dictionary = {4: {1: 9}, 5: {1: 9}, 6: {1: 9}, 7: {1: 9}}
-const LAST_ERA: int = 7
+const PAGE_BUDGET_BY_ERA: Dictionary = {4: {1: 9}, 5: {1: 9}, 6: {1: 9}, 7: {1: 9}, 8: {1: 9}}
+const LAST_ERA: int = VillagerOutfit.INDUSTRIAL_ERA
 ## The cave's own dressing shown at once (the pennant).
 const MAX_CAVE_DRESSING: int = 1
 
@@ -349,6 +349,26 @@ func test_observatory_displays_replace_old_dressing_instead_of_stacking() -> voi
 	assert_false(SceneProps.is_shown(&"trial_trays", world))
 	assert_true(SceneProps.is_shown(&"correction_sheets", world))
 	assert_true(SceneProps.is_shown(&"pattern_jig", world))
+
+
+func test_industrial_bench_shows_the_turn_choice_and_only_the_latest_proof() -> void:
+	var world: WorldState = _empty_world(8)
+	world.flags[&"path_turn_patterns"] = true
+	world.achievements.append_array([&"pattern_that_travels", &"correction_in_the_open"])
+	assert_false(SceneProps.is_shown(&"pattern_jig", world))
+	assert_false(SceneProps.is_shown(&"correction_sheets", world))
+	assert_false(SceneProps.is_shown(&"iron_collars", world))
+	for id: StringName in [
+		&"first_spin", &"part_from_another_bench", &"room_at_the_bench", &"batch_to_compare",
+		&"crate_that_finds_its_way", &"power_beyond_the_bench",
+	]:
+		world.achievements.append(id)
+	assert_true(SceneProps.is_shown(&"wood_master", world))
+	assert_true(SceneProps.is_shown(&"lighting_plan", world))
+	for prop: StringName in [
+		&"turned_sample", &"paired_parts", &"shared_tools", &"sample_row", &"labelled_crate",
+	]:
+		assert_false(SceneProps.is_shown(prop, world), String(prop))
 
 
 func test_every_age_after_the_cave_draws_its_own_signature_building() -> void:

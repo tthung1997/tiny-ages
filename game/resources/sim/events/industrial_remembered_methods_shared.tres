@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_c0hrh"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_7x0jr"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_ixfwa"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_a4gad"]
+
+[sub_resource type="Resource" id="Resource_gl25s"]
+script = ExtResource("2_7x0jr")
+text = "A maker unfolded the old jig pattern beside the flywheel."
+
+[sub_resource type="Resource" id="Resource_084if"]
+script = ExtResource("3_ixfwa")
+kind = 8
+amount = 8
+
+[sub_resource type="Resource" id="Resource_13my6"]
+script = ExtResource("3_ixfwa")
+key = &"methods_shared"
+
+[resource]
+script = ExtResource("4_a4gad")
+id = &"industrial_remembered_methods_shared"
+title = "A quiet moment"
+category = &"nature"
+requires = Array[ExtResource("3_ixfwa")]([SubResource("Resource_084if"), SubResource("Resource_13my6")])
+chance_per_tick = 0.002
+once = true
+cooldown_ticks = 360
+effects = Array[ExtResource("2_7x0jr")]([SubResource("Resource_gl25s")])

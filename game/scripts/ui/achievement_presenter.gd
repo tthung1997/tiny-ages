@@ -20,11 +20,13 @@ const ICON_ORDER: Array[StringName] = [
 	&"fair_of_pages", &"notebook_of_questions",
 	&"two_reports", &"rule_that_agrees", &"method_in_other_hands", &"a_fair_trial",
 	&"correction_in_the_open", &"pattern_that_travels",
+	&"first_spin", &"part_from_another_bench", &"room_at_the_bench", &"batch_to_compare",
+	&"crate_that_finds_its_way", &"power_beyond_the_bench",
 ]
 const ICONS_PATH: String = "res://assets/ui/achievements.png"
 const CELL: Vector2i = Vector2i(20, 20)
 ## Shown for an achievement with no icon of its own: the cell after the last one in `ICON_ORDER`.
-const GENERIC_ICON: int = 51
+const GENERIC_ICON: int = 57
 
 
 class Badge:

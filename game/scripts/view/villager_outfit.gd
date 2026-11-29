@@ -19,11 +19,13 @@ const DOUBLET: StringName = &"doublet"
 const SHOW_COAT: StringName = &"show_coat"
 const WAISTCOAT: StringName = &"waistcoat"
 const WORK_COAT: StringName = &"work_coat"
+const WORK_JACKET: StringName = &"work_jacket"
+const ROLLED_JACKET: StringName = &"rolled_jacket"
 
 ## Every outfit, simplest first: each falls back to the one before it if its art is missing.
 const ORDER: Array[StringName] = [
 	FUR, FIELD, WOVEN, TOWN, BRONZE, CHECKED, IRON, LINEN, CIVIC, HOOD, GUILD, DOUBLET, SHOW_COAT,
-	WAISTCOAT, WORK_COAT,
+	WAISTCOAT, WORK_COAT, WORK_JACKET, ROLLED_JACKET,
 ]
 
 const SETTLED_ERA: int = 1
@@ -33,6 +35,7 @@ const CLASSICAL_ERA: int = 4
 const MEDIEVAL_ERA: int = 5
 const RENAISSANCE_ERA: int = 6
 const ENLIGHTENMENT_ERA: int = 7
+const INDUSTRIAL_ERA: int = 8
 const WOVEN_ACHIEVEMENT: StringName = &"woven_cloth"
 const BRONZE_ACHIEVEMENT: StringName = &"first_casting"
 const IRON_ACHIEVEMENT: StringName = &"first_bloom"
@@ -56,10 +59,12 @@ const DIRS: Dictionary = {
 	SHOW_COAT: "res://assets/world/renaissance/villagers/show_coat/",
 	WAISTCOAT: "res://assets/world/enlightenment/villagers/waistcoat/",
 	WORK_COAT: "res://assets/world/enlightenment/villagers/work_coat/",
+	WORK_JACKET: "res://assets/world/industrial/villagers/work_jacket/",
+	ROLLED_JACKET: "res://assets/world/industrial/villagers/rolled_jacket/",
 }
 
 
-## The finest outfit the world has earned: long coats in the Enlightenment;
+## The finest outfit the world has earned: work jackets in Industrial; long coats in Enlightenment;
 ## a doublet or show coat in the Renaissance;
 ## the hood or guild cape in the Medieval Age; a mantle
 ## once the Square is earned in the
@@ -69,6 +74,8 @@ const DIRS: Dictionary = {
 ## the cloth is woven in the Settled Age or later, field clothes from the turn of the Settled Age,
 ## else furs.
 static func for_world(world: WorldState) -> StringName:
+	if world.era_order >= INDUSTRIAL_ERA:
+		return ROLLED_JACKET if world.has_achievement(&"room_at_the_bench") else WORK_JACKET
 	if world.era_order >= ENLIGHTENMENT_ERA:
 		return WORK_COAT if world.has_achievement(&"method_in_other_hands") else WAISTCOAT
 	if world.era_order >= RENAISSANCE_ERA:

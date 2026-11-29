@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_p6td5"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_j130j"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_p1mtk"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_0d3bf"]
+
+[sub_resource type="Resource" id="Resource_1qkot"]
+script = ExtResource("2_j130j")
+kind = 1
+key = &"industrial_part_from_another_bench_ask_neighbours_1"
+
+[sub_resource type="Resource" id="Resource_2o54a"]
+script = ExtResource("2_j130j")
+kind = 10
+key = &"part_from_another_bench"
+text = "A Part from Another Bench"
+
+[sub_resource type="Resource" id="Resource_mu6jy"]
+script = ExtResource("2_j130j")
+text = "The visitor put a piece in the home jig and the clamp closed as usual."
+
+[sub_resource type="Resource" id="Resource_uyhds"]
+script = ExtResource("1_p6td5")
+id = &"industrial_part_from_another_bench_ask_neighbours_1"
+label = "Try the visitor's part in our jig"
+effects = Array[ExtResource("2_j130j")]([SubResource("Resource_1qkot"), SubResource("Resource_2o54a"), SubResource("Resource_mu6jy")])
+
+[sub_resource type="Resource" id="Resource_mho5a"]
+script = ExtResource("2_j130j")
+kind = 1
+key = &"industrial_part_from_another_bench_ask_neighbours_3"
+
+[sub_resource type="Resource" id="Resource_k8hp3"]
+script = ExtResource("2_j130j")
+kind = 10
+key = &"part_from_another_bench"
+text = "A Part from Another Bench"
+
+[sub_resource type="Resource" id="Resource_vscvv"]
+script = ExtResource("2_j130j")
+text = "The sample came back with a note: it had fitted their stand, too."
+
+[sub_resource type="Resource" id="Resource_jaatp"]
+script = ExtResource("1_p6td5")
+id = &"industrial_part_from_another_bench_ask_neighbours_3"
+label = "Send a matching sample back west"
+effects = Array[ExtResource("2_j130j")]([SubResource("Resource_mho5a"), SubResource("Resource_k8hp3"), SubResource("Resource_vscvv")])
+
+[sub_resource type="Resource" id="Resource_kf384"]
+script = ExtResource("3_p1mtk")
+kind = 8
+amount = 8
+
+[sub_resource type="Resource" id="Resource_j7wcj"]
+script = ExtResource("3_p1mtk")
+kind = 11
+amount = 72
+
+[sub_resource type="Resource" id="Resource_6scws"]
+script = ExtResource("3_p1mtk")
+kind = 9
+key = &"part_from_another_bench"
+negate = true
+
+[sub_resource type="Resource" id="Resource_im416"]
+script = ExtResource("3_p1mtk")
+kind = 9
+key = &"first_spin"
+
+[sub_resource type="Resource" id="Resource_0dgy2"]
+script = ExtResource("3_p1mtk")
+key = &"ask_neighbours"
+
+[resource]
+script = ExtResource("4_0d3bf")
+id = &"industrial_part_from_another_bench_ask_neighbours"
+title = "A Part from Another Bench"
+body = "Two makers worked from the same measurements. How should they check the fit?"
+category = &"settlement"
+requires = Array[ExtResource("3_p1mtk")]([SubResource("Resource_kf384"), SubResource("Resource_j7wcj"), SubResource("Resource_6scws"), SubResource("Resource_im416"), SubResource("Resource_0dgy2")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_p6td5")]([SubResource("Resource_uyhds"), SubResource("Resource_jaatp")])

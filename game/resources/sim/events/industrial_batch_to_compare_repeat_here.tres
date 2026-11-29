@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_ruih0"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_0g4po"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_mk12b"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_f1r64"]
+
+[sub_resource type="Resource" id="Resource_qh3df"]
+script = ExtResource("2_0g4po")
+kind = 1
+key = &"industrial_batch_to_compare_repeat_here_1"
+
+[sub_resource type="Resource" id="Resource_fuej7"]
+script = ExtResource("2_0g4po")
+kind = 10
+key = &"batch_to_compare"
+text = "A Batch to Compare"
+
+[sub_resource type="Resource" id="Resource_8qyxx"]
+script = ExtResource("2_0g4po")
+text = "The second row matched the first. Someone wrote the setting beside both."
+
+[sub_resource type="Resource" id="Resource_m5ohj"]
+script = ExtResource("1_ruih0")
+id = &"industrial_batch_to_compare_repeat_here_1"
+label = "Make another row at the same setting"
+effects = Array[ExtResource("2_0g4po")]([SubResource("Resource_qh3df"), SubResource("Resource_fuej7"), SubResource("Resource_8qyxx")])
+
+[sub_resource type="Resource" id="Resource_ok3nb"]
+script = ExtResource("2_0g4po")
+kind = 1
+key = &"industrial_batch_to_compare_repeat_here_3"
+
+[sub_resource type="Resource" id="Resource_s3fux"]
+script = ExtResource("2_0g4po")
+kind = 10
+key = &"batch_to_compare"
+text = "A Batch to Compare"
+
+[sub_resource type="Resource" id="Resource_ahi5r"]
+script = ExtResource("2_0g4po")
+text = "The first and last fitted the same gauge. Both stayed on the shelf."
+
+[sub_resource type="Resource" id="Resource_21qey"]
+script = ExtResource("1_ruih0")
+id = &"industrial_batch_to_compare_repeat_here_3"
+label = "Recheck the first sample beside the last"
+effects = Array[ExtResource("2_0g4po")]([SubResource("Resource_ok3nb"), SubResource("Resource_s3fux"), SubResource("Resource_ahi5r")])
+
+[sub_resource type="Resource" id="Resource_qkxdc"]
+script = ExtResource("3_mk12b")
+kind = 8
+amount = 8
+
+[sub_resource type="Resource" id="Resource_1j8xm"]
+script = ExtResource("3_mk12b")
+kind = 11
+amount = 180
+
+[sub_resource type="Resource" id="Resource_ughu2"]
+script = ExtResource("3_mk12b")
+kind = 9
+key = &"batch_to_compare"
+negate = true
+
+[sub_resource type="Resource" id="Resource_4ncxt"]
+script = ExtResource("3_mk12b")
+kind = 9
+key = &"room_at_the_bench"
+
+[sub_resource type="Resource" id="Resource_bcr0e"]
+script = ExtResource("3_mk12b")
+key = &"repeat_here"
+
+[resource]
+script = ExtResource("4_f1r64")
+id = &"industrial_batch_to_compare_repeat_here"
+title = "A Batch to Compare"
+body = "A row of pieces has come off the bench. Which ones should the makers compare?"
+category = &"settlement"
+requires = Array[ExtResource("3_mk12b")]([SubResource("Resource_qkxdc"), SubResource("Resource_1j8xm"), SubResource("Resource_ughu2"), SubResource("Resource_4ncxt"), SubResource("Resource_bcr0e")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_ruih0")]([SubResource("Resource_m5ohj"), SubResource("Resource_21qey")])

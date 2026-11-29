@@ -75,7 +75,7 @@ func test_common_roads_wait_and_hand_off_without_any_optional_content() -> void:
 	sim.world.tick = sim.world.era_started_tick + 8640
 	EraSystem.new().step(sim)
 	assert_eq(sim.world.era, &"enlightenment")
-	assert_true(sim.content.next_era(sim.world.era_order) == null)
+	assert_true(SimFixture.pending_for(sim, &"what_shall_it_turn") != null)
 
 
 func test_both_answers_on_each_road_earn_the_milestone() -> void:

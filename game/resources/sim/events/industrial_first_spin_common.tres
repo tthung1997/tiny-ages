@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_t2hee"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_gc2xk"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_t0myk"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_74o1n"]
+
+[sub_resource type="Resource" id="Resource_bkyuw"]
+script = ExtResource("2_gc2xk")
+kind = 1
+key = &"industrial_first_spin_common_1"
+
+[sub_resource type="Resource" id="Resource_3kurs"]
+script = ExtResource("2_gc2xk")
+kind = 10
+key = &"first_spin"
+text = "The First Spin"
+
+[sub_resource type="Resource" id="Resource_tr851"]
+script = ExtResource("2_gc2xk")
+text = "The maker held the first piece to the gauge. No light showed in the gap."
+
+[sub_resource type="Resource" id="Resource_k8amu"]
+script = ExtResource("1_t2hee")
+id = &"industrial_first_spin_common_1"
+label = "Compare the piece with the master gauge"
+effects = Array[ExtResource("2_gc2xk")]([SubResource("Resource_bkyuw"), SubResource("Resource_3kurs"), SubResource("Resource_tr851")])
+
+[sub_resource type="Resource" id="Resource_prnwq"]
+script = ExtResource("2_gc2xk")
+kind = 1
+key = &"industrial_first_spin_common_3"
+
+[sub_resource type="Resource" id="Resource_xslka"]
+script = ExtResource("2_gc2xk")
+kind = 10
+key = &"first_spin"
+text = "The First Spin"
+
+[sub_resource type="Resource" id="Resource_2hpd4"]
+script = ExtResource("2_gc2xk")
+text = "The piece slipped straight into the socket. Someone tried it again to be sure."
+
+[sub_resource type="Resource" id="Resource_6ybcg"]
+script = ExtResource("1_t2hee")
+id = &"industrial_first_spin_common_3"
+label = "Try the piece in a spare socket"
+effects = Array[ExtResource("2_gc2xk")]([SubResource("Resource_prnwq"), SubResource("Resource_xslka"), SubResource("Resource_2hpd4")])
+
+[sub_resource type="Resource" id="Resource_t8tb2"]
+script = ExtResource("3_t0myk")
+kind = 8
+amount = 8
+
+[sub_resource type="Resource" id="Resource_62prl"]
+script = ExtResource("3_t0myk")
+kind = 11
+amount = 60
+
+[sub_resource type="Resource" id="Resource_hbb20"]
+script = ExtResource("3_t0myk")
+kind = 9
+key = &"first_spin"
+negate = true
+
+[resource]
+script = ExtResource("4_74o1n")
+id = &"industrial_first_spin_common"
+title = "The First Spin"
+body = "The engine can turn the tool while a maker guides it. What should the bench try?"
+category = &"settlement"
+requires = Array[ExtResource("3_t0myk")]([SubResource("Resource_t8tb2"), SubResource("Resource_62prl"), SubResource("Resource_hbb20")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_t2hee")]([SubResource("Resource_k8amu"), SubResource("Resource_6ybcg")])

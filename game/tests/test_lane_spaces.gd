@@ -3,7 +3,7 @@ extends McpTestSuite
 ## piece goes in the free space nearest the hall and keeps it, restricted ground takes only what
 ## belongs there, a full lane hides the lowest rank, and none of it touches the simulation.
 
-const LAST_ERA: int = 7
+const LAST_ERA: int = VillagerOutfit.INDUSTRIAL_ERA
 const SAVE_PATH: String = "user://test_lane_save.tres"
 ## The first age each building can stand in (the sim gates them by milestone; the view does not).
 const BUILDING_ERA: Dictionary = {
@@ -133,6 +133,33 @@ func test_enlightenment_scenery_uses_home_spaces_without_moving_older_buildings(
 		assert_true(WorldLayout.piece_path(id, 7).contains("/enlightenment/"), String(id))
 	for id: StringName in [&"building_hut", &"building_granary", &"building_quay", &"map_house"]:
 		assert_eq(WorldLayout.piece_path(id, 7), WorldLayout.piece_path(id, 6), String(id))
+
+
+func test_industrial_scenery_uses_home_slots_and_redraws_preserve_existing_slots() -> void:
+	for crowded: bool in [false, true]:
+		var world: WorldState = _full_world(7, false) if crowded else _world(7, false)
+		_build(world, &"smithy")
+		_build(world, &"granary")
+		var before: LaneLayout = LanePlacer.place(world)
+		world.era_order = 8
+		var turn: LaneLayout = LanePlacer.place(world)
+		assert_false(turn.is_placed(&"pattern_shop"))
+		assert_false(turn.is_placed(&"dispatch_shed"))
+		world.achievements.append_array([&"part_from_another_bench", &"crate_that_finds_its_way"])
+		var earned: LaneLayout = LanePlacer.place(world)
+		for key: StringName in before.starts:
+			if LanePieces.is_essential(key):
+				assert_eq(earned.starts.get(key), before.starts.get(key), String(key))
+		for id: StringName in [&"pattern_shop", &"dispatch_shed"]:
+			assert_true(SceneProps.is_shown(id, world))
+			if not crowded:
+				assert_true(earned.is_placed(id), String(id))
+			if earned.is_placed(id):
+				assert_true(earned.center_x(id) < float(LaneSpaces.RIVER_FROM), String(id))
+	for id: StringName in [&"building_smithy", &"building_granary"]:
+		assert_true(WorldLayout.piece_path(id, 8).contains("/industrial/"), String(id))
+	for id: StringName in [&"instrument_shop", &"trial_house", &"building_field", &"tended_water_court"]:
+		assert_eq(WorldLayout.piece_path(id, 8), WorldLayout.piece_path(id, 7), String(id))
 
 
 func teardown() -> void:

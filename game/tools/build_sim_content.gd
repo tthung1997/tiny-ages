@@ -14,6 +14,7 @@ const CLASSICAL: int = 4
 const MEDIEVAL: int = 5
 const RENAISSANCE: int = 6
 const ENLIGHTENMENT: int = 7
+const INDUSTRIAL: int = 8
 ## Game days (72 per real day, see SimConfig) before each Cave Age milestone can happen, so the
 ## five-day age is spread out instead of finished in an afternoon. Fire is not staged: it is the
 ## opening. This is one table so the pace can be retuned in one place.
@@ -292,8 +293,17 @@ func _eras() -> Array[EraDef]:
 	))
 	enlightenment.min_ticks_in_previous_era = 8640
 	enlightenment.turn_event = &"two_reports_one_question"
+	var industrial: EraDef = _era(&"industrial", "Industrial Age", INDUSTRIAL)
+	industrial.description = "A powered bench, matching parts, and work shared between towns."
+	industrial.intro_text = "The engine turned the tool. A maker kept both hands on the work."
+	industrial.housing = 14
+	industrial.required_achievements.assign(ENLIGHTENMENT_MILESTONES.map(func(spec: Array):
+		return spec[0]
+	))
+	industrial.min_ticks_in_previous_era = 8640
+	industrial.turn_event = &"what_shall_it_turn"
 	var eras: Array[EraDef] = [
-		cave, settled, bronze, iron, classical, medieval, renaissance, enlightenment,
+		cave, settled, bronze, iron, classical, medieval, renaissance, enlightenment, industrial,
 	]
 	_set_profiles(eras)
 	return eras
@@ -313,6 +323,7 @@ const PROFILES: Array[Dictionary] = [
 	{"id": &"medieval", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
 	{"id": &"renaissance", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
 	{"id": &"enlightenment", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
+	{"id": &"industrial", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
 ]
 
 
@@ -450,6 +461,7 @@ func _events() -> Array[EventDef]:
 	events.append_array(_medieval_events())
 	events.append_array(_renaissance_events())
 	events.append_array(_enlightenment_events())
+	events.append_array(_industrial_events())
 	return events
 
 
@@ -9234,6 +9246,113 @@ func _enlightenment_events() -> Array[EventDef]:
 		var event: EventDef = _ambient(id, memory[1])
 		event.requires = _conds([
 			_cond(SimCondition.Kind.ERA_AT_LEAST, &"", ENLIGHTENMENT), _flag_set(memory[0]),
+		])
+		event.chance_per_tick = CLASSICAL_AMBIENT_CHANCE
+		event.once = true
+		events.append(event)
+	return events
+
+
+const INDUSTRIAL_MILESTONES: Array[Array] = [
+	[&"first_spin", "The First Spin", 24, 60, [],
+		"The engine can turn the tool while a maker guides it. What should the bench try?", [
+		[&"path_turn_patterns", "Turn a master for a handle",
+			"The new handle slid into the old gauge without needing a knife.",
+			"Turn a master for a spool",
+			"Two spools came off the bench the same width."],
+		[&"path_turn_fittings", "Turn a collar for the cart",
+			"The collar slipped into the spare hub without a touch of the file.",
+			"Turn a collar for the bench",
+			"The collar held the next piece exactly where the old one had."],
+		[&"", "Compare the piece with the master gauge",
+			"The maker held the first piece to the gauge. No light showed in the gap.",
+			"Try the piece in a spare socket",
+			"The piece slipped straight into the socket. Someone tried it again to be sure."],
+	]],
+	[&"part_from_another_bench", "A Part from Another Bench", 72, 108, [&"first_spin"],
+		"Two makers worked from the same measurements. How should they check the fit?", [
+		[&"ask_neighbours", "Try the visitor's part in our jig",
+			"The visitor put a piece in the home jig and the clamp closed as usual.",
+			"Send a matching sample back west",
+			"The sample came back with a note: it had fitted their stand, too."],
+		[&"", "Swap two locally made parts",
+			"Each maker fitted the other's piece without touching it with a file.",
+			"Check both parts against one gauge",
+			"Both pieces passed the same gauge. The patternmakers set them out together."],
+	]],
+	[&"room_at_the_bench", "Room at the Bench", 126, 162, [&"part_from_another_bench"],
+		"More makers want to use the bench. What would make taking turns easier?", [
+		[&"guild_ribbon", "Mark where finished work goes",
+			"The old ribbon marked a tray so nobody had to guess which pieces were finished.",
+			"Mark where the next maker takes over",
+			"The ribbon marked the handover spot. The apprentice knew where to stand."],
+		[&"", "Group work that uses the same setup",
+			"The maker left the jig in place for the next pair of hands.",
+			"Keep the setup for the next maker's turn",
+			"The next maker learned the setting by trying it before anything moved."],
+	]],
+	[&"batch_to_compare", "A Batch to Compare", 180, 216, [&"room_at_the_bench"],
+		"A row of pieces has come off the bench. Which ones should the makers compare?", [
+		[&"repeat_here", "Make another row at the same setting",
+			"The second row matched the first. Someone wrote the setting beside both.",
+			"Recheck the first sample beside the last",
+			"The first and last fitted the same gauge. Both stayed on the shelf."],
+		[&"", "Compare the first and last pieces",
+			"The first and last matched; both stayed on the shelf with the setting.",
+			"Check every other piece against the master",
+			"The gauge told the same story all the way down the row."],
+	]],
+	[&"crate_that_finds_its_way", "A Crate That Finds Its Way", 234, 270, [&"batch_to_compare"],
+		"The next town wants some parts and the pattern that fits them. How should they travel?", [
+		[&"path_patterns", "Mark the destination on the packing sketch",
+			"The familiar map mark went on the crate and on the copy kept at home.",
+			"Put a sample beside the packing list",
+			"The receiver set the sample next to the list and knew which fittings were theirs."],
+		[&"", "Send a sample crate down the west road",
+			"The crate went west with the pattern tucked under its lid.",
+			"Give a visiting maker the same labels",
+			"The visiting maker used the same marks on the return crate."],
+	]],
+	[&"power_beyond_the_bench", "Power Beyond the Bench", 288, 324, [&"crate_that_finds_its_way"],
+		"The tool has power only beside the engine. If power could travel, where would it help?", [
+		[&"path_circuit", "Ask the fair towns which room would use it first",
+			"The fair towns sent back a drawing of the reading room after dusk.",
+			"Bring home a sketch of a place to light",
+			"The sketch showed a borrowed book left open on a dark table."],
+		[&"", "Draw where the reading room could use light",
+			"They marked the table farthest from the window and pinned up the plan.",
+			"Mark where the evening workbench needs light",
+			"A maker circled the shaded end of the bench. The drawing stayed beside the door."],
+	]],
+]
+
+
+func _industrial_events() -> Array[EventDef]:
+	var turn: EventDef = _event(&"what_shall_it_turn", "What shall it turn?", &"settlement")
+	turn.body = "The same jig works in two towns. Now a small engine can turn the tool " \
+			+ "while a maker guides the work. What should they make first?"
+	turn.choices = _choices([
+		_answer(&"path_turn_patterns", "Turn wooden patterns",
+			"A pale wooden master went beside the new bench, ready for the first turn.",
+			[_set_flag(&"path_turn_patterns"), _eff(SimEffect.Kind.ADVANCE_ERA, &"industrial")]),
+		_answer(&"path_turn_fittings", "Turn metal fittings",
+			"The repairers set a rack of dark collars beside the bench.",
+			[_set_flag(&"path_turn_fittings"), _eff(SimEffect.Kind.ADVANCE_ERA, &"industrial")]),
+	])
+	var events: Array[EventDef] = [turn]
+	for spec: Array in INDUSTRIAL_MILESTONES:
+		for road: Array in spec[6]:
+			events.append(_chapter_road("industrial", INDUSTRIAL, spec, road,
+				&"power_shared" if spec[0] == &"power_beyond_the_bench" else &""))
+	for memory: Array in [
+		[&"methods_shared", "A maker unfolded the old jig pattern beside the flywheel."],
+		[&"repeat_here", "Someone left the old reading beside the new gauge, both dated."],
+		[&"power_shared", "A reader left a finger in the sketch where the room was still dark."],
+	]:
+		var id: StringName = StringName("industrial_remembered_%s" % memory[0])
+		var event: EventDef = _ambient(id, memory[1])
+		event.requires = _conds([
+			_cond(SimCondition.Kind.ERA_AT_LEAST, &"", INDUSTRIAL), _flag_set(memory[0]),
 		])
 		event.chance_per_tick = CLASSICAL_AMBIENT_CHANCE
 		event.once = true

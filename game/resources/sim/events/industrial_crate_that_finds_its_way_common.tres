@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_cqufv"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_635v8"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_bbm0q"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_xmg8w"]
+
+[sub_resource type="Resource" id="Resource_15kvr"]
+script = ExtResource("2_635v8")
+kind = 1
+key = &"industrial_crate_that_finds_its_way_common_1"
+
+[sub_resource type="Resource" id="Resource_g1qwm"]
+script = ExtResource("2_635v8")
+kind = 10
+key = &"crate_that_finds_its_way"
+text = "A Crate That Finds Its Way"
+
+[sub_resource type="Resource" id="Resource_ymmmh"]
+script = ExtResource("2_635v8")
+text = "The crate went west with the pattern tucked under its lid."
+
+[sub_resource type="Resource" id="Resource_d70kl"]
+script = ExtResource("1_cqufv")
+id = &"industrial_crate_that_finds_its_way_common_1"
+label = "Send a sample crate down the west road"
+effects = Array[ExtResource("2_635v8")]([SubResource("Resource_15kvr"), SubResource("Resource_g1qwm"), SubResource("Resource_ymmmh")])
+
+[sub_resource type="Resource" id="Resource_7duen"]
+script = ExtResource("2_635v8")
+kind = 1
+key = &"industrial_crate_that_finds_its_way_common_3"
+
+[sub_resource type="Resource" id="Resource_btcdc"]
+script = ExtResource("2_635v8")
+kind = 10
+key = &"crate_that_finds_its_way"
+text = "A Crate That Finds Its Way"
+
+[sub_resource type="Resource" id="Resource_bgoih"]
+script = ExtResource("2_635v8")
+text = "The visiting maker used the same marks on the return crate."
+
+[sub_resource type="Resource" id="Resource_nlhk5"]
+script = ExtResource("1_cqufv")
+id = &"industrial_crate_that_finds_its_way_common_3"
+label = "Give a visiting maker the same labels"
+effects = Array[ExtResource("2_635v8")]([SubResource("Resource_7duen"), SubResource("Resource_btcdc"), SubResource("Resource_bgoih")])
+
+[sub_resource type="Resource" id="Resource_6o8od"]
+script = ExtResource("3_bbm0q")
+kind = 8
+amount = 8
+
+[sub_resource type="Resource" id="Resource_vxf2s"]
+script = ExtResource("3_bbm0q")
+kind = 11
+amount = 270
+
+[sub_resource type="Resource" id="Resource_4olev"]
+script = ExtResource("3_bbm0q")
+kind = 9
+key = &"crate_that_finds_its_way"
+negate = true
+
+[sub_resource type="Resource" id="Resource_myvp8"]
+script = ExtResource("3_bbm0q")
+kind = 9
+key = &"batch_to_compare"
+
+[resource]
+script = ExtResource("4_xmg8w")
+id = &"industrial_crate_that_finds_its_way_common"
+title = "A Crate That Finds Its Way"
+body = "The next town wants some parts and the pattern that fits them. How should they travel?"
+category = &"settlement"
+requires = Array[ExtResource("3_bbm0q")]([SubResource("Resource_6o8od"), SubResource("Resource_vxf2s"), SubResource("Resource_4olev"), SubResource("Resource_myvp8")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_cqufv")]([SubResource("Resource_d70kl"), SubResource("Resource_nlhk5")])

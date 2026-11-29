@@ -1,5 +1,5 @@
-// @open tools/art/dist/ui_achievements_1040_canvas.png
-// @canvas 1040x20
+// @open tools/art/dist/ui_achievements_1160_canvas.png
+// @canvas 1160x20
 // The achievement icons, one sheet of round medals (20x20 each, in the order of
 // AchievementPresenter.ICON_ORDER, then a plain rosette for any achievement without its own)
 // -> art/reference/ui_achievements.png and game/assets/ui/achievements.png. The cell order is
@@ -304,13 +304,46 @@ function travellingPattern(g) {
   g.rect(10, 5, 2, 5, WOODL); g.rect(5, 8, 5, 1, '#d5a052');
 }
 
+function flywheel(g) {
+  g.ell(5.5, 5.5, 5.5, 5.5, '#536879');
+  g.ell(5.5, 5.5, 3.8, 3.8, CREAM);
+  g.rect(5, 1, 2, 10, '#536879'); g.rect(1, 5, 10, 2, '#536879');
+  g.rect(5, 5, 2, 2, '#af6f49');
+}
+function pairedCollars(g) {
+  for (var x = 0; x < 12; x += 6) {
+    g.ell(x + 2.5, 6, 2.8, 4, '#536879'); g.ell(x + 2.5, 5, 1.2, 1.8, INK);
+    g.rect(x + 1, 3, 4, 1, '#a7b8bf');
+  }
+}
+function workbench(g) {
+  g.rect(1, 6, 10, 2, WOODL); g.rect(2, 8, 2, 4, WOOD); g.rect(8, 8, 2, 4, WOOD);
+  g.rect(2, 4, 5, 2, '#536879'); g.rect(8, 2, 2, 4, '#af6f49');
+}
+function sampleRack(g) {
+  g.rect(0, 8, 12, 2, WOOD);
+  for (var x = 1; x < 12; x += 4) {
+    g.rect(x, 2, 2, 6, '#536879'); g.px(x, 2, '#a7b8bf');
+  }
+}
+function partsCrate(g) {
+  g.rect(1, 2, 10, 9, WOOD); g.rect(2, 3, 8, 7, WOODL);
+  g.line(2, 9, 9, 3, '#d8a76a'); g.rect(5, 4, 4, 3, CREAM);
+}
+function roomPlan(g) {
+  g.rect(0, 1, 12, 10, '#536879'); g.rect(1, 2, 10, 8, '#d4e0df');
+  g.rect(5, 2, 2, 8, '#7f9aa6'); g.rect(2, 4, 2, 3, '#af6f49');
+  g.rect(8, 5, 2, 3, '#af6f49');
+}
+
 var GLYPHS = [fire, stoneTools, food, stories, group, garden, roof, harvest, clay, cloth, village,
   greenStone, field, pen, butterfly, crucible, alloy, brickWall, wheel, town, sail,
   bloom, shareSheaf, hillFort, weighedCoin, tablet, longship,
   pavedStreets, aqueduct, law, square, lamp, triremeSail,
   tendedBasin, guildTools, keptCharter, boundBook, fairStall, sharedPages,
   printingPress, townRule, wayfinder, tryAgain, pagesAtFair, observations,
-  reports, checkedRules, method, trial, correction, travellingPattern, rosette];
+  reports, checkedRules, method, trial, correction, travellingPattern,
+  flywheel, pairedCollars, workbench, sampleRack, partsCrate, roomPlan, rosette];
 var SHEET = new Buf(GLYPHS.length * 20, 20);
 for (var i = 0; i < GLYPHS.length; i++) {
   var medal = new Buf(18, 18);

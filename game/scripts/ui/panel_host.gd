@@ -293,7 +293,7 @@ func _badge_row(badge: AchievementPresenter.Badge) -> Control:
 	row.add_child(picture)
 	var label: Label = Label.new()
 	label.text = badge.title
-	label.clip_text = true
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(label)

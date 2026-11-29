@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_siv14"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_d6o23"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_g1lsy"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_6x3m2"]
+
+[sub_resource type="Resource" id="Resource_7e02g"]
+script = ExtResource("2_d6o23")
+kind = 1
+key = &"industrial_first_spin_path_turn_fittings_1"
+
+[sub_resource type="Resource" id="Resource_lrjda"]
+script = ExtResource("2_d6o23")
+kind = 10
+key = &"first_spin"
+text = "The First Spin"
+
+[sub_resource type="Resource" id="Resource_g38jl"]
+script = ExtResource("2_d6o23")
+text = "The collar slipped into the spare hub without a touch of the file."
+
+[sub_resource type="Resource" id="Resource_hcyc5"]
+script = ExtResource("1_siv14")
+id = &"industrial_first_spin_path_turn_fittings_1"
+label = "Turn a collar for the cart"
+effects = Array[ExtResource("2_d6o23")]([SubResource("Resource_7e02g"), SubResource("Resource_lrjda"), SubResource("Resource_g38jl")])
+
+[sub_resource type="Resource" id="Resource_l86n7"]
+script = ExtResource("2_d6o23")
+kind = 1
+key = &"industrial_first_spin_path_turn_fittings_3"
+
+[sub_resource type="Resource" id="Resource_qtso4"]
+script = ExtResource("2_d6o23")
+kind = 10
+key = &"first_spin"
+text = "The First Spin"
+
+[sub_resource type="Resource" id="Resource_7esjq"]
+script = ExtResource("2_d6o23")
+text = "The collar held the next piece exactly where the old one had."
+
+[sub_resource type="Resource" id="Resource_p7vug"]
+script = ExtResource("1_siv14")
+id = &"industrial_first_spin_path_turn_fittings_3"
+label = "Turn a collar for the bench"
+effects = Array[ExtResource("2_d6o23")]([SubResource("Resource_l86n7"), SubResource("Resource_qtso4"), SubResource("Resource_7esjq")])
+
+[sub_resource type="Resource" id="Resource_6dbyo"]
+script = ExtResource("3_g1lsy")
+kind = 8
+amount = 8
+
+[sub_resource type="Resource" id="Resource_6m4kq"]
+script = ExtResource("3_g1lsy")
+kind = 11
+amount = 24
+
+[sub_resource type="Resource" id="Resource_e6p77"]
+script = ExtResource("3_g1lsy")
+kind = 9
+key = &"first_spin"
+negate = true
+
+[sub_resource type="Resource" id="Resource_apeck"]
+script = ExtResource("3_g1lsy")
+key = &"path_turn_fittings"
+
+[resource]
+script = ExtResource("4_6x3m2")
+id = &"industrial_first_spin_path_turn_fittings"
+title = "The First Spin"
+body = "The engine can turn the tool while a maker guides it. What should the bench try?"
+category = &"settlement"
+requires = Array[ExtResource("3_g1lsy")]([SubResource("Resource_6dbyo"), SubResource("Resource_6m4kq"), SubResource("Resource_e6p77"), SubResource("Resource_apeck")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_siv14")]([SubResource("Resource_hcyc5"), SubResource("Resource_p7vug")])
