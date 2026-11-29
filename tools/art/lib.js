@@ -202,12 +202,15 @@ function vil(o) {
     var civ = ofit == 'civic', lin = ofit == 'linen' || civ;
     var guild = ofit == 'guild', hood = ofit == 'hood' || guild;
     var show = ofit == 'show_coat', doublet = ofit == 'doublet' || show;
-    var rolled = ofit == 'work_coat', coat = ofit == 'waistcoat' || rolled;
+    var jacket = ofit == 'work_jacket' || ofit == 'rolled_jacket';
+    var rolled = ofit == 'work_coat' || ofit == 'rolled_jacket';
+    var coat = ofit == 'waistcoat' || ofit == 'work_coat';
     var sole = o.fur ? '#5a4636' : '#4a3224';
     if (field) { legc = SKD; sole = '#c98a6a'; }
     if (town) { legc = '#6b4a2f'; sole = '#3a281a'; }
     if (chk) sole = '#7a5a3a';
     if (lin) { legc = SKD; sole = '#8a5a36'; }
+    if (jacket) { legc = '#4c4d58'; sole = '#40333a'; }
     function leg(x, h) {
       b.rect(x, legTop - dy, lw, h - 1 + dy, legc); b.rect(x, legTop + h - 1, lw + 1, 1, sole);
       if (town) b.rect(x, legTop - dy, lw, 1, '#9a7448'); // boot cuff
@@ -255,6 +258,12 @@ function vil(o) {
     if (field) { b.rect(bx - 1, bodyTop + 2, 2, 1, '#cfc29a'); b.rect(bx - 1, bodyTop + 3, 2, ba - 1, SKD); }
     if (brz) b.rect(bx - 1, bodyTop + ba, 2, 1, BRONZE_D);
     b.rect(bx, bodyTop, bw, bh, cl.shirt); b.rect(bx, bodyTop + bh - 2, bw, 2, cl.shirtD); b.rect(bx, bodyTop + bh - 1, bw, 1, o.fur ? '#4a3224' : '#6b4a2f');
+    if (jacket) {
+      b.rect(bx, bodyTop + bh - 1, bw, 1, cl.shirtD);
+      b.rect(bx + 3, bodyTop + 1, 1, bh - 2, cl.trim);
+      b.px(bx + 1, bodyTop + 2, cl.trim);
+      if (rolled) b.px(bx - 1, bodyTop + ba, cl.trim);
+    }
     if (o.fur) {
       for (var hm = 0; hm < bw; hm += 2) b.px(bx + hm, bodyTop + bh, cl.shirtD); // ragged hem
       b.px(bx + 1, bodyTop, '#f4ecd8'); b.px(bx + 2, bodyTop, '#f4ecd8'); // bone necklace

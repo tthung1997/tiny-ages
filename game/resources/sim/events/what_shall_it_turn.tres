@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_hvp3u"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_03uki"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_rcwog"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_ga7sa"]
+
+[sub_resource type="Resource" id="Resource_aynqx"]
+script = ExtResource("2_03uki")
+kind = 1
+key = &"path_turn_patterns"
+
+[sub_resource type="Resource" id="Resource_rhi0d"]
+script = ExtResource("2_03uki")
+kind = 12
+key = &"industrial"
+
+[sub_resource type="Resource" id="Resource_gg3e2"]
+script = ExtResource("2_03uki")
+text = "A pale wooden master went beside the new bench, ready for the first turn."
+
+[sub_resource type="Resource" id="Resource_eto8v"]
+script = ExtResource("1_hvp3u")
+id = &"path_turn_patterns"
+label = "Turn wooden patterns"
+effects = Array[ExtResource("2_03uki")]([SubResource("Resource_aynqx"), SubResource("Resource_rhi0d"), SubResource("Resource_gg3e2")])
+
+[sub_resource type="Resource" id="Resource_jpdy3"]
+script = ExtResource("2_03uki")
+kind = 1
+key = &"path_turn_fittings"
+
+[sub_resource type="Resource" id="Resource_rmtu0"]
+script = ExtResource("2_03uki")
+kind = 12
+key = &"industrial"
+
+[sub_resource type="Resource" id="Resource_hvas0"]
+script = ExtResource("2_03uki")
+text = "The repairers set a rack of dark collars beside the bench."
+
+[sub_resource type="Resource" id="Resource_63ox5"]
+script = ExtResource("1_hvp3u")
+id = &"path_turn_fittings"
+label = "Turn metal fittings"
+effects = Array[ExtResource("2_03uki")]([SubResource("Resource_jpdy3"), SubResource("Resource_rmtu0"), SubResource("Resource_hvas0")])
+
+[resource]
+script = ExtResource("4_ga7sa")
+id = &"what_shall_it_turn"
+title = "What shall it turn?"
+body = "The same jig works in two towns. Now a small engine can turn the tool while a maker guides the work. What should they make first?"
+category = &"settlement"
+choices = Array[ExtResource("1_hvp3u")]([SubResource("Resource_eto8v"), SubResource("Resource_63ox5")])

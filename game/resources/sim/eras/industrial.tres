@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EraDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/era_def.gd" id="1_0q0ld"]
+
+[resource]
+script = ExtResource("1_0q0ld")
+id = &"industrial"
+display_name = "Industrial Age"
+order = 8
+description = "A powered bench, matching parts, and work shared between towns."
+intro_text = "The engine turned the tool. A maker kept both hands on the work."
+housing = 14
+max_villagers = 14
+food_need_scale = 1.7
+food_yield_scale = 1.7
+wood_yield_scale = 1.5
+required_achievements = Array[StringName]([&"two_reports", &"rule_that_agrees", &"method_in_other_hands", &"a_fair_trial", &"correction_in_the_open", &"pattern_that_travels"])
+min_ticks_in_previous_era = 8640
+turn_event = &"what_shall_it_turn"

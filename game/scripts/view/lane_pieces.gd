@@ -73,6 +73,8 @@ const TABLE: Dictionary = {
 	&"map_house": [BACK, 1, GROUND, 3],
 	&"instrument_shop": [BACK, 2, GROUND, 3],
 	&"trial_house": [BACK, 2, GROUND, 3],
+	&"pattern_shop": [BACK, 2, GROUND, 3],
+	&"dispatch_shed": [BACK, 2, GROUND, 3],
 	&"cart": [MID, 1, GROUND, 4],
 	&"donkeys": [MID, 1, GROUND, 4],
 	&"coin_tray": [MID, 1, GROUND, 4],
@@ -126,11 +128,14 @@ const BACKDROP: Array[StringName] = [
 	&"print_sheets", &"wayfinder_map", &"town_rule", &"observations_board",
 	&"report_pair", &"reference_rules", &"method_diagram", &"trial_trays",
 	&"correction_sheets", &"pattern_jig",
+	&"wood_master", &"iron_collars", &"turned_sample", &"paired_parts", &"shared_tools",
+	&"sample_row", &"labelled_crate", &"lighting_plan",
 ]
 
 ## Buildings used on routes that must work on the home side of the river.
 const HOME_BANK_ONLY: Array[StringName] = [
 	&"scriptorium", &"map_house", &"instrument_shop", &"trial_house",
+	&"pattern_shop", &"dispatch_shed",
 ]
 const FAR_BANK_ONLY: Array[StringName] = [&"east_theatre"]
 

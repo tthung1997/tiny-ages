@@ -10,6 +10,7 @@ const ASSET_ROOT: String = "res://assets/world/"
 ## (docs/ages.md V10: the world accumulates, and a slot is upgraded in place).
 const ERA_DIRS: Array[String] = [
 	"cave", "settled", "bronze", "iron", "classical", "medieval", "renaissance", "enlightenment",
+	"industrial",
 ]
 ## The fur sheets, the first outfit; the others are in `VillagerOutfit.DIRS`.
 const VILLAGER_DIR: String = "res://assets/world/cave/villagers/"

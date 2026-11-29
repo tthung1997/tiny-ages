@@ -396,4 +396,9 @@ for (ai = 0; ai < AGES.length; ai++) {
     SPR.saveAs(dir + 'fire_pit_' + i + '.png'); count++;
   }
 }
+for (i = 0; i < FLAMES.length; i++) {
+  IMG.putImageData(layerOf([obj(FIREPIT[0], FIREPIT[1], FIREPIT[2], FIREPIT[3],
+    flameFn(i, 'enlightenment'), { sh: 8 })]).d);
+  SPR.saveAs(DIR + 'game/assets/world/industrial/fire_pit_' + i + '.png'); count++;
+}
 console.log('signature landmarks done, ' + count + ' game layers');

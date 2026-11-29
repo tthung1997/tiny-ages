@@ -181,3 +181,25 @@ blit(A, tile('#f9ecc9', '#fffae5', '#cab080', '#7a8ea4', OUT), 16, 164);
 blit(A, tile('#d7c6a4', '#baab8d', '#ebdebe', '#394b67', OUT), 32, 164);
 IMG.putImageData(A.d);
 SPR.saveAs(DIR + 'game/assets/ui/skin_enlightenment.png');
+
+P = new Buf(PW, PH);
+P.rect(0, 0, PW, PH, '#303940');
+P.rect(2, 2, PW - 4, PH - 4, '#697782');
+P.rect(4, 4, PW - 8, PH - 8, '#505b63');
+P.rect(8, 8, PW - 16, PH - 16, '#f5e8ce');
+P.rect(13, 24, PW - 26, 1, '#ac7657');
+for (var edge = 0; edge < 2; edge++) {
+  x = edge ? PW - 12 : 4;
+  for (var end = 0; end < 2; end++) {
+    y = end ? PH - 9 : 4;
+    P.rect(x, y, 8, 5, '#a35f48'); P.rect(x, y, 8, 1, '#dca578');
+    P.px(x + 2, y + 2, '#4a3e41'); P.px(x + 5, y + 2, '#4a3e41');
+  }
+}
+for (i = 0; i < corners.length; i++) P.d[(corners[i][1] * PW + corners[i][0]) * 4 + 3] = 0;
+blit(A, P, 0, 0);
+blit(A, tile('#e7d8b8', '#fff1d2', '#bea888', '#596873', OUT), 0, 164);
+blit(A, tile('#f9ecc9', '#fffae5', '#cab080', '#9d624c', OUT), 16, 164);
+blit(A, tile('#d2c2a6', '#b6a48a', '#ebdebe', '#303940', OUT), 32, 164);
+IMG.putImageData(A.d);
+SPR.saveAs(DIR + 'game/assets/ui/skin_industrial.png');

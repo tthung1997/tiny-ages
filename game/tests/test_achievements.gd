@@ -131,3 +131,19 @@ func test_the_panel_is_quiet_before_anything_is_earned() -> void:
 	assert_true(_titles(panel).has("Nothing here yet."))
 	assert_eq(panel.find_children("*", "TextureRect", true, false).size(), baseline, "No empty slots")
 	panel.free()
+
+
+func test_long_milestone_names_can_wrap_in_the_achievement_grid() -> void:
+	var sim: Simulation = SimFixture.new_sim()
+	var title: String = "A Crate That Finds Its Way"
+	sim.grant_achievement(&"crate_that_finds_its_way", title)
+	var panel: PanelHost = PanelHost.new()
+	panel.show_achievements(sim)
+	var found: bool = false
+	for label: Label in panel.find_children("*", "Label", true, false):
+		if label.text == title:
+			found = true
+			assert_eq(label.autowrap_mode, TextServer.AUTOWRAP_WORD_SMART)
+			assert_false(label.clip_text)
+	assert_true(found)
+	panel.free()

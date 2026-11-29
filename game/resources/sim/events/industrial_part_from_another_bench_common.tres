@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_6cpmm"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_vodwg"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_q1o1q"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_7dfc7"]
+
+[sub_resource type="Resource" id="Resource_qujhn"]
+script = ExtResource("2_vodwg")
+kind = 1
+key = &"industrial_part_from_another_bench_common_1"
+
+[sub_resource type="Resource" id="Resource_vks58"]
+script = ExtResource("2_vodwg")
+kind = 10
+key = &"part_from_another_bench"
+text = "A Part from Another Bench"
+
+[sub_resource type="Resource" id="Resource_kbaxh"]
+script = ExtResource("2_vodwg")
+text = "Each maker fitted the other's piece without touching it with a file."
+
+[sub_resource type="Resource" id="Resource_rxgq0"]
+script = ExtResource("1_6cpmm")
+id = &"industrial_part_from_another_bench_common_1"
+label = "Swap two locally made parts"
+effects = Array[ExtResource("2_vodwg")]([SubResource("Resource_qujhn"), SubResource("Resource_vks58"), SubResource("Resource_kbaxh")])
+
+[sub_resource type="Resource" id="Resource_gg3op"]
+script = ExtResource("2_vodwg")
+kind = 1
+key = &"industrial_part_from_another_bench_common_3"
+
+[sub_resource type="Resource" id="Resource_3gf0j"]
+script = ExtResource("2_vodwg")
+kind = 10
+key = &"part_from_another_bench"
+text = "A Part from Another Bench"
+
+[sub_resource type="Resource" id="Resource_2c26v"]
+script = ExtResource("2_vodwg")
+text = "Both pieces passed the same gauge. The patternmakers set them out together."
+
+[sub_resource type="Resource" id="Resource_vl7j4"]
+script = ExtResource("1_6cpmm")
+id = &"industrial_part_from_another_bench_common_3"
+label = "Check both parts against one gauge"
+effects = Array[ExtResource("2_vodwg")]([SubResource("Resource_gg3op"), SubResource("Resource_3gf0j"), SubResource("Resource_2c26v")])
+
+[sub_resource type="Resource" id="Resource_m3sn0"]
+script = ExtResource("3_q1o1q")
+kind = 8
+amount = 8
+
+[sub_resource type="Resource" id="Resource_6xd4f"]
+script = ExtResource("3_q1o1q")
+kind = 11
+amount = 108
+
+[sub_resource type="Resource" id="Resource_ynv1o"]
+script = ExtResource("3_q1o1q")
+kind = 9
+key = &"part_from_another_bench"
+negate = true
+
+[sub_resource type="Resource" id="Resource_5uihy"]
+script = ExtResource("3_q1o1q")
+kind = 9
+key = &"first_spin"
+
+[resource]
+script = ExtResource("4_7dfc7")
+id = &"industrial_part_from_another_bench_common"
+title = "A Part from Another Bench"
+body = "Two makers worked from the same measurements. How should they check the fit?"
+category = &"settlement"
+requires = Array[ExtResource("3_q1o1q")]([SubResource("Resource_m3sn0"), SubResource("Resource_6xd4f"), SubResource("Resource_ynv1o"), SubResource("Resource_5uihy")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_6cpmm")]([SubResource("Resource_rxgq0"), SubResource("Resource_vl7j4")])

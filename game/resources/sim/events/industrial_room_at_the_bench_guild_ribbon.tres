@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_ho213"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_t2l1u"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_mec4j"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_dk2mf"]
+
+[sub_resource type="Resource" id="Resource_7vbdk"]
+script = ExtResource("2_t2l1u")
+kind = 1
+key = &"industrial_room_at_the_bench_guild_ribbon_1"
+
+[sub_resource type="Resource" id="Resource_yyluf"]
+script = ExtResource("2_t2l1u")
+kind = 10
+key = &"room_at_the_bench"
+text = "Room at the Bench"
+
+[sub_resource type="Resource" id="Resource_uvndk"]
+script = ExtResource("2_t2l1u")
+text = "The old ribbon marked a tray so nobody had to guess which pieces were finished."
+
+[sub_resource type="Resource" id="Resource_ssqlq"]
+script = ExtResource("1_ho213")
+id = &"industrial_room_at_the_bench_guild_ribbon_1"
+label = "Mark where finished work goes"
+effects = Array[ExtResource("2_t2l1u")]([SubResource("Resource_7vbdk"), SubResource("Resource_yyluf"), SubResource("Resource_uvndk")])
+
+[sub_resource type="Resource" id="Resource_ogxu3"]
+script = ExtResource("2_t2l1u")
+kind = 1
+key = &"industrial_room_at_the_bench_guild_ribbon_3"
+
+[sub_resource type="Resource" id="Resource_eme5h"]
+script = ExtResource("2_t2l1u")
+kind = 10
+key = &"room_at_the_bench"
+text = "Room at the Bench"
+
+[sub_resource type="Resource" id="Resource_y8v78"]
+script = ExtResource("2_t2l1u")
+text = "The ribbon marked the handover spot. The apprentice knew where to stand."
+
+[sub_resource type="Resource" id="Resource_8bpo6"]
+script = ExtResource("1_ho213")
+id = &"industrial_room_at_the_bench_guild_ribbon_3"
+label = "Mark where the next maker takes over"
+effects = Array[ExtResource("2_t2l1u")]([SubResource("Resource_ogxu3"), SubResource("Resource_eme5h"), SubResource("Resource_y8v78")])
+
+[sub_resource type="Resource" id="Resource_cwr8u"]
+script = ExtResource("3_mec4j")
+kind = 8
+amount = 8
+
+[sub_resource type="Resource" id="Resource_8whrg"]
+script = ExtResource("3_mec4j")
+kind = 11
+amount = 126
+
+[sub_resource type="Resource" id="Resource_6vx68"]
+script = ExtResource("3_mec4j")
+kind = 9
+key = &"room_at_the_bench"
+negate = true
+
+[sub_resource type="Resource" id="Resource_174ma"]
+script = ExtResource("3_mec4j")
+kind = 9
+key = &"part_from_another_bench"
+
+[sub_resource type="Resource" id="Resource_gxeur"]
+script = ExtResource("3_mec4j")
+key = &"guild_ribbon"
+
+[resource]
+script = ExtResource("4_dk2mf")
+id = &"industrial_room_at_the_bench_guild_ribbon"
+title = "Room at the Bench"
+body = "More makers want to use the bench. What would make taking turns easier?"
+category = &"settlement"
+requires = Array[ExtResource("3_mec4j")]([SubResource("Resource_cwr8u"), SubResource("Resource_8whrg"), SubResource("Resource_6vx68"), SubResource("Resource_174ma"), SubResource("Resource_gxeur")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_ho213")]([SubResource("Resource_ssqlq"), SubResource("Resource_8bpo6")])

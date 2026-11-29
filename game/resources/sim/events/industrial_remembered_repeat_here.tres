@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_mfxqf"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_563x8"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_26lqn"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_ujxxc"]
+
+[sub_resource type="Resource" id="Resource_wp8b1"]
+script = ExtResource("2_563x8")
+text = "Someone left the old reading beside the new gauge, both dated."
+
+[sub_resource type="Resource" id="Resource_3r7cq"]
+script = ExtResource("3_26lqn")
+kind = 8
+amount = 8
+
+[sub_resource type="Resource" id="Resource_ssxx3"]
+script = ExtResource("3_26lqn")
+key = &"repeat_here"
+
+[resource]
+script = ExtResource("4_ujxxc")
+id = &"industrial_remembered_repeat_here"
+title = "A quiet moment"
+category = &"nature"
+requires = Array[ExtResource("3_26lqn")]([SubResource("Resource_3r7cq"), SubResource("Resource_ssxx3")])
+chance_per_tick = 0.002
+once = true
+cooldown_ticks = 360
+effects = Array[ExtResource("2_563x8")]([SubResource("Resource_wp8b1")])

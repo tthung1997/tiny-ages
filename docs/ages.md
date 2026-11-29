@@ -693,8 +693,8 @@ and no one needs to be present at a particular time.
 | **A Pattern That Travels** | 288 / 324 | Send the checked jig pattern to a neighbour or invite a visiting maker to try it here. | A proven pattern to bring to a powered workshop. Both answers set `methods_shared`. |
 
 Each milestone after the first needs the one above it. The finale asks what might power a
-tool, not how to build a factory. The settlement continues after all six; there is no Industrial
-Age gate, machine, new resource, or production bonus yet.
+tool, not how to build a factory. All six milestones and five real days open the
+[Industrial Age](#industrial-age).
 
 ### What changes in the strip
 
@@ -721,6 +721,91 @@ Age gate, machine, new resource, or production bonus yet.
 The representative profile is unchanged. Check the home-bank pieces and the Observatory at
 native 384×80 by day and night, including a crowded save without a crossing.
 
+## Industrial Age
+
+The towns already know how to make the same jig in different
+workshops. Now one small steam engine can turn a tool while the maker guides the work. Start
+with a single shared bench, not a factory or a town already full of machines.
+
+### The turn: *What shall it turn?*
+
+The hidden gate is all six Enlightenment milestones and **8,640 ticks in Enlightenment**
+(five real days, including time away). Every road to *A Pattern That Travels* sets
+`methods_shared`; that is the story premise, not a gate. A legacy save with the six milestones
+but no flag can turn. The workshop is on the home bank and needs no crossing, building order,
+stock payment, or particular Enlightenment answer.
+
+- **Turn wooden patterns** (`path_turn_patterns`): makers give the first turn to patternmakers
+  shaping repeatable wooden masters. Show a pale stepped master at the bench and open the
+  wooden-pattern road to the first milestone.
+- **Turn metal fittings** (`path_turn_fittings`): repairers give the first turn to shaping
+  replacement collars that fit without filing. Show a rack of dark collars at the bench and
+  open the fitting road to the first milestone.
+
+Either answer advances to the same age. It changes what people make first, not what the town
+can eventually learn or how much it produces.
+
+### Six milestones and the next age
+
+Days are counted from the turn. Each row after the first requires the previous milestone.
+Both answers on every road earn the same milestone; the common road needs only the age,
+its day, and the previous milestone. There are no appointments or expiring decisions.
+
+| Milestone | Early / common day | Earlier road | Common road | What the next age inherits |
+|---|---|---|---|---|
+| **The First Spin** | 24 / 60 | Wooden patterns: turn a master for a handle or a spool. Metal fittings: turn a collar for a cart or a bench. | Check the first piece against the master gauge or fit it to a spare socket. | A powered tool can reproduce a checked shape. |
+| **A Part from Another Bench** | 72 / 108 | `ask_neighbours`: try a visitor's part in the home jig or send a matching sample back west. | Swap two locally made parts or check both against the same gauge. | A replacement can be made away from the thing it fits. |
+| **Room at the Bench** | 126 / 162 | `guild_ribbon`: mark where work is set down or where the next maker takes over. | Group similar jobs together or give the next maker a turn before changing the setup. | Several makers can share a powered tool and teach the same routine. |
+| **A Batch to Compare** | 180 / 216 | `repeat_here`: repeat the last run with the same setting or recheck the first sample beside the last. | Compare the first and last pieces or check alternating pieces against the master. | A shared way to check that a repeatable process stays consistent. |
+| **A Crate That Finds Its Way** | 234 / 270 | `path_patterns`: mark the packing sketch with its destination or put a sample beside the packing list. | Send a sample crate down the west road or give a visiting maker the same labels to take home. | A way to label and send matching parts and their instructions together. |
+| **Power Beyond the Bench** | 288 / 324 | `path_circuit`: ask the fair towns which room would use shared power first, or bring back a sketch of a place the towns could light. | Draw where a shared reading room needs light or compare where light would help at the evening workbench. | A first use for sending power away from the engine; both answers on every road record `power_shared`. |
+
+The proposed next chapter is the **Electrical Age**: a few shared rooms gain dependable light,
+then power can serve somewhere other than the room where it is made. Industrial leaves a tested
+method, matching fittings, and a short list of useful places to start. It adds no electrical
+hardware or gate out. The bench, journal, and ordinary town life continue after the last milestone.
+
+### What changes in the strip
+
+One landmark, two new buildings, and two in-place redraws. Terracotta brick, blue slate and dark
+iron distinguish the chapter; pale wood and warm amber pick out work and entrances. Use the existing
+side view, 1 px outline, three-tone materials and upper-left light. A new shape, not a sign, must
+tell each building apart. Draw original sprites in LibreSprite; period references are for forms,
+not traced or imported art.
+
+| Asset | What to see at 1× | Where it goes |
+|---|---|---|
+| **Steam Workshop** (signature landmark) and brazier frames | A brick engine tower, a broad lower workshop and a tall stack make a stepped skyline. An open arched entrance sits beside the large flywheel bay. Keep the existing yard gathering spot, with its own matching brazier frames. Borrow masonry from the [Coventry Canal engine house](https://historicengland.org.uk/listing/the-list/list-entry/1365077) and the compact flywheel form from [Maudslay's table engine](https://collection.sciencemuseumgroup.org.uk/objects/co51067), not the canal house's pumping machinery or scale. | Existing 100×54 landmark, foot row 66, door near x 34; keep x 73 and beyond clear of new landmark art for the Bloomery. |
+| **Workshop displays** | Two opening bench faces: a stepped wood master or a block of iron collars. A separate proof shelf replaces its latest display with each milestone: finished sample, matching pair, tool rack, sample row, labelled crate, then a sketch of two rooms. Use large clusters, not readable marks or lettering. | Two bays inside the landmark; no reserved spaces. Retire only the Observatory's old bay displays. |
+| **Pattern Shop** (new) | An open-front brick workshop with two matching wooden forms on its bench and an oversized toothed casting pattern on a trestle outside. Use the brick gables of [Soho Foundry's pattern stores](https://historicengland.org.uk/listing/the-list/list-entry/1268451) as a starting point. The pale, solid wooden pattern should read differently from the Steam Workshop's dark, open-spoked iron wheel. | *A Part from Another Bench*; two home-bank back-lane spaces (60 px), rank 3. |
+| **Dispatch Shed** (new) | Long, low cart shelter with a projecting gabled hoist canopy, a wide loading opening and one crate; no track or locomotive. Adapt the loading bays and canopies of [Merchants Warehouse](https://historicengland.org.uk/listing/the-list/list-entry/1197778) to road dispatch. | *A Crate That Finds Its Way*; two home-bank back-lane spaces (60 px), rank 3. |
+| **Smithy** (in-place redraw) | Replace the Bronze clay-furnace outline with a wide, slate-roofed ironworking shed, exposed forge under a tall extraction stack, and a pale masonry fire wall. Keep the anvil readable through the open bay. | Same two spaces, rank, work spot, site art and output when already built. |
+| **Granary** (in-place redraw) | Replace the raised store on piers with a full-height masonry grain store: a broad-shouldered slate roof, a row of high vents, and arched double loading doors between stone piers and grain sacks. No hoist silhouette to confuse it with the Dispatch Shed. | Same one space (28 px), rank, site art and output when already built. |
+| **Villager outfits** | Short work jackets and trousers from the turn; rolled sleeves and contrasting cuffs after *Room at the Bench*. Keep faces, body scale, frames and profession overlays. | Same three looks and sprite-sheet layout for both outfits. |
+| **Panels and medals** | Blue-grey iron rails, small copper corners and warm cream paper in the existing atlas layout. Six medal silhouettes: flywheel, paired collars, workbench, sample rack, crate, and the two-room plan. | Existing panel and achievement slots. |
+
+The new buildings are milestone scenery, not new construction or production systems. Rank-3
+scenery can give way in a crowded save; the landmark tells the story even without those slots.
+Keep the Instrument Shop, Trial House, Field and Tended Water Court eligible with their current
+art. Site sprites, roads, river art, weather, role overlays and the main UI glyphs are reused.
+The flywheel, belts and hoist are scenery: no fuel, throughput bonus, power network, staffing,
+breakdowns, upkeep, or automation orders. No trains, new jobs, new stocks, or electrical effects.
+Keep the Enlightenment villager profile and the existing sim systems.
+
+### Checking the strip
+
+Compare the Steam Workshop and other buildings beside a 16 px villager in the full 384×80
+viewport at 1×, by day and night. Normal walk-in openings need 14–16 px of clear headroom.
+Check the two-space and one-space alpha bounds,
+the reserved landmark footprint, the existing work and site positions, and the full home bank
+with and without room for scenery. Keep world pieces on the existing transparent 384×80 canvas
+and use the game's nearest-neighbour scaling and night tint, not separate night sprites.
+
+The chapter tests cover the exact turn boundary, both turn answers and a legacy save without
+`methods_shared`; all common milestones without optional content; and a pending fork surviving
+offline time. The lane and landmark tests cover art bounds, home-bank placement, unchanged
+essential slots and display replacement.
+
 ## Candidate ages (for reference)
 
 | Age | Life | Visible change |
@@ -733,7 +818,8 @@ native 384×80 by day and night, including a crowded save without a crossing.
 | 6. Medieval | Stewardship, guilds, preserved learning and travelling fairs ([Medieval Age](#medieval-age)) | Stewardship Hall, Scriptorium, tended water court, guild arcade, Fair Wharf and Travellers' Hall |
 | 7. Renaissance | Printed knowledge, shared measures, and observations ([Renaissance Age](#renaissance-age)) | Print Hall, Map House, upgraded Hut, Granary and Quay, and bright doublets |
 | 8. Enlightenment | Shared questions, fair trials and proven patterns ([Enlightenment Age](#enlightenment-age)) | Observatory, Instrument Shop, Trial House, measured Field and Water Court |
-| 9. Industrial | Power applied to proven workshop methods (direction only) | Not yet designed |
+| 9. Industrial | Small powered workshops, matching parts and sending them between towns ([Industrial Age](#industrial-age)) | Steam Workshop, Pattern Shop, Dispatch Shed, redrawn Smithy and Granary |
+| 10. Electrical | Dependable light and power shared beyond one workshop (direction only) | Not yet designed |
 
 Recommended MVP scope: Age 1 in full, Age 2 as the first transition, Age 3 as a horizon only. Not yet confirmed.
 

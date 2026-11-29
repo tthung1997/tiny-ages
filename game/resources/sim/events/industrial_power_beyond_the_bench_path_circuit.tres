@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_65vcv"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_cckul"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_14po3"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_2v1wx"]
+
+[sub_resource type="Resource" id="Resource_cv8eg"]
+script = ExtResource("2_cckul")
+kind = 1
+key = &"industrial_power_beyond_the_bench_path_circuit_1"
+
+[sub_resource type="Resource" id="Resource_rwihs"]
+script = ExtResource("2_cckul")
+kind = 10
+key = &"power_beyond_the_bench"
+text = "Power Beyond the Bench"
+
+[sub_resource type="Resource" id="Resource_vsn4g"]
+script = ExtResource("2_cckul")
+kind = 1
+key = &"power_shared"
+
+[sub_resource type="Resource" id="Resource_gi065"]
+script = ExtResource("2_cckul")
+text = "The fair towns sent back a drawing of the reading room after dusk."
+
+[sub_resource type="Resource" id="Resource_oyqk7"]
+script = ExtResource("1_65vcv")
+id = &"industrial_power_beyond_the_bench_path_circuit_1"
+label = "Ask the fair towns which room would use it first"
+effects = Array[ExtResource("2_cckul")]([SubResource("Resource_cv8eg"), SubResource("Resource_rwihs"), SubResource("Resource_vsn4g"), SubResource("Resource_gi065")])
+
+[sub_resource type="Resource" id="Resource_mnnw8"]
+script = ExtResource("2_cckul")
+kind = 1
+key = &"industrial_power_beyond_the_bench_path_circuit_3"
+
+[sub_resource type="Resource" id="Resource_ayef7"]
+script = ExtResource("2_cckul")
+kind = 10
+key = &"power_beyond_the_bench"
+text = "Power Beyond the Bench"
+
+[sub_resource type="Resource" id="Resource_k2l2t"]
+script = ExtResource("2_cckul")
+kind = 1
+key = &"power_shared"
+
+[sub_resource type="Resource" id="Resource_fcoik"]
+script = ExtResource("2_cckul")
+text = "The sketch showed a borrowed book left open on a dark table."
+
+[sub_resource type="Resource" id="Resource_hful3"]
+script = ExtResource("1_65vcv")
+id = &"industrial_power_beyond_the_bench_path_circuit_3"
+label = "Bring home a sketch of a place to light"
+effects = Array[ExtResource("2_cckul")]([SubResource("Resource_mnnw8"), SubResource("Resource_ayef7"), SubResource("Resource_k2l2t"), SubResource("Resource_fcoik")])
+
+[sub_resource type="Resource" id="Resource_qu2l3"]
+script = ExtResource("3_14po3")
+kind = 8
+amount = 8
+
+[sub_resource type="Resource" id="Resource_rug3s"]
+script = ExtResource("3_14po3")
+kind = 11
+amount = 288
+
+[sub_resource type="Resource" id="Resource_dprot"]
+script = ExtResource("3_14po3")
+kind = 9
+key = &"power_beyond_the_bench"
+negate = true
+
+[sub_resource type="Resource" id="Resource_ohhmk"]
+script = ExtResource("3_14po3")
+kind = 9
+key = &"crate_that_finds_its_way"
+
+[sub_resource type="Resource" id="Resource_hga75"]
+script = ExtResource("3_14po3")
+key = &"path_circuit"
+
+[resource]
+script = ExtResource("4_2v1wx")
+id = &"industrial_power_beyond_the_bench_path_circuit"
+title = "Power Beyond the Bench"
+body = "The tool has power only beside the engine. If power could travel, where would it help?"
+category = &"settlement"
+requires = Array[ExtResource("3_14po3")]([SubResource("Resource_qu2l3"), SubResource("Resource_rug3s"), SubResource("Resource_dprot"), SubResource("Resource_ohhmk"), SubResource("Resource_hga75")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_65vcv")]([SubResource("Resource_oyqk7"), SubResource("Resource_hful3")])
