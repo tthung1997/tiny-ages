@@ -226,6 +226,61 @@ func test_the_stores_panel_shows_the_numbers_the_strip_never_does() -> void:
 	panel.free()
 
 
+func test_stores_offer_both_gathering_games_without_bypassing_the_cooldown() -> void:
+	var sim: Simulation = SimFixture.new_sim()
+	var panel: PanelHost = PanelHost.new()
+	var picked: Array[StringName] = []
+	panel.action_picked.connect(func(action: StringName) -> void: picked.append(action))
+	panel.show_stores(sim)
+	_button(panel, "Split the Log").pressed.emit()
+	_button(panel, "Drift Fishing").pressed.emit()
+	assert_eq(picked, [&"split_log", &"drift_fishing"] as Array[StringName])
+	sim.reward_gathering(&"wood", 3)
+	panel.update_gathering_availability(sim)
+	assert_true(_button(panel, "Split the Log (resting)").disabled)
+	assert_false(_button(panel, "Drift Fishing").disabled)
+	panel.free()
+
+
+func test_the_log_panel_reports_the_score_once_when_time_runs_out() -> void:
+	var panel: PanelHost = PanelHost.new()
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7
+	var activity: GatheringRound = GatheringRound.new(GatheringRound.WOOD, rng)
+	var completed: Array[int] = []
+	panel.gathering_completed.connect(
+		func(result: GatheringRound) -> void: completed.append(result.logs_split)
+	)
+	panel.show_gathering(activity)
+	var scroll: ScrollContainer = panel.get("_scroll")
+	assert_eq(scroll.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED)
+	var panel_height: int = panel.current_height()
+	_button(panel, "Start").pressed.emit()
+	assert_eq(panel.current_height(), panel_height)
+	var swing: Button = _button(panel, "Strike")
+	var board: GatheringBoard = panel.get("_gathering_board")
+	var distance: int = absi(activity.wedge_offset() - activity.mark_offset)
+	board._process(distance / GatheringRound.WEDGE_SPEED)
+	swing.pressed.emit()
+	assert_eq(activity.logs_split, 1)
+	swing.pressed.emit()
+	assert_eq(activity.logs_split, 1, "A second press during the swing does not count")
+	assert_true(completed.is_empty(), "A single log doesn't pay out before the round ends")
+	board._process(GatheringBoard.CHOP_RECOVER)
+	var remaining: float = activity.wood_time_left
+	board._process(remaining - 0.01)
+	assert_true(completed.is_empty(), "The round stays open until the clock expires")
+	board._process(0.02)
+	swing.pressed.emit()
+	assert_true(swing.disabled)
+	assert_eq(completed, [1] as Array[int])
+	panel.finish_gathering(1)
+	assert_true(_texts(panel).has("Brought home 1 wood."))
+	panel.show_stores(SimFixture.new_sim())
+	assert_eq(scroll.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_AUTO)
+	panel.free()
+
+
 func test_the_villager_list_shows_everyone_and_opens_the_one_picked() -> void:
 	var sim: Simulation = SimFixture.new_sim()
 	sim.world.villagers[0].display_name = "Mira"

@@ -41,6 +41,10 @@ extends Resource
 ## Minimum ticks between one decision opening and the next.
 @export_range(0, 240) var decision_cooldown_ticks: int = 12
 
+@export_group("Minigames")
+@export_range(1, 10) var fishing_food_reward: int = 2
+@export_range(1, 30) var gathering_cooldown_days: int = 1
+
 @export_group("Work")
 ## Units of a resource a villager gathers per tick while gathering.
 @export_range(0.0, 5.0, 0.05) var gather_rate: float = 0.5

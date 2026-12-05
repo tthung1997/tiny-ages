@@ -78,6 +78,26 @@ func advance_real_time(now_unix: float) -> CatchUpReport:
 	return report
 
 
+func gathering_available(resource: StringName) -> bool:
+	return world.tick >= world.gathering_ready_ticks.get(resource, 0)
+
+
+## Awards a completed round at most once per cooldown. Only called for player-driven play.
+func reward_gathering(resource: StringName, amount: int) -> int:
+	if resource != &"wood" and resource != &"food":
+		push_error("Unknown gathering reward: %s" % resource)
+		return 0
+	if amount < 0:
+		push_error("Negative gathering reward for %s: %d" % [resource, amount])
+		return 0
+	if amount == 0 or not gathering_available(resource):
+		return 0
+	var cooldown: int = config.gathering_cooldown_days * config.ticks_per_day
+	world.gathering_ready_ticks[resource] = world.tick + cooldown
+	world.add_resource(resource, amount)
+	return amount
+
+
 ## Fires an event now: applies its effects and, if it has choices, opens a decision.
 func fire_event(event: EventDef, subject: VillagerState) -> void:
 	world.event_counts[event.id] = world.event_counts.get(event.id, 0) + 1

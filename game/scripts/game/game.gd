@@ -23,7 +23,7 @@ extends Node2D
 ##   light) --tide=low|high (then run on to that tide, for the beach) --cam=<camp x> (start with
 ##   the viewport's left edge there: -384..384,
 ##   camp is 0) --panel=decision|journal|away|age|age_bulb|villager|villagers|achievements|menu|
-##   stores|settings
+##   stores|settings|split_log|drift_fishing
 ##   (open that panel at
 ##   start) --season=spring|summer|autumn|winter --weather=rain|storm|drought|flood|snow|
 ##   tornado|debris --damaged (look at a season, the weather, broken buildings) --hover=<x>,<y>
@@ -65,6 +65,7 @@ var _save_path: String = SaveStore.DEFAULT_PATH
 var _settings_path: String = UserSettings.DEFAULT_PATH
 var _settings: UserSettings = UserSettings.new()
 var _rebinding: StringName = &""
+var _gathering_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _autosave: bool = true
 var _dev: bool = false
 var _shot_path: String = ""
@@ -139,6 +140,7 @@ func _ready() -> void:
 	_icons.hover_changed.connect(_on_icon_hover_changed)
 	_panel.choice_picked.connect(_on_choice_picked)
 	_panel.action_picked.connect(_on_action)
+	_panel.gathering_completed.connect(_on_gathering_completed)
 	_panel.decisions_requested.connect(_open_decisions)
 	_panel.closed.connect(_fit_window)
 	_panel.height_changed.connect(_fit_window)
@@ -284,6 +286,8 @@ func _advance_clock(delta: float) -> void:
 			_update_hud_region()
 		if _panel.mode() == &"villager":
 			_panel.show_villager(sim, _panel.villager_id())
+		elif _panel.mode() == &"stores":
+			_panel.update_gathering_availability(sim)
 
 
 func _change_speed(step: int) -> void:
@@ -426,6 +430,12 @@ func _on_action(action: StringName) -> void:
 			_panel.show_achievements(sim)
 		&"stores":
 			_panel.show_stores(sim)
+		&"split_log", &"drift_fishing":
+			var resource: StringName = GatheringRound.WOOD if action == &"split_log" \
+				else GatheringRound.FOOD
+			if _panel.mode() != &"stores" or not sim.gathering_available(resource):
+				return
+			_panel.show_gathering(GatheringRound.new(resource, _gathering_rng))
 		&"settings":
 			_show_settings()
 		&"shortcuts":
@@ -443,6 +453,15 @@ func _on_action(action: StringName) -> void:
 		_:
 			_change_setting(action)
 	_fit_window()
+
+
+func _on_gathering_completed(activity: GatheringRound) -> void:
+	var score: int = activity.logs_split if activity.resource == GatheringRound.WOOD \
+		else sim.config.fishing_food_reward + int(activity.big_fish)
+	var amount: int = sim.reward_gathering(activity.resource, score)
+	_panel.finish_gathering(amount)
+	if amount > 0:
+		_save()
 
 
 func _show_settings() -> void:
@@ -534,7 +553,7 @@ func _fit_window() -> void:
 
 ## The "while you were away" summary on launch, or a panel chosen by the dev flag --panel=
 ## (decision, journal, away, age, age_bulb, villager, villagers, achievements, menu, stores or
-## settings) so each can be looked at without waiting for it to happen.
+## settings, split_log or drift_fishing) so each can be looked at without waiting for it.
 func _open_startup_panel(requested: String) -> void:
 	match requested:
 		"decision":
@@ -553,6 +572,9 @@ func _open_startup_panel(requested: String) -> void:
 			_panel.show_villager(sim, sim.world.villagers[0].id)
 			_fit_window()
 		"menu", "villagers", "achievements", "stores", "settings":
+			_on_action(StringName(requested))
+		"split_log", "drift_fishing":
+			_on_action(&"stores")
 			_on_action(StringName(requested))
 		_:
 			var summary: AwaySummary = AwaySummary.present(

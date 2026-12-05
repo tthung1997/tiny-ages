@@ -49,6 +49,34 @@ func test_missing_save_loads_as_null() -> void:
 	assert_false(SaveStore.exists("user://no_such_save.tres"))
 
 
+func test_gathering_rewards_have_separate_cooldowns_that_survive_going_away() -> void:
+	var sim: Simulation = SimFixture.new_sim()
+	var food: int = sim.world.resource_amount(&"food")
+	var wood: int = sim.world.resource_amount(&"wood")
+	var payout: int = sim.config.fishing_food_reward
+	assert_eq(sim.reward_gathering(&"wood", 0), 0)
+	assert_true(sim.gathering_available(&"wood"), "An empty round does not start a cooldown")
+	assert_eq(sim.reward_gathering(&"wood", 5), 5)
+	assert_eq(sim.world.resource_amount(&"wood"), wood + 5)
+	assert_eq(sim.world.resource_amount(&"food"), food)
+	assert_eq(sim.reward_gathering(&"wood", 8), 0)
+	assert_true(sim.gathering_available(&"food"))
+	assert_eq(sim.reward_gathering(&"food", payout), payout)
+	assert_eq(SaveStore.save_world(sim.world, SAVE_PATH), OK)
+	var resumed: Simulation = Simulation.new(
+		SaveStore.load_world(SAVE_PATH), sim.config, sim.content
+	)
+	assert_false(resumed.gathering_available(&"wood"))
+	assert_false(resumed.gathering_available(&"food"))
+	var duration: int = sim.config.gathering_cooldown_days * sim.config.ticks_per_day
+	var last_tick: float = SimFixture.START_UNIX + (duration - 1) * sim.config.seconds_per_tick()
+	resumed.advance_real_time(last_tick)
+	assert_eq(resumed.reward_gathering(&"wood", 3), 0)
+	resumed.advance_real_time(last_tick + sim.config.seconds_per_tick())
+	assert_eq(resumed.reward_gathering(&"wood", 3), 3)
+	assert_true(resumed.gathering_available(&"food"))
+
+
 ## A world with history: a finished building, a pending decision and a trip in progress.
 func _lived_in_sim() -> Simulation:
 	var sim: Simulation = SimFixture.new_sim(21)

@@ -1,0 +1,125 @@
+class_name GatheringRound
+extends RefCounted
+## Rules for one visit to a log or to the river. Its random stream is separate from the world.
+
+enum Strike { IGNORED, HIT, MISS }
+
+const WOOD: StringName = &"wood"
+const FOOD: StringName = &"food"
+const LANES: int = 3
+const WOOD_ROUND_SECONDS: float = 15.0
+const MISS_SECONDS: float = 1.0
+const WEDGE_TRAVEL: int = 40
+const HIT_TOLERANCE: int = 4
+const WEDGE_SPEED: float = 36.0
+const SPEED_PER_LOG: float = 9.0
+const MAX_WEDGE_SPEED: float = 72.0
+const REEL_TIME: float = 6.0
+
+var resource: StringName
+var completed: bool = false
+var wood_started: bool = false
+var wood_time_left: float = WOOD_ROUND_SECONDS
+var logs_split: int = 0
+var mark_offset: int = -1
+var ripple_lane: int
+var big_fish: bool
+var hooked: bool = false
+var pulling: bool = false
+var reeled: float = 0.0
+
+var _rng: RandomNumberGenerator
+var _wedge_phase: float
+var _next_pull: float
+var _pulls_left: int
+
+
+func _init(kind: StringName, rng: RandomNumberGenerator) -> void:
+	resource = kind
+	_rng = rng
+	if resource == WOOD:
+		_next_log()
+	elif resource == FOOD:
+		ripple_lane = _rng.randi_range(0, LANES - 1)
+		big_fish = _rng.randf() < 0.35
+		_pulls_left = 3 if big_fish else 2
+		_next_pull = _rng.randf_range(0.8, 1.4)
+	else:
+		push_error("Unknown gathering minigame: %s" % resource)
+
+
+func start_wood() -> void:
+	wood_started = true
+
+
+func advance_wood(delta: float, sweep: bool = true) -> void:
+	if not wood_started or completed:
+		return
+	var elapsed: float = minf(delta, wood_time_left)
+	if sweep:
+		_wedge_phase = fposmod(_wedge_phase + elapsed * wedge_speed(), 2.0 * WEDGE_TRAVEL)
+	_spend_wood_time(elapsed)
+
+
+func wedge_speed() -> float:
+	return minf(WEDGE_SPEED + logs_split * SPEED_PER_LOG, MAX_WEDGE_SPEED)
+
+
+func hit_tolerance() -> int:
+	return maxi(2, HIT_TOLERANCE - floori(logs_split / 2.0))
+
+
+func wedge_offset() -> int:
+	return roundi(WEDGE_TRAVEL - absf(_wedge_phase - WEDGE_TRAVEL))
+
+
+func wedge_on_mark() -> bool:
+	return absi(wedge_offset() - mark_offset) <= hit_tolerance()
+
+
+func strike() -> Strike:
+	if not wood_started or completed:
+		return Strike.IGNORED
+	if not wedge_on_mark():
+		_spend_wood_time(MISS_SECONDS)
+		return Strike.MISS
+	logs_split += 1
+	_next_log()
+	return Strike.HIT
+
+
+func _spend_wood_time(seconds: float) -> void:
+	wood_time_left = maxf(0.0, wood_time_left - seconds)
+	completed = wood_time_left == 0.0
+
+
+func _next_log() -> void:
+	var next_mark: int = _rng.randi_range(8, WEDGE_TRAVEL - 8 - int(mark_offset >= 0))
+	if mark_offset >= 0 and next_mark >= mark_offset:
+		next_mark += 1
+	mark_offset = next_mark
+	_wedge_phase = float(WEDGE_TRAVEL) if mark_offset < WEDGE_TRAVEL / 2.0 else 0.0
+
+
+func hook_fish(lane: int) -> bool:
+	if not hooked and lane == ripple_lane:
+		hooked = true
+	return hooked
+
+
+func reel(delta: float) -> void:
+	if not hooked or pulling or completed:
+		return
+	var landing: float = REEL_TIME + (1.5 if big_fish else 0.0)
+	reeled = minf(reeled + delta, landing)
+	if _pulls_left > 0 and reeled >= _next_pull:
+		reeled = _next_pull
+		pulling = true
+		_pulls_left -= 1
+		_next_pull += _rng.randf_range(1.0, 1.7)
+	elif reeled >= landing:
+		completed = true
+
+
+func slacken() -> void:
+	pulling = false

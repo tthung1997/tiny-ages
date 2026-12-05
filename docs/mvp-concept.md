@@ -511,7 +511,8 @@ dozens of buildings
 
 And especially:
 
-No clicking to generate resources.
+No repeated clicking to generate resources. The optional [gathering games](gameplay.md) give
+a small, cooldown-limited bonus for completing a round, not for clicking.
 
 That would pull the design back toward a conventional idle/clicker game.
 

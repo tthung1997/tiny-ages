@@ -10,6 +10,7 @@ signal choice_picked(decision_id: StringName, choice_id: StringName)
 signal decisions_requested
 ## A menu or settings button was picked (see MenuPresenter); the game applies it.
 signal action_picked(action: StringName)
+signal gathering_completed(activity: GatheringRound)
 signal closed
 ## The open panel switched to content with a different height (the window must follow).
 signal height_changed
@@ -50,6 +51,8 @@ var _villager_id: StringName = &""
 var _open: bool = false
 var _reveal: int = 0
 var _tween: Tween
+var _gathering_board: GatheringBoard
+var _gathering_buttons: Dictionary[StringName, Button] = {}
 
 
 func _init() -> void:
@@ -121,8 +124,7 @@ func is_open() -> bool:
 	return _open
 
 
-## Which kind of content is showing: &"decision", &"journal", &"away", &"age", &"villager", &"villagers",
-## &"menu", &"stores", &"achievements", &"settings", &"shortcuts" or &"" when closed.
+## Which kind of content is showing, or &"" when closed.
 func mode() -> StringName:
 	return _mode if _open else &""
 
@@ -132,6 +134,8 @@ func close_panel() -> void:
 		return
 	_open = false
 	_mode = &""
+	if _gathering_board != null:
+		_gathering_board.process_mode = Node.PROCESS_MODE_DISABLED
 	if _use_animation():
 		_animate_to(0, _finish_close)
 	else:
@@ -239,8 +243,57 @@ func show_stores(sim: Simulation) -> void:
 	for row: MenuPresenter.StockRow in view.stock:
 		stock.add_child(_stock_item(row.key, row.amount))
 	_content.add_child(stock)
+	var activities: HBoxContainer = HBoxContainer.new()
+	activities.add_theme_constant_override("separation", 4)
+	_gathering_buttons[GatheringRound.WOOD] = _activity_button(&"split_log")
+	_gathering_buttons[GatheringRound.FOOD] = _activity_button(&"drift_fishing")
+	for button: Button in _gathering_buttons.values():
+		activities.add_child(button)
+	_content.add_child(activities)
 	_show_button(_primary, "Back", func() -> void: action_picked.emit(&"menu"))
-	_footer_label.text = ""
+	_footer_label.text = "Gathering games are optional."
+	update_gathering_availability(sim)
+
+
+func update_gathering_availability(sim: Simulation) -> void:
+	for resource: StringName in _gathering_buttons:
+		var button: Button = _gathering_buttons[resource]
+		button.disabled = not sim.gathering_available(resource)
+		button.text = _gathering_title(resource) + (" (resting)" if button.disabled else "")
+
+
+func show_gathering(activity: GatheringRound) -> void:
+	_begin(&"gathering", _gathering_title(activity.resource))
+	if activity.resource == GatheringRound.WOOD:
+		_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_gathering_board = GatheringBoard.new(activity)
+	_gathering_board.completed.connect(_on_gathering_completed)
+	_content.add_child(_gathering_board)
+	_show_button(_primary, "Back to Stores", func() -> void: action_picked.emit(&"stores"))
+	_footer_label.text = "1 wood per log. Finish to collect." \
+		if activity.resource == GatheringRound.WOOD else "No rush. Leave whenever you like."
+
+
+func finish_gathering(amount: int) -> void:
+	_gathering_board.show_reward(amount)
+	if is_inside_tree():
+		_primary.grab_focus()
+
+
+func _on_gathering_completed(activity: GatheringRound) -> void:
+	if mode() == &"gathering":
+		gathering_completed.emit(activity)
+
+
+func _activity_button(action: StringName) -> Button:
+	var button: Button = Button.new()
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.pressed.connect(func() -> void: action_picked.emit(action))
+	return button
+
+
+static func _gathering_title(resource: StringName) -> String:
+	return "Split the Log" if resource == GatheringRound.WOOD else "Drift Fishing"
 
 
 ## Everyone in the group: a full-body figure, name, traits and profession. Picking a row opens
@@ -398,11 +451,14 @@ func show_age(era: EraDef) -> void:
 func _begin(new_mode: StringName, title_text: String) -> void:
 	_mode = new_mode
 	_title.text = title_text
+	_gathering_board = null
+	_gathering_buttons.clear()
 	for child: Node in _content.get_children():
 		_content.remove_child(child)
 		child.queue_free()
 	_secondary.visible = false
 	_primary.visible = false
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	_scroll.scroll_vertical = 0
 	var was_visible: bool = visible
 	var was_open: bool = _open

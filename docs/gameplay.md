@@ -16,6 +16,13 @@ placeholder and does not yet follow these decisions; see "What this changes".
     only a quiet **gauge** for wood and food: three pips (one lit is low, two fine, three plenty)
     and a small arrow while the stock is clearly rising or falling. No numbers, no rates.
   - Resources can also be hidden inputs to milestones (enough stone to learn knapping).
+  - **Split the Log** and **Drift Fishing** are optional games in Stores. In Split the Log, strike
+    down when the axe lines up with the crack in the log's top. Each log has a new crack, and the
+    axe sweeps faster with a tighter hit window as you split more. You have 15 seconds, a miss
+    costs one second, and each split earns 1 wood when the round ends. In Drift Fishing, cast
+    upstream and reel in between pulls for 2–3 food. Each game rests for one settlement day after
+    a reward (20 real minutes at the default pace, including time away). Leaving early discards
+    the round without a penalty. The food and wood gauges still open Stores.
 - **P3 Two rhythms of activity.** Something small every 10-20 real minutes (a speech bubble, a journal
   line, a visitor or an animal) and something meaningful every few hours (a decision). Away or not,
   there is always something to see when the player glances at the strip.
