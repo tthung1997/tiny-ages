@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_1t546"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_03ydr"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_lb1wl"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_6mk1b"]
+
+[sub_resource type="Resource" id="Resource_or88c"]
+script = ExtResource("2_03ydr")
+text = "A coat almost hid the spare. A neighbour moved it to the next hook."
+
+[sub_resource type="Resource" id="Resource_vso8c"]
+script = ExtResource("3_lb1wl")
+kind = 8
+amount = 9
+
+[sub_resource type="Resource" id="Resource_5g3fe"]
+script = ExtResource("3_lb1wl")
+key = &"spare_by_the_door"
+
+[resource]
+script = ExtResource("4_6mk1b")
+id = &"electrical_remembered_spare_by_the_door"
+title = "A quiet moment"
+category = &"nature"
+requires = Array[ExtResource("3_lb1wl")]([SubResource("Resource_vso8c"), SubResource("Resource_5g3fe")])
+chance_per_tick = 0.002
+once = true
+cooldown_ticks = 360
+effects = Array[ExtResource("2_03ydr")]([SubResource("Resource_or88c")])

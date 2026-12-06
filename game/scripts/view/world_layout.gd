@@ -10,7 +10,7 @@ const ASSET_ROOT: String = "res://assets/world/"
 ## (docs/ages.md V10: the world accumulates, and a slot is upgraded in place).
 const ERA_DIRS: Array[String] = [
 	"cave", "settled", "bronze", "iron", "classical", "medieval", "renaissance", "enlightenment",
-	"industrial",
+	"industrial", "electrical",
 ]
 ## The fur sheets, the first outfit; the others are in `VillagerOutfit.DIRS`.
 const VILLAGER_DIR: String = "res://assets/world/cave/villagers/"
@@ -96,6 +96,33 @@ const BUILDINGS: Dictionary = {
 	# staddles, in front of the mammoth so the animal shows between its legs.
 	&"bloomery": {"cx": 85, "foot": 67, "z": 67, "at": Vector2(0, 0)},
 	&"granary": {"cx": 138, "foot": 67, "z": 67, "at": Vector2(-96, -1)},
+}
+## Names of recognizable redraws, keyed by the art actually selected. A later age that keeps the
+## older sprite keeps its name too. Simulation IDs and building names stay unchanged.
+const PIECE_HOVER_NAMES: Dictionary[String, String] = {
+	"settled/building_hut.png": "Roundhouse",
+	"settled/west_roof_a.png": "Roundhouse",
+	"settled/west_roof_b.png": "Roundhouse",
+	"bronze/building_hut.png": "Mud-brick House",
+	"bronze/west_roof_a.png": "Mud-brick House",
+	"bronze/west_roof_b.png": "Mud-brick House",
+	"bronze/building_lookout.png": "Gate Tower",
+	"iron/building_hut.png": "Timber House",
+	"iron/west_roof_a.png": "Timber House",
+	"iron/west_roof_b.png": "Timber House",
+	"iron/building_lookout.png": "Iron Gate Tower",
+	"iron/building_granary.png": "Raised Granary",
+	"classical/building_hut.png": "Tiled House",
+	"classical/west_roof_a.png": "Tiled House",
+	"classical/west_roof_b.png": "Tiled House",
+	"renaissance/building_hut.png": "Dormer House",
+	"renaissance/building_granary.png": "Raised Granary",
+	"renaissance/building_quay.png": "Stone Quay",
+	"enlightenment/building_field.png": "Measured Field",
+	"industrial/building_granary.png": "Masonry Granary",
+	"industrial/building_smithy.png": "Ironworking Smithy",
+	"electrical/building_trading_post.png": "Trading Gallery",
+	"electrical/potters_yard.png": "Potters' Bottle Kiln",
 }
 ## A building the view hides while another stands (or is going up) on its ground: the Granary takes
 ## the Drying Rack's place, so a field and a store do not stand on each other. The sim keeps both.
@@ -291,6 +318,12 @@ static func piece_path(layer: StringName, era_order: int) -> String:
 		if ResourceLoader.exists(path):
 			return path
 	return ""
+
+
+static func piece_hover_name(texture: Texture2D, fallback: String) -> String:
+	if texture == null:
+		return fallback
+	return PIECE_HOVER_NAMES.get(texture.resource_path.trim_prefix(ASSET_ROOT), fallback)
 
 
 static func spot(spots: Array[Vector2], index: int) -> Vector2:

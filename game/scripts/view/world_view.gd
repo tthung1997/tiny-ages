@@ -29,6 +29,9 @@ const HOVER_STALE_MSEC: int = 150
 ## How far the real mouse may be from the last known pointer before the pointer has left, in art
 ## pixels.
 const HOVER_LEFT_DISTANCE: float = 6.0
+const LAMP_CARRIERS: Array[StringName] = [
+	&"reading_lamp", &"workbench_lamp", &"remote_lamp", &"public_reading_room",
+]
 
 var _sim: Simulation
 var _window: DesktopWindow
@@ -53,6 +56,7 @@ var _flower_bloom: Sprite2D
 var _fire_pit: Sprite2D
 var _fire_glow: Sprite2D
 var _beacon_glow: Sprite2D
+var _lamp_glows: Array[Sprite2D] = []
 var _glow_key: String = ""
 var _skyline_tops: PackedInt32Array = PackedInt32Array()
 var _skyline_stamp: int = 0
@@ -204,6 +208,15 @@ func setup(sim: Simulation, window: DesktopWindow) -> void:
 	)
 	_beacon_glow.material = additive
 	_beacon_glow.use_parent_material = false
+	for id: StringName in LAMP_CARRIERS:
+		var lamp: Sprite2D = Sprite2D.new()
+		lamp.centered = false
+		lamp.texture = _load_piece(StringName("%s_glow" % id), VillagerOutfit.ELECTRICAL_ERA)
+		lamp.material = additive
+		lamp.hide()
+		var carrier: Sprite2D = _props[id]
+		carrier.add_child(lamp)
+		_lamp_glows.append(lamp)
 	for frame: int in WorldLayout.BEACON_FRAMES:
 		_beacon_frames.append(_load_piece(WorldLayout.beacon_frame_name(frame), WorldLayout.ERA_DIRS.size() - 1))
 	_ui.layout(float(WorldLayout.VIEW_SIZE.x))
@@ -300,6 +313,11 @@ func update_light() -> void:
 		1.0 / tint.r, 1.0 / tint.g, 1.0 / tint.b,
 		night * WorldLayout.FIRE_GLOW_FLICKER[_beacon_frame]
 	)
+	# Each steady glow is inside its carrier's skyline and follows its placement and visibility.
+	for lamp: Sprite2D in _lamp_glows:
+		lamp.visible = night > 0.0
+		if lamp.is_visible_in_tree():
+			lamp.modulate = Color(1.0 / tint.r, 1.0 / tint.g, 1.0 / tint.b, night)
 	_update_sky(hour, tint)
 
 
@@ -529,16 +547,24 @@ func thing_at(at: Vector2) -> HoverHit:
 	var point: Vector2 = _world.to_local(at)
 	var found: HoverHit = null
 	for prop_id: StringName in _props:
+		var sprite: Sprite2D = _props[prop_id]
+		if not sprite.visible:
+			continue
+		var label: String = WorldLayout.piece_hover_name(sprite.texture, SceneProps.name_of(prop_id))
 		found = HoverHit.in_front(found, _sprite_hit(
-			_props[prop_id], point, StringName("prop:%s" % prop_id), SceneProps.name_of(prop_id)
+			sprite, point, StringName("prop:%s" % prop_id), label
 		))
 	for building_id: StringName in _buildings:
-		var label: String = _building_name(building_id)
+		var building: Sprite2D = _buildings[building_id]
+		var site: Sprite2D = _sites[building_id]
+		if not building.visible and not site.visible:
+			continue
+		var label: String = WorldLayout.piece_hover_name(building.texture, _building_name(building_id))
 		found = HoverHit.in_front(found, _sprite_hit(
-			_buildings[building_id], point, StringName("building:%s" % building_id), label
+			building, point, StringName("building:%s" % building_id), label
 		))
 		found = HoverHit.in_front(found, _sprite_hit(
-			_sites[building_id], point, StringName("site:%s" % building_id),
+			site, point, StringName("site:%s" % building_id),
 			"%s, being built" % label if not label.is_empty() else ""
 		))
 	var flower: Sprite2D = _flower_bloom if _flower_bloom.visible else _flower_sprout

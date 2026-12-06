@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_x7hto"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_jn4bi"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_gvm3o"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_xgeh8"]
+
+[sub_resource type="Resource" id="Resource_snmot"]
+script = ExtResource("2_jn4bi")
+kind = 1
+key = &"electrical_fitting_that_matches_common_1"
+
+[sub_resource type="Resource" id="Resource_6y8xu"]
+script = ExtResource("2_jn4bi")
+kind = 10
+key = &"fitting_that_matches"
+text = "A Fitting That Matches"
+
+[sub_resource type="Resource" id="Resource_48g8v"]
+script = ExtResource("2_jn4bi")
+text = "Both lamps sat in the same holder without anyone having to alter either one."
+
+[sub_resource type="Resource" id="Resource_ax7mg"]
+script = ExtResource("1_x7hto")
+id = &"electrical_fitting_that_matches_common_1"
+label = "Match the spare to the first lamp here"
+effects = Array[ExtResource("2_jn4bi")]([SubResource("Resource_snmot"), SubResource("Resource_6y8xu"), SubResource("Resource_48g8v")])
+
+[sub_resource type="Resource" id="Resource_826sp"]
+script = ExtResource("2_jn4bi")
+kind = 1
+key = &"electrical_fitting_that_matches_common_3"
+
+[sub_resource type="Resource" id="Resource_ilysu"]
+script = ExtResource("2_jn4bi")
+kind = 10
+key = &"fitting_that_matches"
+text = "A Fitting That Matches"
+
+[sub_resource type="Resource" id="Resource_dirx4"]
+script = ExtResource("2_jn4bi")
+text = "The maker sent word back by the west road: either lamp fitted the holder."
+
+[sub_resource type="Resource" id="Resource_gefub"]
+script = ExtResource("1_x7hto")
+id = &"electrical_fitting_that_matches_common_3"
+label = "Send the pair to another maker to check"
+effects = Array[ExtResource("2_jn4bi")]([SubResource("Resource_826sp"), SubResource("Resource_ilysu"), SubResource("Resource_dirx4")])
+
+[sub_resource type="Resource" id="Resource_phtv1"]
+script = ExtResource("3_gvm3o")
+kind = 8
+amount = 9
+
+[sub_resource type="Resource" id="Resource_ate2a"]
+script = ExtResource("3_gvm3o")
+kind = 11
+amount = 108
+
+[sub_resource type="Resource" id="Resource_od8y4"]
+script = ExtResource("3_gvm3o")
+kind = 9
+key = &"fitting_that_matches"
+negate = true
+
+[sub_resource type="Resource" id="Resource_fu42f"]
+script = ExtResource("3_gvm3o")
+kind = 9
+key = &"first_steady_lamp"
+
+[resource]
+script = ExtResource("4_xgeh8")
+id = &"electrical_fitting_that_matches_common"
+title = "A Fitting That Matches"
+body = "A spare lamp should fit without its first maker there. Where shall they check the pair?"
+category = &"settlement"
+requires = Array[ExtResource("3_gvm3o")]([SubResource("Resource_phtv1"), SubResource("Resource_ate2a"), SubResource("Resource_od8y4"), SubResource("Resource_fu42f")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_x7hto")]([SubResource("Resource_ax7mg"), SubResource("Resource_gefub")])

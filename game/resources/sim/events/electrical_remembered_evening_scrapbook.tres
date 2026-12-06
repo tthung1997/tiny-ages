@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_2tdcr"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_4sqpt"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_451y2"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_qjwtx"]
+
+[sub_resource type="Resource" id="Resource_e2j27"]
+script = ExtResource("2_4sqpt")
+text = "A new drawing in the scrapbook showed a chair pulled in for a guest."
+
+[sub_resource type="Resource" id="Resource_wycsb"]
+script = ExtResource("3_451y2")
+kind = 8
+amount = 9
+
+[sub_resource type="Resource" id="Resource_m37kp"]
+script = ExtResource("3_451y2")
+key = &"evening_scrapbook"
+
+[resource]
+script = ExtResource("4_qjwtx")
+id = &"electrical_remembered_evening_scrapbook"
+title = "A quiet moment"
+category = &"nature"
+requires = Array[ExtResource("3_451y2")]([SubResource("Resource_wycsb"), SubResource("Resource_m37kp")])
+chance_per_tick = 0.002
+once = true
+cooldown_ticks = 360
+effects = Array[ExtResource("2_4sqpt")]([SubResource("Resource_e2j27")])

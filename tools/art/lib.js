@@ -203,14 +203,15 @@ function vil(o) {
     var guild = ofit == 'guild', hood = ofit == 'hood' || guild;
     var show = ofit == 'show_coat', doublet = ofit == 'doublet' || show;
     var jacket = ofit == 'work_jacket' || ofit == 'rolled_jacket';
-    var rolled = ofit == 'work_coat' || ofit == 'rolled_jacket';
+    var apron = ofit == 'bench_apron', vest = ofit == 'work_vest' || apron;
+    var rolled = ofit == 'work_coat' || ofit == 'rolled_jacket' || apron;
     var coat = ofit == 'waistcoat' || ofit == 'work_coat';
     var sole = o.fur ? '#5a4636' : '#4a3224';
     if (field) { legc = SKD; sole = '#c98a6a'; }
     if (town) { legc = '#6b4a2f'; sole = '#3a281a'; }
     if (chk) sole = '#7a5a3a';
     if (lin) { legc = SKD; sole = '#8a5a36'; }
-    if (jacket) { legc = '#4c4d58'; sole = '#40333a'; }
+    if (jacket || vest) { legc = '#4c4d58'; sole = '#40333a'; }
     function leg(x, h) {
       b.rect(x, legTop - dy, lw, h - 1 + dy, legc); b.rect(x, legTop + h - 1, lw + 1, 1, sole);
       if (town) b.rect(x, legTop - dy, lw, 1, '#9a7448'); // boot cuff
@@ -242,7 +243,7 @@ function vil(o) {
         b.line(x0, y0, mx, my, cl.shirt, 2); b.line(mx, my, x1, y1, SK, 2); b.rect(mx, my, 2, 2, '#ece0b8');
         return;
       }
-      b.line(x0, y0, x1, y1, cl.shirt, 2);
+      b.line(x0, y0, x1, y1, vest ? '#e1d3b2' : cl.shirt, 2);
       if (rolled) {
         var cw = Math.round((x0 + x1) / 2), ch = Math.round((y0 + y1) / 2);
         b.line(cw, ch, x1, y1, SK, 2); b.rect(cw, ch, 2, 2, cl.trim);
@@ -263,6 +264,15 @@ function vil(o) {
       b.rect(bx + 3, bodyTop + 1, 1, bh - 2, cl.trim);
       b.px(bx + 1, bodyTop + 2, cl.trim);
       if (rolled) b.px(bx - 1, bodyTop + ba, cl.trim);
+    }
+    if (vest) {
+      b.rect(bx + 2, bodyTop, 2, bh - 1, '#e1d3b2');
+      b.rect(bx + 1, bodyTop + 1, 1, bh - 2, cl.trim);
+      if (apron) {
+        b.rect(bx + 2, bodyTop + 2, 3, bh - 2, cl.trim);
+        b.rect(bx + 1, bodyTop + bh - 1, 5, 1, cl.shirtD);
+        b.px(bx + 3, bodyTop + bh - 2, cl.shirtD);
+      }
     }
     if (o.fur) {
       for (var hm = 0; hm < bw; hm += 2) b.px(bx + hm, bodyTop + bh, cl.shirtD); // ragged hem

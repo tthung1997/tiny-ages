@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_k08cs"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_b0cp3"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_2w08j"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_lioqd"]
+
+[sub_resource type="Resource" id="Resource_mvx4s"]
+script = ExtResource("2_b0cp3")
+text = "The old sketch of a dark table still hangs by the Light House door."
+
+[sub_resource type="Resource" id="Resource_sr6k4"]
+script = ExtResource("3_2w08j")
+kind = 8
+amount = 9
+
+[sub_resource type="Resource" id="Resource_mg8nm"]
+script = ExtResource("3_2w08j")
+key = &"power_shared"
+
+[resource]
+script = ExtResource("4_lioqd")
+id = &"electrical_remembered_power_shared"
+title = "A quiet moment"
+category = &"nature"
+requires = Array[ExtResource("3_2w08j")]([SubResource("Resource_sr6k4"), SubResource("Resource_mg8nm")])
+chance_per_tick = 0.002
+once = true
+cooldown_ticks = 360
+effects = Array[ExtResource("2_b0cp3")]([SubResource("Resource_mvx4s")])

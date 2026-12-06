@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_1u6c3"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_bk02k"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_y65nx"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_0mlvo"]
+
+[sub_resource type="Resource" id="Resource_0rwue"]
+script = ExtResource("2_bk02k")
+kind = 1
+key = &"electrical_one_room_many_hands_common_1"
+
+[sub_resource type="Resource" id="Resource_wf44b"]
+script = ExtResource("2_bk02k")
+kind = 10
+key = &"one_room_many_hands"
+text = "One Room, Many Hands"
+
+[sub_resource type="Resource" id="Resource_yhwg1"]
+script = ExtResource("2_bk02k")
+text = "People sorting fittings had a place of their own beside the place for readers."
+
+[sub_resource type="Resource" id="Resource_m422x"]
+script = ExtResource("1_1u6c3")
+id = &"electrical_one_room_many_hands_common_1"
+label = "Mark two places for different uses"
+effects = Array[ExtResource("2_bk02k")]([SubResource("Resource_0rwue"), SubResource("Resource_wf44b"), SubResource("Resource_yhwg1")])
+
+[sub_resource type="Resource" id="Resource_wmeln"]
+script = ExtResource("2_bk02k")
+kind = 1
+key = &"electrical_one_room_many_hands_common_3"
+
+[sub_resource type="Resource" id="Resource_lemq7"]
+script = ExtResource("2_bk02k")
+kind = 10
+key = &"one_room_many_hands"
+text = "One Room, Many Hands"
+
+[sub_resource type="Resource" id="Resource_7agdg"]
+script = ExtResource("2_bk02k")
+text = "The book rest and work tray took turns on the same table without anyone losing a place."
+
+[sub_resource type="Resource" id="Resource_mvkb8"]
+script = ExtResource("1_1u6c3")
+id = &"electrical_one_room_many_hands_common_3"
+label = "Make one table easy to change over"
+effects = Array[ExtResource("2_bk02k")]([SubResource("Resource_wmeln"), SubResource("Resource_lemq7"), SubResource("Resource_7agdg")])
+
+[sub_resource type="Resource" id="Resource_sgfbl"]
+script = ExtResource("3_y65nx")
+kind = 8
+amount = 9
+
+[sub_resource type="Resource" id="Resource_0ve5q"]
+script = ExtResource("3_y65nx")
+kind = 11
+amount = 162
+
+[sub_resource type="Resource" id="Resource_fsyx2"]
+script = ExtResource("3_y65nx")
+kind = 9
+key = &"one_room_many_hands"
+negate = true
+
+[sub_resource type="Resource" id="Resource_mh45t"]
+script = ExtResource("3_y65nx")
+kind = 9
+key = &"fitting_that_matches"
+
+[resource]
+script = ExtResource("4_0mlvo")
+id = &"electrical_one_room_many_hands_common"
+title = "One Room, Many Hands"
+body = "Reading, sorting and close work all fit under steady light. How shall they share a room at the Lamp Works?"
+category = &"settlement"
+requires = Array[ExtResource("3_y65nx")]([SubResource("Resource_sgfbl"), SubResource("Resource_0ve5q"), SubResource("Resource_fsyx2"), SubResource("Resource_mh45t")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_1u6c3")]([SubResource("Resource_m422x"), SubResource("Resource_mvkb8")])

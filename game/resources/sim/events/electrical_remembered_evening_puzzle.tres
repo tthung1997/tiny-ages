@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_ea6lj"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_7o3iq"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_ii2l0"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_b238x"]
+
+[sub_resource type="Resource" id="Resource_j0whl"]
+script = ExtResource("2_7o3iq")
+text = "The last wooden piece clicked into place under the lamp."
+
+[sub_resource type="Resource" id="Resource_60wva"]
+script = ExtResource("3_ii2l0")
+kind = 8
+amount = 9
+
+[sub_resource type="Resource" id="Resource_pynyr"]
+script = ExtResource("3_ii2l0")
+key = &"evening_puzzle"
+
+[resource]
+script = ExtResource("4_b238x")
+id = &"electrical_remembered_evening_puzzle"
+title = "A quiet moment"
+category = &"nature"
+requires = Array[ExtResource("3_ii2l0")]([SubResource("Resource_60wva"), SubResource("Resource_pynyr")])
+chance_per_tick = 0.002
+once = true
+cooldown_ticks = 360
+effects = Array[ExtResource("2_7o3iq")]([SubResource("Resource_j0whl")])

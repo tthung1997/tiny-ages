@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_4fygf"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_1uirs"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_5sccs"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_v5l8j"]
+
+[sub_resource type="Resource" id="Resource_od3c6"]
+script = ExtResource("2_1uirs")
+kind = 1
+key = &"electrical_first_steady_lamp_common_1"
+
+[sub_resource type="Resource" id="Resource_ku3ww"]
+script = ExtResource("2_1uirs")
+kind = 10
+key = &"first_steady_lamp"
+text = "The First Steady Lamp"
+
+[sub_resource type="Resource" id="Resource_5typb"]
+script = ExtResource("2_1uirs")
+text = "Chairs came in from the doorway. Everyone could see what was laid out on the table."
+
+[sub_resource type="Resource" id="Resource_w7cxf"]
+script = ExtResource("1_4fygf")
+id = &"electrical_first_steady_lamp_common_1"
+label = "Light a table people can gather round"
+effects = Array[ExtResource("2_1uirs")]([SubResource("Resource_od3c6"), SubResource("Resource_ku3ww"), SubResource("Resource_5typb")])
+
+[sub_resource type="Resource" id="Resource_0cbqw"]
+script = ExtResource("2_1uirs")
+kind = 1
+key = &"electrical_first_steady_lamp_common_3"
+
+[sub_resource type="Resource" id="Resource_p07tk"]
+script = ExtResource("2_1uirs")
+kind = 10
+key = &"first_steady_lamp"
+text = "The First Steady Lamp"
+
+[sub_resource type="Resource" id="Resource_xe0pj"]
+script = ExtResource("2_1uirs")
+text = "The maker took the little piece out of their pocket and finished it in one sitting."
+
+[sub_resource type="Resource" id="Resource_fikxh"]
+script = ExtResource("1_4fygf")
+id = &"electrical_first_steady_lamp_common_3"
+label = "Light a place for close work"
+effects = Array[ExtResource("2_1uirs")]([SubResource("Resource_0cbqw"), SubResource("Resource_p07tk"), SubResource("Resource_xe0pj")])
+
+[sub_resource type="Resource" id="Resource_xi8rw"]
+script = ExtResource("3_5sccs")
+kind = 8
+amount = 9
+
+[sub_resource type="Resource" id="Resource_dgdq5"]
+script = ExtResource("3_5sccs")
+kind = 11
+amount = 60
+
+[sub_resource type="Resource" id="Resource_6aa4b"]
+script = ExtResource("3_5sccs")
+kind = 9
+key = &"first_steady_lamp"
+negate = true
+
+[resource]
+script = ExtResource("4_v5l8j")
+id = &"electrical_first_steady_lamp_common"
+title = "The First Steady Lamp"
+body = "The lamp holds steady. Where would a little light first make someone's day easier?"
+category = &"settlement"
+requires = Array[ExtResource("3_5sccs")]([SubResource("Resource_xi8rw"), SubResource("Resource_dgdq5"), SubResource("Resource_6aa4b")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_4fygf")]([SubResource("Resource_w7cxf"), SubResource("Resource_fikxh")])

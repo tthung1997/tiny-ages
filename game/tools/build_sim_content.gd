@@ -15,6 +15,7 @@ const MEDIEVAL: int = 5
 const RENAISSANCE: int = 6
 const ENLIGHTENMENT: int = 7
 const INDUSTRIAL: int = 8
+const ELECTRICAL: int = 9
 ## Game days (72 per real day, see SimConfig) before each Cave Age milestone can happen, so the
 ## five-day age is spread out instead of finished in an afternoon. Fire is not staged: it is the
 ## opening. This is one table so the pace can be retuned in one place.
@@ -302,8 +303,18 @@ func _eras() -> Array[EraDef]:
 	))
 	industrial.min_ticks_in_previous_era = 8640
 	industrial.turn_event = &"what_shall_it_turn"
+	var electrical: EraDef = _era(&"electrical", "Electrical Age", ELECTRICAL)
+	electrical.description = "Steady lamps, shared rooms, and a connection others can use."
+	electrical.intro_text = "The Light House made room for a lamp that would hold steady."
+	electrical.housing = industrial.housing
+	electrical.required_achievements.assign(INDUSTRIAL_MILESTONES.map(func(spec: Array):
+		return spec[0]
+	))
+	electrical.min_ticks_in_previous_era = 8640
+	electrical.turn_event = &"where_shall_the_first_lamp_go"
 	var eras: Array[EraDef] = [
 		cave, settled, bronze, iron, classical, medieval, renaissance, enlightenment, industrial,
+		electrical,
 	]
 	_set_profiles(eras)
 	return eras
@@ -324,6 +335,7 @@ const PROFILES: Array[Dictionary] = [
 	{"id": &"renaissance", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
 	{"id": &"enlightenment", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
 	{"id": &"industrial", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
+	{"id": &"electrical", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
 ]
 
 
@@ -462,6 +474,7 @@ func _events() -> Array[EventDef]:
 	events.append_array(_renaissance_events())
 	events.append_array(_enlightenment_events())
 	events.append_array(_industrial_events())
+	events.append_array(_electrical_events())
 	return events
 
 
@@ -8945,7 +8958,8 @@ func _medieval_requirements(day: int) -> Array[SimCondition]:
 
 
 func _chapter_road(
-	chapter: String, era: int, spec: Array, road: Array, handoff: StringName = &""
+	chapter: String, era: int, spec: Array, road: Array, handoff: StringName = &"",
+	answer_flags: Array[StringName] = []
 ) -> EventDef:
 	var milestone: StringName = spec[0]
 	var inherited: StringName = road[0]
@@ -8969,6 +8983,8 @@ func _chapter_road(
 		var effects: Array[SimEffect] = [_set_flag(answer_id), _earn(milestone, spec[1])]
 		if handoff != &"":
 			effects.append(_set_flag(handoff))
+		if not answer_flags.is_empty():
+			effects.append(_set_flag(answer_flags[0 if index == 1 else 1]))
 		event.choices.append(_answer(answer_id, road[index], road[index + 1], effects))
 	return event
 
@@ -9358,6 +9374,182 @@ func _industrial_events() -> Array[EventDef]:
 		event.once = true
 		events.append(event)
 	return events
+
+
+const ELECTRICAL_MILESTONES: Array[Array] = [
+	[&"first_steady_lamp", "The First Steady Lamp", 24, 60, [],
+		"The lamp holds steady. Where would a little light first make someone's day easier?", [
+		[&"path_light_reading", "Light the table where people read together",
+			"One person read aloud while the others followed the page without moving their chairs.",
+			"Light a quiet spot for close reading",
+			"A reader made it through the small print without carrying the book to the door."],
+		[&"path_light_workbench", "Light the worktable everyone shares",
+			"Two neighbours laid out their work side by side without crowding the window.",
+			"Light the end of the bench for close work",
+			"A maker lined up two fine marks without having to turn the piece toward the door."],
+		[&"", "Light a table people can gather round",
+			"Chairs came in from the doorway. Everyone could see what was laid out on the table.",
+			"Light a place for close work",
+			"The maker took the little piece out of their pocket and finished it in one sitting."],
+	]],
+	[&"fitting_that_matches", "A Fitting That Matches", 72, 108, [&"first_steady_lamp"],
+		"A spare lamp should fit without its first maker there. Where shall they check the pair?", [
+		[&"ask_neighbours", "Compare both lamps with the visitor here",
+			"The visitor watched both lamps fit the same holder, then tried them without help.",
+			"Send the pair to the maker who asked",
+			"Both lamps came back from the other bench with the same mark on their fittings."],
+		[&"", "Match the spare to the first lamp here",
+			"Both lamps sat in the same holder without anyone having to alter either one.",
+			"Send the pair to another maker to check",
+			"The maker sent word back by the west road: either lamp fitted the holder."],
+	]],
+	[&"one_room_many_hands", "One Room, Many Hands", 126, 162, [&"fitting_that_matches"],
+		"Reading, sorting and close work all fit under steady light. " \
+			+ "How shall they share a room at the Lamp Works?", [
+		[&"guild_ribbon", "Mark two places with different ribbons",
+			"The makers tied a ribbon at each place, and everyone knew where to lay down their work.",
+			"Use one table and mark the movable trays",
+			"The old ribbon colours told people which trays to swap when the table changed hands."],
+		[&"", "Mark two places for different uses",
+			"People sorting fittings had a place of their own beside the place for readers.",
+			"Make one table easy to change over",
+			"The book rest and work tray took turns on the same table without anyone losing a place."],
+	]],
+	[&"beyond_engine_wall", "Beyond the Engine Wall", 180, 216, [&"one_room_many_hands"],
+		"The Light House has light. A line can carry it to the next room. Which way shall it go?", [
+		[&"repeat_here", "Try the sheltered opening in the wall",
+			"The crew checked the lamp again after the line passed through the sheltered opening.",
+			"Try the route along the eaves",
+			"The crew compared the lamp before and after the line went along the eaves."],
+		[&"", "Take the line through a sheltered opening",
+			"The line left through a sheltered opening. A lamp held steady outside the Light House.",
+			"Take the line under the eaves",
+			"The line followed the eaves, and the lamp outside held as steady as the one inside."],
+	]],
+	[&"light_in_another_room", "Light in Another Room", 234, 270, [&"beyond_engine_wall"],
+		"The Public Reading Room can borrow light from the Light House. " \
+			+ "Where shall the first lamps go?", [
+		[&"path_light_reading", "Light the long table for reading together",
+			"The first readers took their old places around the long table, now in their own room.",
+			"Light the reading places by the windows",
+			"Readers no longer closed their books when the last of the daylight left the windows."],
+		[&"", "Put the lamps over the long table",
+			"Books stayed open past dusk at the Public Reading Room's long table.",
+			"Put the lamps by the windows",
+			"The window seats at the Public Reading Room stayed bright long after the view went dark."],
+	]],
+	[&"connection_others_can_use", "A Connection Others Can Use", 288, 324,
+		[&"light_in_another_room"],
+		"The ends are marked Public Reading Room and Evening Workroom. " \
+			+ "How shall others try the fit?", [
+		[&"path_circuit", "Send a checked pair and a sketch round the fair",
+			"Visitors carried away a checked pair and a sketch that named the rooms at both ends.",
+			"Host visitors to copy and compare both ends",
+			"The visiting makers compared their copies at each named end before taking them home."],
+		[&"", "Send a checked pair and a sketch of both ends",
+			"The pair and drawing went west together, with the names of both rooms on the sheet.",
+			"Let visitors copy and compare both ends here",
+			"Visitors copied the fittings and checked the fit in both named rooms without help."],
+	]],
+]
+
+
+func _electrical_events() -> Array[EventDef]:
+	var turn: EventDef = _event(
+		&"where_shall_the_first_lamp_go", "Where shall the first lamp go?", &"settlement"
+	)
+	turn.body = "The makers think the engine can give them a steady lamp. They have room " \
+			+ "for one at first. Who should try it?"
+	turn.choices = _choices([
+		_answer(&"path_light_reading", "Start with the readers",
+			"The readers brought a book with small print and left a clear place for the lamp.",
+			[_set_flag(&"path_light_reading"), _eff(SimEffect.Kind.ADVANCE_ERA, &"electrical")]),
+		_answer(&"path_light_workbench", "Start with the evening workbench",
+			"The evening makers made room beside their tray of the smallest pieces.",
+			[_set_flag(&"path_light_workbench"), _eff(SimEffect.Kind.ADVANCE_ERA, &"electrical")]),
+	])
+	var events: Array[EventDef] = [turn]
+	for spec: Array in ELECTRICAL_MILESTONES:
+		var handoff: StringName = &"connection_shared" if spec[0] == &"connection_others_can_use" \
+				else &""
+		var flags: Array[StringName] = []
+		if spec[0] == &"beyond_engine_wall":
+			flags.assign([&"line_through_wall", &"line_under_eaves"])
+		for road: Array in spec[6]:
+			events.append(_chapter_road("electrical", ELECTRICAL, spec, road, handoff, flags))
+	events.append_array(_electrical_stories())
+	events.append_array(_electrical_lines())
+	return events
+
+
+func _electrical_stories() -> Array[EventDef]:
+	return [
+		_electrical_story(&"electrical_a_place_for_the_spare", "A place for the spare", 116,
+			&"fitting_that_matches", "The spare takes little room. Where would people look for it?",
+			_answer(&"spare_on_the_shelf", "Put it next to the tools",
+				"The spare went on the tool shelf where the evening makers could reach it.",
+				[_set_flag(&"spare_on_the_shelf")]),
+			_answer(&"spare_by_the_door", "Give it a nook by the door",
+				"The spare got a shallow nook where anyone coming in could spot it.",
+				[_set_flag(&"spare_by_the_door")])),
+		_electrical_story(&"electrical_the_evening_table", "The evening table", 169,
+			&"one_room_many_hands", "People are staying at the shared table after their work. " \
+			+ "What shall be left out for them?",
+			_answer(&"evening_puzzle", "Leave a little wooden puzzle",
+				"Nobody put their name on the puzzle, but pieces turned up joined together.",
+				[_set_flag(&"evening_puzzle")]),
+			_answer(&"evening_scrapbook", "Leave a scrapbook and pencil",
+				"One person drew the lamp. The next drew the people under it.",
+				[_set_flag(&"evening_scrapbook")])),
+		_electrical_story(&"electrical_the_reading_room_shelf", "The reading room shelf", 282,
+			&"light_in_another_room", "One shelf is still empty in the Public Reading Room. " \
+			+ "What might make people feel welcome?",
+			_answer(&"reading_room_local_books", "Put out well-loved local books",
+				"People opened the worn books to find the parts their neighbours had marked.",
+				[_set_flag(&"reading_room_local_books")]),
+			_answer(&"reading_room_travelling_books", "Make a shelf for borrowed books",
+				"A visitor left a book with the name of their town pencilled inside the cover.",
+				[_set_flag(&"reading_room_travelling_books")])),
+	]
+
+
+func _electrical_story(
+	event_id: StringName, title: String, day: int, milestone: StringName, body: String,
+	first: ChoiceDef, second: ChoiceDef
+) -> EventDef:
+	var event: EventDef = _event(event_id, title, &"settlement")
+	event.body = body
+	event.once = true
+	event.chance_per_tick = STORY_CHANCE
+	event.requires = _conds([
+		_cond(SimCondition.Kind.ERA_AT_LEAST, &"", ELECTRICAL),
+		_cond(SimCondition.Kind.ERA_DAYS_AT_LEAST, &"", day),
+		_earned(milestone),
+	])
+	return _fork(event, first, second)
+
+
+func _electrical_lines() -> Array[EventDef]:
+	var lines: Array[EventDef] = []
+	for memory: Array in [
+		[&"power_shared", "The old sketch of a dark table still hangs by the Light House door."],
+		[&"spare_on_the_shelf", "Someone dusted the empty ring next to the tools. The spare was out."],
+		[&"spare_by_the_door", "A coat almost hid the spare. A neighbour moved it to the next hook."],
+		[&"evening_puzzle", "The last wooden piece clicked into place under the lamp."],
+		[&"evening_scrapbook", "A new drawing in the scrapbook showed a chair pulled in for a guest."],
+		[&"reading_room_local_books", "A reader found a familiar scrap of paper marking their page."],
+		[&"reading_room_travelling_books", "Two books on the borrowed shelf came from the same town."],
+		[&"connection_shared", "A visitor copied both room names before folding the drawing."],
+	]:
+		var id: StringName = StringName("electrical_remembered_%s" % memory[0])
+		var event: EventDef = _ambient(id, memory[1])
+		event.requires = _conds([
+			_cond(SimCondition.Kind.ERA_AT_LEAST, &"", ELECTRICAL), _flag_set(memory[0]),
+		])
+		event.chance_per_tick = CLASSICAL_AMBIENT_CHANCE
+		event.once = true
+		lines.append(event)
+	return lines
 
 
 func _build_choice(

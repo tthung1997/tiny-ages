@@ -69,7 +69,7 @@ func test_common_roads_need_no_optional_content_and_wait_through_time_away() -> 
 		assert_eq(sim.world.has_flag(&"power_shared"), i == MILESTONES.size() - 1)
 	assert_true(sim.world.buildings.is_empty())
 	assert_false(WorldLayout.crossing_open(sim.world))
-	assert_true(sim.content.next_era(sim.world.era_order) == null)
+	assert_eq(sim.content.next_era(sim.world.era_order).id, &"electrical")
 
 
 func test_every_road_has_two_valid_ways_to_earn_its_milestone() -> void:

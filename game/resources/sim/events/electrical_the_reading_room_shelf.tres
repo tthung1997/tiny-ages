@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_btnk8"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_knoh8"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_qnfc0"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_afv7s"]
+
+[sub_resource type="Resource" id="Resource_4mdac"]
+script = ExtResource("2_knoh8")
+kind = 1
+key = &"reading_room_local_books"
+
+[sub_resource type="Resource" id="Resource_rdw85"]
+script = ExtResource("2_knoh8")
+text = "People opened the worn books to find the parts their neighbours had marked."
+
+[sub_resource type="Resource" id="Resource_sc0oj"]
+script = ExtResource("1_btnk8")
+id = &"reading_room_local_books"
+label = "Put out well-loved local books"
+effects = Array[ExtResource("2_knoh8")]([SubResource("Resource_4mdac"), SubResource("Resource_rdw85")])
+
+[sub_resource type="Resource" id="Resource_f5itg"]
+script = ExtResource("2_knoh8")
+kind = 1
+key = &"reading_room_travelling_books"
+
+[sub_resource type="Resource" id="Resource_imcwy"]
+script = ExtResource("2_knoh8")
+text = "A visitor left a book with the name of their town pencilled inside the cover."
+
+[sub_resource type="Resource" id="Resource_rpjo7"]
+script = ExtResource("1_btnk8")
+id = &"reading_room_travelling_books"
+label = "Make a shelf for borrowed books"
+effects = Array[ExtResource("2_knoh8")]([SubResource("Resource_f5itg"), SubResource("Resource_imcwy")])
+
+[sub_resource type="Resource" id="Resource_6fiqs"]
+script = ExtResource("3_qnfc0")
+kind = 8
+amount = 9
+
+[sub_resource type="Resource" id="Resource_uc4x6"]
+script = ExtResource("3_qnfc0")
+kind = 11
+amount = 282
+
+[sub_resource type="Resource" id="Resource_agcrp"]
+script = ExtResource("3_qnfc0")
+kind = 9
+key = &"light_in_another_room"
+
+[resource]
+script = ExtResource("4_afv7s")
+id = &"electrical_the_reading_room_shelf"
+title = "The reading room shelf"
+body = "One shelf is still empty in the Public Reading Room. What might make people feel welcome?"
+category = &"settlement"
+requires = Array[ExtResource("3_qnfc0")]([SubResource("Resource_6fiqs"), SubResource("Resource_uc4x6"), SubResource("Resource_agcrp")])
+chance_per_tick = 0.05
+once = true
+choices = Array[ExtResource("1_btnk8")]([SubResource("Resource_sc0oj"), SubResource("Resource_rpjo7")])

@@ -3,7 +3,7 @@ extends McpTestSuite
 ## piece goes in the free space nearest the hall and keeps it, restricted ground takes only what
 ## belongs there, a full lane hides the lowest rank, and none of it touches the simulation.
 
-const LAST_ERA: int = VillagerOutfit.INDUSTRIAL_ERA
+const LAST_ERA: int = VillagerOutfit.ELECTRICAL_ERA
 const SAVE_PATH: String = "user://test_lane_save.tres"
 ## The first age each building can stand in (the sim gates them by milestone; the view does not).
 const BUILDING_ERA: Dictionary = {
@@ -160,6 +160,35 @@ func test_industrial_scenery_uses_home_slots_and_redraws_preserve_existing_slots
 		assert_true(WorldLayout.piece_path(id, 8).contains("/industrial/"), String(id))
 	for id: StringName in [&"instrument_shop", &"trial_house", &"building_field", &"tended_water_court"]:
 		assert_eq(WorldLayout.piece_path(id, 8), WorldLayout.piece_path(id, 7), String(id))
+
+
+func test_electrical_scenery_cannot_displace_essential_slots_or_cross_the_river() -> void:
+	var new_pieces: Array[StringName] = [&"lamp_works", &"public_reading_room"]
+	for crowded: bool in [false, true]:
+		var world: WorldState = _full_world(8, false) if crowded else _world(8, false)
+		_build(world, &"trading_post")
+		if not world.has_achievement(&"fired_clay"):
+			world.achievements.append(&"fired_clay")
+		var before: LaneLayout = LanePlacer.place(world)
+		world.era_order = LAST_ERA
+		var at_turn: LaneLayout = LanePlacer.place(world)
+		for id: StringName in new_pieces:
+			assert_false(at_turn.is_placed(id), String(id))
+		world.achievements.append_array([&"one_room_many_hands", &"light_in_another_room"])
+		var earned: LaneLayout = LanePlacer.place(world)
+		for key: StringName in before.starts:
+			if LanePieces.is_essential(key):
+				assert_eq(earned.starts.get(key), before.starts[key], String(key))
+		for id: StringName in new_pieces:
+			assert_true(SceneProps.is_shown(id, world))
+			if not crowded:
+				assert_true(earned.is_placed(id), String(id))
+			if earned.is_placed(id):
+				assert_true(earned.center_x(id) < float(LaneSpaces.RIVER_FROM), String(id))
+	for id: StringName in [&"building_trading_post", &"potters_yard"]:
+		assert_true(WorldLayout.piece_path(id, LAST_ERA).contains("/electrical/"), String(id))
+	for id: StringName in [&"pattern_shop", &"dispatch_shed", &"building_smithy", &"building_granary"]:
+		assert_eq(WorldLayout.piece_path(id, LAST_ERA), WorldLayout.piece_path(id, 8), String(id))
 
 
 func teardown() -> void:

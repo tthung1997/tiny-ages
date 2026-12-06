@@ -760,10 +760,10 @@ its day, and the previous milestone. There are no appointments or expiring decis
 | **A Crate That Finds Its Way** | 234 / 270 | `path_patterns`: mark the packing sketch with its destination or put a sample beside the packing list. | Send a sample crate down the west road or give a visiting maker the same labels to take home. | A way to label and send matching parts and their instructions together. |
 | **Power Beyond the Bench** | 288 / 324 | `path_circuit`: ask the fair towns which room would use shared power first, or bring back a sketch of a place the towns could light. | Draw where a shared reading room needs light or compare where light would help at the evening workbench. | A first use for sending power away from the engine; both answers on every road record `power_shared`. |
 
-The proposed next chapter is the **Electrical Age**: a few shared rooms gain dependable light,
+The next chapter is the **Electrical Age**: a few shared rooms gain dependable light,
 then power can serve somewhere other than the room where it is made. Industrial leaves a tested
 method, matching fittings, and a short list of useful places to start. It adds no electrical
-hardware or gate out. The bench, journal, and ordinary town life continue after the last milestone.
+hardware. The bench, journal, and ordinary town life keep going while the turn waits.
 
 ### What changes in the strip
 
@@ -806,6 +806,54 @@ The chapter tests cover the exact turn boundary, both turn answers and a legacy 
 offline time. The lane and landmark tests cover art bounds, home-bank placement, unchanged
 essential slots and display replacement.
 
+## Electrical Age
+
+The town starts with a single lamp in a shared room. In *Where shall the first lamp go?*, light
+the reading table or the evening workbench. Each answer puts a different lamp and object in
+the Light House and opens an earlier road to the first milestone. The hidden gate is six
+Industrial milestones and **8,640 ticks** in that age (five real days). `power_shared` is the
+story premise, not a gate; earlier saves need neither that flag nor any particular sketch.
+
+Both answers on each road earn the same milestone. Each common road needs only the age, its
+day, and the preceding milestone, not a stock payment, building, crossing, or optional answer.
+Decisions wait indefinitely.
+
+| Milestone | Early / common day | Change the town keeps |
+|---|---:|---|
+| The First Steady Lamp | 24 / 60 | A fitting tested where someone actually uses it. |
+| A Fitting That Matches | 72 / 108 | Two makers can check their parts against the same sample. |
+| One Room, Many Hands | 126 / 162 | Readers and makers share the room; the Lamp Works and apron outfits appear. |
+| Beyond the Engine Wall | 180 / 216 | A second light with a route between two named ends. |
+| Light in Another Room | 234 / 270 | The Public Reading Room has lights where its readers sit. |
+| A Connection Others Can Use | 288 / 324 | A checked example and a two-end plan that visiting makers can reproduce. |
+
+The **Communications Age** is a proposed successor, not a gate or a playable age. The Electrical
+finale records `connection_shared` and leaves two shared rooms, a documented route, matching
+parts, and a way to check both ends. A later chapter could send a call or a voice between them
+on a separate line. There are no messages, system to manage, bills, output boosts, or penalties
+in Electrical, and town life continues after the sixth milestone.
+
+The Light House's wide roof monitor, low public wing and yard brazier replace the Steam
+Workshop in its own footprint. The Lamp Works and Public Reading Room are rank-3 home-bank
+scenery; if they cannot fit, the landmark still shows the latest proof and its own lights.
+The Trading Post becomes the **Trading Gallery** and the Potters' Yard gets the
+**Potters' Bottle Kiln** and its drying bench in the same slots. Hover names follow the visible
+redraw, not the simulation's building ID. The Pattern Shop, Dispatch Shed, Smithy and Granary
+keep their Industrial designs. Work vests, later aprons, a dark enamel and ivory panel, and six
+medals finish the chapter. Original LibreSprite art draws on the
+[Swan lamp](https://collection.sciencemuseumgroup.org.uk/objects/co42487/swan-electric-lamp),
+[Cragside's lit library](https://www.nationaltrust.org.uk/visit/north-east/cragside/history-of-cragside),
+and [Middleport Pottery](https://historicengland.org.uk/listing/the-list/list-entry/1297939).
+
+To preview the unlocked content at 1× without touching a save, run this from the repo root
+and pan west for the additional buildings. Change `--hour=22` to `--hour=12` for daylight.
+The reading-table and workbench displays are alternatives; only the latest proof stays out.
+
+```powershell
+$earned = 'fired_clay,first_steady_lamp,fitting_that_matches,one_room_many_hands,beyond_engine_wall,light_in_another_room,connection_others_can_use'
+godot_console --path game -- --new --nosave --manual --era=electrical --fire --mode=window --scale=1 --hour=22 --build=trading_post --flag=path_light_reading "--earn=$earned"
+```
+
 ## Candidate ages (for reference)
 
 | Age | Life | Visible change |
@@ -819,7 +867,8 @@ essential slots and display replacement.
 | 7. Renaissance | Printed knowledge, shared measures, and observations ([Renaissance Age](#renaissance-age)) | Print Hall, Map House, upgraded Hut, Granary and Quay, and bright doublets |
 | 8. Enlightenment | Shared questions, fair trials and proven patterns ([Enlightenment Age](#enlightenment-age)) | Observatory, Instrument Shop, Trial House, measured Field and Water Court |
 | 9. Industrial | Small powered workshops, matching parts and sending them between towns ([Industrial Age](#industrial-age)) | Steam Workshop, Pattern Shop, Dispatch Shed, redrawn Smithy and Granary |
-| 10. Electrical | Dependable light and power shared beyond one workshop (direction only) | Not yet designed |
+| 10. Electrical | One shared lamp grows into a connection others can copy ([Electrical Age](#electrical-age)) | Light House, Lamp Works, Public Reading Room, redrawn Trading Post and Potters' Yard |
+| 11. Communications (proposed) | Passing a signal or a voice between shared rooms | Not implemented |
 
 Recommended MVP scope: Age 1 in full, Age 2 as the first transition, Age 3 as a horizon only. Not yet confirmed.
 

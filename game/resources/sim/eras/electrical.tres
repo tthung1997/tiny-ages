@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EraDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/era_def.gd" id="1_svwc8"]
+
+[resource]
+script = ExtResource("1_svwc8")
+id = &"electrical"
+display_name = "Electrical Age"
+order = 9
+description = "Steady lamps, shared rooms, and a connection others can use."
+intro_text = "The Light House made room for a lamp that would hold steady."
+housing = 14
+max_villagers = 14
+food_need_scale = 1.7
+food_yield_scale = 1.7
+wood_yield_scale = 1.5
+required_achievements = Array[StringName]([&"first_spin", &"part_from_another_bench", &"room_at_the_bench", &"batch_to_compare", &"crate_that_finds_its_way", &"power_beyond_the_bench"])
+min_ticks_in_previous_era = 8640
+turn_event = &"where_shall_the_first_lamp_go"

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_neo6n"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_q36rm"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_ldv7r"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_d0puk"]
+
+[sub_resource type="Resource" id="Resource_aygep"]
+script = ExtResource("2_q36rm")
+text = "A visitor copied both room names before folding the drawing."
+
+[sub_resource type="Resource" id="Resource_7170a"]
+script = ExtResource("3_ldv7r")
+kind = 8
+amount = 9
+
+[sub_resource type="Resource" id="Resource_ge7fp"]
+script = ExtResource("3_ldv7r")
+key = &"connection_shared"
+
+[resource]
+script = ExtResource("4_d0puk")
+id = &"electrical_remembered_connection_shared"
+title = "A quiet moment"
+category = &"nature"
+requires = Array[ExtResource("3_ldv7r")]([SubResource("Resource_7170a"), SubResource("Resource_ge7fp")])
+chance_per_tick = 0.002
+once = true
+cooldown_ticks = 360
+effects = Array[ExtResource("2_q36rm")]([SubResource("Resource_aygep")])

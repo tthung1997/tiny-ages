@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_3smn0"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_4vciq"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_pyycs"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_etjl2"]
+
+[sub_resource type="Resource" id="Resource_50av8"]
+script = ExtResource("2_4vciq")
+kind = 1
+key = &"spare_on_the_shelf"
+
+[sub_resource type="Resource" id="Resource_3y73h"]
+script = ExtResource("2_4vciq")
+text = "The spare went on the tool shelf where the evening makers could reach it."
+
+[sub_resource type="Resource" id="Resource_psom7"]
+script = ExtResource("1_3smn0")
+id = &"spare_on_the_shelf"
+label = "Put it next to the tools"
+effects = Array[ExtResource("2_4vciq")]([SubResource("Resource_50av8"), SubResource("Resource_3y73h")])
+
+[sub_resource type="Resource" id="Resource_m5fny"]
+script = ExtResource("2_4vciq")
+kind = 1
+key = &"spare_by_the_door"
+
+[sub_resource type="Resource" id="Resource_cjn72"]
+script = ExtResource("2_4vciq")
+text = "The spare got a shallow nook where anyone coming in could spot it."
+
+[sub_resource type="Resource" id="Resource_i2id4"]
+script = ExtResource("1_3smn0")
+id = &"spare_by_the_door"
+label = "Give it a nook by the door"
+effects = Array[ExtResource("2_4vciq")]([SubResource("Resource_m5fny"), SubResource("Resource_cjn72")])
+
+[sub_resource type="Resource" id="Resource_lty00"]
+script = ExtResource("3_pyycs")
+kind = 8
+amount = 9
+
+[sub_resource type="Resource" id="Resource_b6w20"]
+script = ExtResource("3_pyycs")
+kind = 11
+amount = 116
+
+[sub_resource type="Resource" id="Resource_r1e6h"]
+script = ExtResource("3_pyycs")
+kind = 9
+key = &"fitting_that_matches"
+
+[resource]
+script = ExtResource("4_etjl2")
+id = &"electrical_a_place_for_the_spare"
+title = "A place for the spare"
+body = "The spare takes little room. Where would people look for it?"
+category = &"settlement"
+requires = Array[ExtResource("3_pyycs")]([SubResource("Resource_lty00"), SubResource("Resource_b6w20"), SubResource("Resource_r1e6h")])
+chance_per_tick = 0.05
+once = true
+choices = Array[ExtResource("1_3smn0")]([SubResource("Resource_psom7"), SubResource("Resource_i2id4")])

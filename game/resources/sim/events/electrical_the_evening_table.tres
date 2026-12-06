@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_rrcwi"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_dul2f"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_y58jb"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_1p370"]
+
+[sub_resource type="Resource" id="Resource_2he2h"]
+script = ExtResource("2_dul2f")
+kind = 1
+key = &"evening_puzzle"
+
+[sub_resource type="Resource" id="Resource_tghfl"]
+script = ExtResource("2_dul2f")
+text = "Nobody put their name on the puzzle, but pieces turned up joined together."
+
+[sub_resource type="Resource" id="Resource_tb870"]
+script = ExtResource("1_rrcwi")
+id = &"evening_puzzle"
+label = "Leave a little wooden puzzle"
+effects = Array[ExtResource("2_dul2f")]([SubResource("Resource_2he2h"), SubResource("Resource_tghfl")])
+
+[sub_resource type="Resource" id="Resource_2cf1g"]
+script = ExtResource("2_dul2f")
+kind = 1
+key = &"evening_scrapbook"
+
+[sub_resource type="Resource" id="Resource_ma4v6"]
+script = ExtResource("2_dul2f")
+text = "One person drew the lamp. The next drew the people under it."
+
+[sub_resource type="Resource" id="Resource_kgcxj"]
+script = ExtResource("1_rrcwi")
+id = &"evening_scrapbook"
+label = "Leave a scrapbook and pencil"
+effects = Array[ExtResource("2_dul2f")]([SubResource("Resource_2cf1g"), SubResource("Resource_ma4v6")])
+
+[sub_resource type="Resource" id="Resource_2jb3k"]
+script = ExtResource("3_y58jb")
+kind = 8
+amount = 9
+
+[sub_resource type="Resource" id="Resource_vmaxp"]
+script = ExtResource("3_y58jb")
+kind = 11
+amount = 169
+
+[sub_resource type="Resource" id="Resource_u6b33"]
+script = ExtResource("3_y58jb")
+kind = 9
+key = &"one_room_many_hands"
+
+[resource]
+script = ExtResource("4_1p370")
+id = &"electrical_the_evening_table"
+title = "The evening table"
+body = "People are staying at the shared table after their work. What shall be left out for them?"
+category = &"settlement"
+requires = Array[ExtResource("3_y58jb")]([SubResource("Resource_2jb3k"), SubResource("Resource_vmaxp"), SubResource("Resource_u6b33")])
+chance_per_tick = 0.05
+once = true
+choices = Array[ExtResource("1_rrcwi")]([SubResource("Resource_tb870"), SubResource("Resource_kgcxj")])

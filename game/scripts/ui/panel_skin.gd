@@ -52,7 +52,7 @@ static func skins() -> Dictionary:
 	return {
 		&"cave": cave, &"settled": clay, &"bronze": bronze, &"iron": iron,
 		&"classical": classical, &"medieval": medieval, &"renaissance": renaissance,
-		&"enlightenment": enlightenment, &"industrial": industrial,
+		&"enlightenment": enlightenment, &"industrial": industrial, &"electrical": electrical,
 	}
 
 
@@ -189,6 +189,20 @@ static func industrial() -> PanelSkin:
 	skin.scroll_track = Color("dfd0b1")
 	skin.scroll_grabber = Color("596873")
 	skin.tooltip_fill = Color("f5e8ce")
+	skin._place_pieces()
+	return skin
+
+
+static func electrical() -> PanelSkin:
+	var skin: PanelSkin = PanelSkin.new()
+	skin.era_id = &"electrical"
+	skin.atlas_path = ASSET_DIR + "skin_electrical.png"
+	skin.title_color = Color("27364b")
+	skin.muted = Color("50483e")
+	skin.day_color = Color("7b4838")
+	skin.scroll_track = Color("ded4b9")
+	skin.scroll_grabber = Color("536b7c")
+	skin.tooltip_fill = Color("f3ecd7")
 	skin._place_pieces()
 	return skin
 

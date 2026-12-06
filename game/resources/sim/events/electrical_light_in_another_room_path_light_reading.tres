@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_jy4mk"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_m7isv"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_n6ipk"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_0xasa"]
+
+[sub_resource type="Resource" id="Resource_4rrbt"]
+script = ExtResource("2_m7isv")
+kind = 1
+key = &"electrical_light_in_another_room_path_light_reading_1"
+
+[sub_resource type="Resource" id="Resource_xr1yq"]
+script = ExtResource("2_m7isv")
+kind = 10
+key = &"light_in_another_room"
+text = "Light in Another Room"
+
+[sub_resource type="Resource" id="Resource_l46pt"]
+script = ExtResource("2_m7isv")
+text = "The first readers took their old places around the long table, now in their own room."
+
+[sub_resource type="Resource" id="Resource_k2qvx"]
+script = ExtResource("1_jy4mk")
+id = &"electrical_light_in_another_room_path_light_reading_1"
+label = "Light the long table for reading together"
+effects = Array[ExtResource("2_m7isv")]([SubResource("Resource_4rrbt"), SubResource("Resource_xr1yq"), SubResource("Resource_l46pt")])
+
+[sub_resource type="Resource" id="Resource_v4tnu"]
+script = ExtResource("2_m7isv")
+kind = 1
+key = &"electrical_light_in_another_room_path_light_reading_3"
+
+[sub_resource type="Resource" id="Resource_adck1"]
+script = ExtResource("2_m7isv")
+kind = 10
+key = &"light_in_another_room"
+text = "Light in Another Room"
+
+[sub_resource type="Resource" id="Resource_2opmo"]
+script = ExtResource("2_m7isv")
+text = "Readers no longer closed their books when the last of the daylight left the windows."
+
+[sub_resource type="Resource" id="Resource_ny18u"]
+script = ExtResource("1_jy4mk")
+id = &"electrical_light_in_another_room_path_light_reading_3"
+label = "Light the reading places by the windows"
+effects = Array[ExtResource("2_m7isv")]([SubResource("Resource_v4tnu"), SubResource("Resource_adck1"), SubResource("Resource_2opmo")])
+
+[sub_resource type="Resource" id="Resource_l8qyn"]
+script = ExtResource("3_n6ipk")
+kind = 8
+amount = 9
+
+[sub_resource type="Resource" id="Resource_2d6i3"]
+script = ExtResource("3_n6ipk")
+kind = 11
+amount = 234
+
+[sub_resource type="Resource" id="Resource_lv6hq"]
+script = ExtResource("3_n6ipk")
+kind = 9
+key = &"light_in_another_room"
+negate = true
+
+[sub_resource type="Resource" id="Resource_kgaj2"]
+script = ExtResource("3_n6ipk")
+kind = 9
+key = &"beyond_engine_wall"
+
+[sub_resource type="Resource" id="Resource_ydihw"]
+script = ExtResource("3_n6ipk")
+key = &"path_light_reading"
+
+[resource]
+script = ExtResource("4_0xasa")
+id = &"electrical_light_in_another_room_path_light_reading"
+title = "Light in Another Room"
+body = "The Public Reading Room can borrow light from the Light House. Where shall the first lamps go?"
+category = &"settlement"
+requires = Array[ExtResource("3_n6ipk")]([SubResource("Resource_l8qyn"), SubResource("Resource_2d6i3"), SubResource("Resource_lv6hq"), SubResource("Resource_kgaj2"), SubResource("Resource_ydihw")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_jy4mk")]([SubResource("Resource_k2qvx"), SubResource("Resource_ny18u")])

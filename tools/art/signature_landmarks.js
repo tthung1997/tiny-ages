@@ -359,14 +359,14 @@ function observatory(b) {
 }
 
 // ---- Classical onwards: bronze brazier (16x14, foot row 78) -----------------
-function brazier(b, frame, renaissance) {
-  var fl = FLAMES[frame || 0], i, BD = renaissance ? '#354956' : '#6e4a1a';
+function brazier(b, frame, renaissance, electrical) {
+  var fl = FLAMES[frame || 0], i, BD = electrical ? '#233245' : renaissance ? '#354956' : '#6e4a1a';
   b.line(4, 13, 7, 9, BD, 1); b.line(12, 13, 9, 9, BD, 1); b.rect(8, 9, 1, 5, BD); b.rect(5, 13, 7, 1, BD);
   b.tri(fl.cx, fl.top, fl.h - 2, 3, '#f59e2b', '#e5732b'); b.tri(fl.ix, 3, 4, 1, '#ffe27a', '#ffe27a');
   for (i = 0; i < fl.spark.length; i++) b.px(fl.spark[i][0], Math.max(0, fl.spark[i][1] - 1), fl.spark[i][2]);
-  b.ell(8, 8, 5.5, 2.4, renaissance ? '#40626b' : BRONZE_D);
-  b.ell(8, 7.4, 5.2, 1.8, renaissance ? '#709096' : BRONZE);
-  b.rect(4, 6, 9, 1, renaissance ? '#aad0cb' : BRONZE_L);
+  b.ell(8, 8, 5.5, 2.4, electrical ? '#374958' : renaissance ? '#40626b' : BRONZE_D);
+  b.ell(8, 7.4, 5.2, 1.8, electrical ? '#506a7b' : renaissance ? '#709096' : BRONZE);
+  b.rect(4, 6, 9, 1, electrical ? '#bc8a68' : renaissance ? '#aad0cb' : BRONZE_L);
   b.ell(8, 7, 3.6, 1, '#3a2a22'); b.rect(6, 7, 5, 1, '#e5732b'); b.px(8, 7, '#ffe27a');
 }
 function pineOnly() { return [obj(16, 26, 204, 65, pine, { sh: 6 })]; }
@@ -400,5 +400,9 @@ for (i = 0; i < FLAMES.length; i++) {
   IMG.putImageData(layerOf([obj(FIREPIT[0], FIREPIT[1], FIREPIT[2], FIREPIT[3],
     flameFn(i, 'enlightenment'), { sh: 8 })]).d);
   SPR.saveAs(DIR + 'game/assets/world/industrial/fire_pit_' + i + '.png'); count++;
+  IMG.putImageData(layerOf([obj(FIREPIT[0], FIREPIT[1], FIREPIT[2], FIREPIT[3],
+    (function (frame) { return function (b) { brazier(b, frame, false, true); }; })(i),
+    { sh: 8 })]).d);
+  SPR.saveAs(DIR + 'game/assets/world/electrical/fire_pit_' + i + '.png'); count++;
 }
 console.log('signature landmarks done, ' + count + ' game layers');

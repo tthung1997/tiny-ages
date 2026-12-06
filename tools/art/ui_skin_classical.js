@@ -203,3 +203,25 @@ blit(A, tile('#f9ecc9', '#fffae5', '#cab080', '#9d624c', OUT), 16, 164);
 blit(A, tile('#d2c2a6', '#b6a48a', '#ebdebe', '#303940', OUT), 32, 164);
 IMG.putImageData(A.d);
 SPR.saveAs(DIR + 'game/assets/ui/skin_industrial.png');
+
+P = new Buf(PW, PH);
+P.rect(0, 0, PW, PH, '#202638');
+P.rect(2, 2, PW - 4, PH - 4, '#4b6274');
+P.rect(3, 4, PW - 6, PH - 8, '#27364b');
+P.rect(7, 7, PW - 14, PH - 14, '#ad795f');
+P.rect(9, 9, PW - 18, PH - 18, '#f3ecd7');
+P.rect(14, 24, PW - 28, 1, '#a88565');
+for (var corner = 0; corner < 4; corner++) {
+  x = corner % 2 ? PW - 13 : 4;
+  y = corner < 2 ? 4 : PH - 8;
+  P.rect(x, y, 9, 4, '#a96a51');
+  P.rect(x, y, 9, 1, '#e0a77a');
+  P.px(x + 4, y + 2, '#ffd38e');
+}
+for (i = 0; i < corners.length; i++) P.d[(corners[i][1] * PW + corners[i][0]) * 4 + 3] = 0;
+blit(A, P, 0, 0);
+blit(A, tile('#e9e0c8', '#fffae8', '#c4b293', '#536b7c', OUT), 0, 164);
+blit(A, tile('#fff0c8', '#fffbea', '#ccb38b', '#ad795f', OUT), 16, 164);
+blit(A, tile('#dbcfb4', '#b5a88e', '#eee1c5', '#27364b', OUT), 32, 164);
+IMG.putImageData(A.d);
+SPR.saveAs(DIR + 'game/assets/ui/skin_electrical.png');
