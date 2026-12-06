@@ -142,13 +142,39 @@ func test_the_gauges_never_show_a_number() -> void:
 	icons.free()
 
 
-func test_picking_a_gauge_asks_for_the_stores() -> void:
+func test_each_available_gauge_requests_its_own_game() -> void:
 	var icons: StripIcons = StripIcons.new()
-	var asked: Array[int] = []
-	icons.stores_pressed.connect(func() -> void: asked.append(1))
+	var asked: Array[StringName] = []
+	icons.gathering_requested.connect(func(resource: StringName) -> void: asked.append(resource))
+	icons.set_gathering_available(true, false)
+	assert_false(icons.wood_gauge().disabled)
+	assert_true(icons.food_gauge().disabled)
 	icons.wood_gauge().pressed.emit()
+	icons.set_gathering_available(false, true)
+	assert_true(icons.wood_gauge().disabled)
+	assert_false(icons.food_gauge().disabled)
 	icons.food_gauge().pressed.emit()
-	assert_eq(asked.size(), 2)
+	assert_eq(asked, [&"wood", &"food"] as Array[StringName])
+	icons.free()
+
+
+func test_ready_resource_animates_with_the_bulb_and_stops_on_cooldown() -> void:
+	var icons: StripIcons = StripIcons.new()
+	var wood: StockIcon = icons.wood_gauge()
+	var picture: TextureRect = wood.get("_picture")
+	var food_picture: TextureRect = icons.food_gauge().get("_picture")
+	var regions: Array[Rect2i] = icons.clickable_regions()
+	icons.set_gathering_available(true, false)
+	var dim: Color = picture.self_modulate
+	icons._process(0.8)
+	assert_true(picture.self_modulate.r > dim.r)
+	assert_eq(picture.position.y, 1.0)
+	assert_eq(food_picture.self_modulate, Color.WHITE)
+	assert_eq(food_picture.position.y, 0.0)
+	assert_eq(icons.clickable_regions(), regions, "Animation doesn't shift the hitboxes")
+	icons.set_gathering_available(false, false)
+	assert_eq(picture.self_modulate, Color.WHITE)
+	assert_eq(picture.position.y, 0.0)
 	icons.free()
 
 

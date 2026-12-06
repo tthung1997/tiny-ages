@@ -6,8 +6,7 @@ enum Strike { IGNORED, HIT, MISS }
 
 const WOOD: StringName = &"wood"
 const FOOD: StringName = &"food"
-const LANES: int = 3
-const WOOD_ROUND_SECONDS: float = 15.0
+const WOOD_ROUND_SECONDS: float = 10.0
 const MISS_SECONDS: float = 1.0
 const WEDGE_TRAVEL: int = 40
 const HIT_TOLERANCE: int = 4
@@ -15,6 +14,7 @@ const WEDGE_SPEED: float = 36.0
 const SPEED_PER_LOG: float = 9.0
 const MAX_WEDGE_SPEED: float = 72.0
 const REEL_TIME: float = 6.0
+const TUG_START: float = 0.6
 
 var resource: StringName
 var completed: bool = false
@@ -22,10 +22,10 @@ var wood_started: bool = false
 var wood_time_left: float = WOOD_ROUND_SECONDS
 var logs_split: int = 0
 var mark_offset: int = -1
-var ripple_lane: int
 var big_fish: bool
 var hooked: bool = false
-var pulling: bool = false
+var fish_escaped: bool = false
+var tug_grip: float = 0.0
 var reeled: float = 0.0
 
 var _rng: RandomNumberGenerator
@@ -40,7 +40,6 @@ func _init(kind: StringName, rng: RandomNumberGenerator) -> void:
 	if resource == WOOD:
 		_next_log()
 	elif resource == FOOD:
-		ripple_lane = _rng.randi_range(0, LANES - 1)
 		big_fish = _rng.randf() < 0.35
 		_pulls_left = 3 if big_fish else 2
 		_next_pull = _rng.randf_range(0.8, 1.4)
@@ -101,25 +100,41 @@ func _next_log() -> void:
 	_wedge_phase = float(WEDGE_TRAVEL) if mark_offset < WEDGE_TRAVEL / 2.0 else 0.0
 
 
-func hook_fish(lane: int) -> bool:
-	if not hooked and lane == ripple_lane:
-		hooked = true
-	return hooked
+func hook_fish() -> void:
+	hooked = true
 
 
-func reel(delta: float) -> void:
-	if not hooked or pulling or completed:
+func reel_distance() -> float:
+	return REEL_TIME + (1.5 if big_fish else 0.0)
+
+
+func advance_fish(delta: float, reeling: bool) -> void:
+	if not hooked or completed:
 		return
-	var landing: float = REEL_TIME + (1.5 if big_fish else 0.0)
-	reeled = minf(reeled + delta, landing)
-	if _pulls_left > 0 and reeled >= _next_pull:
-		reeled = _next_pull
-		pulling = true
+	if tug_grip == 0.0 and reeling:
+		var stop: float = _next_pull if _pulls_left > 0 else reel_distance()
+		var step: float = minf(delta, stop - reeled)
+		reeled += step
+		delta -= step
+		if reeled < stop:
+			return
+		if _pulls_left == 0:
+			completed = true
+			return
 		_pulls_left -= 1
+		tug_grip = TUG_START
 		_next_pull += _rng.randf_range(1.0, 1.7)
-	elif reeled >= landing:
-		completed = true
+	if tug_grip > 0.0:
+		var drain: float = 0.66 if big_fish else 0.48
+		tug_grip = maxf(0.0, tug_grip - delta * drain)
+		if tug_grip == 0.0:
+			hooked = false
+			fish_escaped = true
 
 
-func slacken() -> void:
-	pulling = false
+func tap_tug() -> void:
+	if tug_grip == 0.0:
+		return
+	tug_grip += 0.13 if big_fish else 0.14
+	if tug_grip >= 1.0:
+		tug_grip = 0.0

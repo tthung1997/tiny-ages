@@ -3,27 +3,38 @@ extends VBoxContainer
 ## An interactive log or river inside the existing skinned panel.
 
 signal completed(activity: GatheringRound)
+signal start_requested
+signal fish_lost
+
+enum Fishing { AIM, CAST, DRIFT, FIGHT, ESCAPE, LAND, DONE }
 
 const BOARD_HEIGHT: float = 64.0
 const CHOP_LOG_Y: int = 37
 const CHOP_REST_Y: int = 16
 const CHOP_IMPACT: float = 0.12
 const CHOP_RECOVER: float = 0.42
-const LANE_TOP: float = 16.0
-const LANE_STEP: float = 17.0
 const DRIFT_SPEED: float = 110.0
+const CURRENT_FRAME_TIME: float = 1.0 / 12.0
+const CAST_X: float = 75.0
+const CAST_TIME: float = 0.28
+const HOOK_SPLASH_TIME: float = 0.25
+const BITE_X_FRACTION: float = 0.8
+const LAND_TIME: float = 0.65
+const ESCAPE_TIME: float = 0.45
+const CREEL: Vector2 = Vector2(24, 46)
+const LANDING: Vector2 = Vector2(58, 43)
 const FOAM: Color = Color("c2e0d9")
 
 var _round: GatheringRound
 var _surface: Control = Control.new()
 var _hint: Label = Label.new()
 var _action: Button = Button.new()
-var _aim: Vector2 = Vector2(40, 33)
 var _bobber: Vector2
-var _drift_end: float
-var _cast: bool = false
-var _drifting: bool = false
-var _on_course: bool = false
+var _cast_target: Vector2
+var _fishing: Fishing = Fishing.AIM
+var _fish_time: float = 0.0
+var _reeling: bool = false
+var _current_frame: int = 0
 var _wood_feedback: String = "Line up with the crack."
 var _chop_time: float = 0.0
 var _chop_result: GatheringRound.Strike = GatheringRound.Strike.IGNORED
@@ -32,39 +43,43 @@ var _chop_mark: int
 var _chop_tolerance: int
 
 
-func _init(activity: GatheringRound) -> void:
+func _init(activity: GatheringRound, entry_cost: int) -> void:
 	_round = activity
 	add_theme_constant_override("separation", 2)
 	var controls: HBoxContainer = HBoxContainer.new()
-	controls.custom_minimum_size.y = 32.0 if _is_wood() else 28.0
+	controls.custom_minimum_size.y = 32.0
 	controls.add_theme_constant_override("separation", 4)
 	add_child(controls)
-	_hint.text = "%ds to split as many logs as you can.\nStrike over the crack." \
-		% GatheringRound.WOOD_ROUND_SECONDS \
-		if _is_wood() else "Click the water upstream of the ripple to cast."
-	_hint.autowrap_mode = TextServer.AUTOWRAP_OFF if _is_wood() \
-		else TextServer.AUTOWRAP_WORD_SMART
-	_hint.clip_text = _is_wood()
+	_hint.text = _start_hint()
+	_hint.clip_text = true
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	controls.add_child(_hint)
-	_action.text = "Start" if _is_wood() else "Cast"
+	var verb: String = "Start" if _is_wood() else "Cast"
+	_action.text = "%s −%d" % [verb, entry_cost]
+	_action.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_action.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_action.add_theme_constant_override("h_separation", 3)
+	_action.tooltip_text = "Costs %d %s" % [
+		entry_cost, Simulation.gathering_cost_resource(resource()),
+	]
 	_action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_action.custom_minimum_size.x = 95.0
-	_action.pressed.connect(_press_action)
+	var focus_box: StyleBoxFlat = StyleBoxFlat.new()
+	focus_box.draw_center = false
+	focus_box.set_border_width_all(1)
+	focus_box.border_color = UiTheme.INK
+	_action.add_theme_stylebox_override("focus", focus_box)
 	if _is_wood():
 		_action.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
-		var focus_box: StyleBoxFlat = StyleBoxFlat.new()
-		focus_box.draw_center = false
-		focus_box.set_border_width_all(1)
-		focus_box.border_color = UiTheme.INK
-		_action.add_theme_stylebox_override("focus", focus_box)
+		_action.pressed.connect(_play_wood)
 	else:
-		_action.button_down.connect(_start_reeling)
+		_action.button_down.connect(_fish_action_down)
 		_action.button_up.connect(_stop_reeling)
 	controls.add_child(_action)
 	_surface.custom_minimum_size.y = BOARD_HEIGHT
-	_surface.clip_contents = _is_wood()
+	_surface.clip_contents = true
+	_surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var backdrop: Control = Control.new()
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	backdrop.show_behind_parent = true
@@ -73,43 +88,27 @@ func _init(activity: GatheringRound) -> void:
 	backdrop.draw.connect(_draw_backdrop.bind(backdrop))
 	backdrop.resized.connect(backdrop.queue_redraw)
 	_surface.draw.connect(_draw_board)
-	if _is_wood():
-		_surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	else:
-		_surface.focus_mode = Control.FOCUS_ALL
-		_surface.gui_input.connect(_pick_spot)
-		_surface.focus_entered.connect(_surface.queue_redraw)
-		_surface.focus_exited.connect(_surface.queue_redraw)
+	if not _is_wood():
+		_action.focus_exited.connect(_stop_reeling)
+		_add_current_layer()
 	add_child(_surface)
 
 
 func _ready() -> void:
 	set_process(false)
-	if _is_wood():
-		_action.grab_focus()
-	else:
-		_surface.grab_focus()
+	_action.grab_focus()
 
 
 func _process(delta: float) -> void:
 	if _is_wood():
 		_advance_chop(delta)
-	elif _drifting:
-		_bobber.x = move_toward(_bobber.x, _drift_end, delta * DRIFT_SPEED)
-		if _bobber.x >= _drift_end:
-			_end_drift()
 	else:
-		_round.reel(delta)
-		if _round.completed:
-			_finish()
-		elif _round.pulling:
-			set_process(false)
-			_hint.text = "The fish is pulling! Let go to slacken the line."
+		_advance_fishing(delta)
 	_surface.queue_redraw()
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and _round != null and _round.hooked:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and _fishing == Fishing.FIGHT:
 		_stop_reeling()
 
 
@@ -117,50 +116,63 @@ func show_reward(amount: int) -> void:
 	if amount > 0:
 		_hint.text = "Brought home %d %s." % [amount, _round.resource]
 	elif _is_wood() and _round.logs_split == 0:
-		_hint.text = "Time's up. No logs split. You can try again."
+		_hint.text = "Time's up. No logs split.\nReopen the game to try again."
 	else:
 		_hint.text = "Finished! The bonus is still resting."
+
+
+func resource() -> StringName:
+	return _round.resource
+
+
+func set_start_available(available: bool) -> void:
+	if _awaiting_start():
+		_action.disabled = not available
+		if not available:
+			_hint.text = "Not enough %s to start." % Simulation.gathering_cost_resource(resource())
+		else:
+			_hint.text = _start_hint()
+
+
+func set_entry_icon(icon: Texture2D) -> void:
+	if _awaiting_start():
+		_action.icon = icon
+
+
+func start_round() -> void:
+	_action.icon = null
+	_action.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_action.tooltip_text = ""
+	if _is_wood():
+		_round.start_wood()
+		_action.text = "Strike"
+		_update_wood_status()
+		set_process(true)
+	else:
+		_action.text = "Hold to reel"
+		_cast_line()
+
+
+func _awaiting_start() -> bool:
+	return not _round.wood_started if _is_wood() else _fishing == Fishing.AIM
+
+
+func _start_hint() -> String:
+	return "%ds to split as many logs as you can.\nStrike over the crack." \
+		% GatheringRound.WOOD_ROUND_SECONDS \
+		if _is_wood() else "Press Cast to throw the bait.\nHold to reel once a fish bites."
 
 
 func _is_wood() -> bool:
 	return _round.resource == GatheringRound.WOOD
 
 
-func _pick_spot(event: InputEvent) -> void:
-	if _round.completed or _drifting or _round.hooked:
-		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		_surface.grab_focus()
-		_aim = event.position
-		_cast_line()
-	elif event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"ui_down"):
-		var step: int = -1 if event.is_action_pressed(&"ui_up") else 1
-		var lane: int = clampi(_lane_at(_aim.y) + step, 0, GatheringRound.LANES - 1)
-		_aim.y = _lane_y(lane)
-	elif event.is_action_pressed(&"ui_accept"):
-		_press_action()
-	else:
-		return
-	_surface.accept_event()
-	_surface.queue_redraw()
-
-
-func _press_action() -> void:
-	if _round.completed:
-		return
-	if _is_wood():
-		_play_wood()
-	elif not _round.hooked:
-		_cast_line()
-
-
 func _play_wood() -> void:
-	if _chop_result != GatheringRound.Strike.IGNORED:
+	if _round.completed or _chop_result != GatheringRound.Strike.IGNORED:
 		return
 	if not _round.wood_started:
-		_round.start_wood()
-		_action.text = "Strike"
-		set_process(true)
+		start_requested.emit()
+		return
 	else:
 		_chop_offset = _round.wedge_offset()
 		_chop_mark = _round.mark_offset
@@ -202,48 +214,107 @@ func _update_wood_status() -> void:
 
 
 func _cast_line() -> void:
-	if _drifting or _round.completed:
-		return
-	var river_end: float = _surface.size.x - 13.0
-	var start_x: float = clampf(_aim.x, 13.0, river_end - 8.0)
-	var lane: int = _lane_at(_aim.y)
-	_bobber = Vector2(start_x, _lane_y(lane))
-	_on_course = start_x < _ripple_x() - 3.0 and lane == _round.ripple_lane
-	_drift_end = _ripple_x() if _on_course else river_end
-	_cast = true
-	_drifting = true
+	var start_x: float = minf(CAST_X, _ripple_x() - 8.0)
+	_cast_target = Vector2(start_x, BOARD_HEIGHT * 0.5)
+	_fishing = Fishing.CAST
+	_fish_time = 0.0
 	_action.disabled = true
-	_hint.text = "The bobber is drifting..."
+	_hint.text = "Watch the float as it drifts."
 	set_process(true)
 
 
+func _advance_fishing(delta: float) -> void:
+	_fish_time += delta
+	match _fishing:
+		Fishing.CAST:
+			if _fish_time >= CAST_TIME:
+				_bobber = _cast_target
+				_fishing = Fishing.DRIFT
+				_fish_time = 0.0
+		Fishing.DRIFT:
+			var ripple: float = _ripple_x()
+			_bobber.x = move_toward(_bobber.x, ripple, delta * DRIFT_SPEED)
+			if _bobber.x >= ripple:
+				_end_drift()
+		Fishing.FIGHT:
+			var was_tugging: bool = _round.tug_grip > 0.0
+			_round.advance_fish(delta, _reeling)
+			if _round.fish_escaped:
+				_fishing = Fishing.ESCAPE
+				_fish_time = 0.0
+				_reeling = false
+				_action.disabled = true
+				_action.text = "Resting"
+				_hint.text = "Line snapped! No food.\nTry again another day."
+				fish_lost.emit()
+			elif _round.completed:
+				_fishing = Fishing.LAND
+				_fish_time = 0.0
+				_hint.text = "Fish landed!"
+				_action.disabled = true
+			else:
+				if not was_tugging and _round.tug_grip > 0.0:
+					_reeling = false
+				_update_fight_hint()
+				if not _reeling and not _fish_is_moving():
+					set_process(false)
+		Fishing.ESCAPE:
+			if _fish_time >= ESCAPE_TIME:
+				_fish_time = ESCAPE_TIME
+				set_process(false)
+		Fishing.LAND:
+			if _fish_time >= LAND_TIME:
+				_fishing = Fishing.DONE
+				_finish()
+
+
 func _end_drift() -> void:
-	_drifting = false
-	set_process(false)
+	_round.hook_fish()
+	_fishing = Fishing.FIGHT
+	_fish_time = 0.0
+	_action.text = "Hold to reel"
+	_update_fight_hint()
 	_action.disabled = false
-	if _on_course and _round.hook_fish(_lane_at(_bobber.y)):
-		_hint.text = "A big fish! Hold to reel; let go when it pulls." if _round.big_fish \
-			else "Fish on! Hold to reel; let go when it pulls."
-		_action.text = "Hold to reel"
+	if is_inside_tree():
 		_action.grab_focus()
-	else:
-		_hint.text = "No bite. Cast in line with the ripple, upstream."
-		_action.text = "Cast again"
 
 
-func _start_reeling() -> void:
-	if _round.hooked and not _round.completed:
-		set_process(true)
+func _fish_action_down() -> void:
+	match _fishing:
+		Fishing.AIM:
+			start_requested.emit()
+		Fishing.FIGHT:
+			if _round.tug_grip > 0.0:
+				_round.tap_tug()
+			else:
+				_reeling = true
+			_update_fight_hint()
+			set_process(true)
+			_surface.queue_redraw()
 
 
 func _stop_reeling() -> void:
-	if not _round.hooked or _round.completed:
-		return
-	set_process(false)
-	if _round.pulling:
-		_round.slacken()
-		_hint.text = "The line is slack again. Hold to reel."
+	_reeling = false
+	if _fishing == Fishing.FIGHT:
+		_update_fight_hint()
+		set_process(_fish_is_moving())
 	_surface.queue_redraw()
+
+
+func _fish_is_moving() -> bool:
+	return _round.tug_grip > 0.0 or _fish_time < HOOK_SPLASH_TIME
+
+
+func _update_fight_hint() -> void:
+	var status: String = "Big fish!" if _round.big_fish else "Fish on!"
+	if _round.tug_grip > 0.0:
+		status += "\nTap Space or click quickly!"
+		_action.text = "Tap to tug"
+	else:
+		status += "\nLine is slack. Hold to reel."
+		_action.text = "Hold to reel"
+	if _hint.text != status:
+		_hint.text = status
 
 
 func _finish() -> void:
@@ -257,8 +328,6 @@ func _draw_board() -> void:
 		_draw_log()
 	else:
 		_draw_river()
-	if _surface.has_focus():
-		_surface.draw_rect(Rect2(Vector2.ZERO, _surface.size), UiTheme.INK, false, 1.0)
 
 
 func _draw_log() -> void:
@@ -297,39 +366,78 @@ func _draw_log() -> void:
 
 
 func _draw_river() -> void:
-	if not _round.hooked:
-		var ripple: Vector2 = Vector2(_ripple_x(), _lane_y(_round.ripple_lane))
-		_surface.draw_arc(ripple, 8.0, 0.0, TAU, 12, FOAM, 1.0)
-		_surface.draw_arc(ripple, 4.0, 0.0, TAU, 8, FOAM, 1.0)
-	if not _cast:
-		var aim: Vector2 = Vector2(_aim.x, _lane_y(_lane_at(_aim.y)))
-		_surface.draw_line(aim - Vector2(5, 0), aim + Vector2(5, 0), FOAM)
-		_surface.draw_line(aim - Vector2(0, 5), aim + Vector2(0, 5), FOAM)
+	var taut: bool = _round.tug_grip > 0.0
+	var bend: float = 1.0 if taut else (0.3 if _reeling else 0.0)
+	var rod_tip: Vector2 = GatheringArt.draw_fishing_rod(_surface, bend)
+	GatheringArt.draw_fishing_creel(_surface, _fishing == Fishing.DONE)
+	if _fishing == Fishing.DONE:
+		return
+	if _fishing == Fishing.ESCAPE:
+		var fish: Vector2 = _fish_bobber() + _fish_offset()
+		fish.x = lerpf(fish.x, _surface.size.x + 24.0, _fish_time / ESCAPE_TIME)
+		GatheringArt.draw_fishing_fish(_surface, fish, _round.big_fish, false)
 		return
 	var bobber: Vector2 = _bobber
-	if _round.hooked:
-		var duration: float = GatheringRound.REEL_TIME + (1.5 if _round.big_fish else 0.0)
-		bobber.x = floorf(lerpf(_drift_end, 19.0, _round.reeled / duration))
-		if _round.pulling:
-			bobber.y += 5.0
-		var fish: Vector2 = bobber + Vector2(8.0, 5.0)
-		var stretch: float = 1.5 if _round.big_fish else 1.0
-		var silhouette: PackedVector2Array = [
-			fish + Vector2(-5.0 * stretch, 0), fish + Vector2(0, -3),
-			fish + Vector2(5.0 * stretch, -1), fish + Vector2(9.0 * stretch, -3),
-			fish + Vector2(9.0 * stretch, 3), fish + Vector2(5.0 * stretch, 1),
-			fish + Vector2(0, 3),
-		]
-		_surface.draw_colored_polygon(silhouette, Color("2c4f5c"))
-	var line_start: Vector2 = Vector2(10.0, 54.0)
-	if _round.pulling:
-		_surface.draw_line(line_start, bobber, Color("f3bb91"), 2.0)
+	if _fishing == Fishing.LAND:
+		var leap: float = clampf(_fish_time / LAND_TIME, 0.0, 1.0)
+		_draw_ripple(LANDING, 4.0 + 10.0 * leap, 1.0 - leap)
+		var lift_off: Vector2 = LANDING + _fish_offset()
+		var fish: Vector2 = lift_off.lerp(CREEL, leap) - Vector2(0, sin(leap * PI) * 25.0)
+		_surface.draw_line(rod_tip, fish.round(), FOAM)
+		GatheringArt.draw_fishing_fish(_surface, fish, _round.big_fish, true,
+			1 if leap > 0.85 else 2)
+		return
+	if _fishing <= Fishing.DRIFT:
+		_draw_ripple(Vector2(_ripple_x(), BOARD_HEIGHT * 0.5), 8.0, 0.9)
+	match _fishing:
+		Fishing.AIM:
+			return
+		Fishing.CAST:
+			var cast: float = clampf(_fish_time / CAST_TIME, 0.0, 1.0)
+			bobber = rod_tip.lerp(_cast_target, cast) - Vector2(0, sin(cast * PI) * 16.0)
+		Fishing.FIGHT:
+			bobber = _fish_bobber()
+			if _fish_time < HOOK_SPLASH_TIME:
+				var splash: float = _fish_time / HOOK_SPLASH_TIME
+				bobber.y += roundf(sin(splash * PI) * 3.0)
+				_draw_ripple(_bobber, 4.0 + 8.0 * splash, 1.0 - splash)
+			if taut:
+				bobber.y += roundf(sin(_fish_time * 27.0) * 2.0)
+			var fish: Vector2 = bobber + _fish_offset()
+			GatheringArt.draw_fishing_fish(_surface, fish, _round.big_fish, false)
+			if taut:
+				GatheringArt.draw_tug_splash(_surface, fish, _fish_time, _round.big_fish)
+				_draw_tug_meter(fish)
+	bobber = bobber.round()
+	if taut:
+		_surface.draw_line(rod_tip, bobber, Color("f3c696"), 1.0)
 	else:
-		var slack: Vector2 = (line_start + bobber) * 0.5 + Vector2(0.0, 7.0)
-		_surface.draw_polyline(PackedVector2Array([line_start, slack, bobber]), FOAM, 1.0)
-	_surface.draw_rect(Rect2(bobber - Vector2(4, 4), Vector2(8, 8)), UiTheme.INK)
-	_surface.draw_rect(Rect2(bobber - Vector2(3, 3), Vector2(6, 3)), Color("bb5342"))
-	_surface.draw_rect(Rect2(bobber - Vector2(3, 0), Vector2(6, 3)), Color("fff4d8"))
+		var sag: Vector2 = Vector2(0, 6.0 if _fishing != Fishing.CAST else 0.0)
+		var line: PackedVector2Array = [rod_tip, rod_tip.lerp(bobber, 0.3) + sag * 0.7,
+			rod_tip.lerp(bobber, 0.65) + sag, bobber]
+		_surface.draw_polyline(line, FOAM, 1.0)
+	_surface.draw_rect(Rect2(bobber - Vector2(2, 2), Vector2(5, 5)), UiTheme.INK)
+	_surface.draw_rect(Rect2(bobber - Vector2(1, 1), Vector2(3, 3)), Color("b9513c"))
+	_surface.draw_rect(Rect2(bobber + Vector2(-1, 1), Vector2(3, 1)), Color("fff4d8"))
+
+
+func _fish_bobber() -> Vector2:
+	return _bobber.lerp(LANDING, _round.reeled / _round.reel_distance()).round()
+
+
+func _draw_tug_meter(fish: Vector2) -> void:
+	var at: Vector2 = Vector2(fish.x - 17.0, maxf(8.0, fish.y - 26.0)).round()
+	_surface.draw_rect(Rect2(at, Vector2(34, 7)), UiTheme.INK)
+	_surface.draw_rect(Rect2(at + Vector2.ONE, Vector2(32, 5)), Color("fff4d8"), false)
+	var fill: Color = Color("f0a674") if _round.tug_grip < 0.3 else Color("e9d177")
+	var width: int = ceili(30.0 * _round.tug_grip)
+	_surface.draw_rect(Rect2(at + Vector2(2, 2), Vector2(width, 3)), fill)
+
+
+func _draw_ripple(at: Vector2, radius: float, opacity: float) -> void:
+	var ripple: Color = Color(FOAM, opacity)
+	_surface.draw_arc(at.round(), radius, 0.18, PI - 0.18, 10, ripple, 1.0)
+	_surface.draw_arc(at.round(), radius * 0.65, PI + 0.24, TAU - 0.24, 8, ripple, 1.0)
 
 
 func _draw_backdrop(backdrop: Control) -> void:
@@ -339,13 +447,34 @@ func _draw_backdrop(backdrop: Control) -> void:
 		GatheringArt.river(backdrop, Vector2.ZERO, backdrop.size.x, BOARD_HEIGHT)
 
 
+func _add_current_layer() -> void:
+	var current: Control = Control.new()
+	current.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	current.show_behind_parent = true
+	_surface.add_child(current)
+	current.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	current.draw.connect(_draw_current.bind(current))
+	current.resized.connect(current.queue_redraw)
+	var clock: Timer = Timer.new()
+	clock.wait_time = CURRENT_FRAME_TIME
+	clock.autostart = true
+	clock.timeout.connect(_advance_current.bind(current))
+	add_child(clock)
+
+
+func _advance_current(current: Control) -> void:
+	if is_visible_in_tree():
+		_current_frame += 1
+		current.queue_redraw()
+
+
+func _draw_current(current: Control) -> void:
+	GatheringArt.draw_river_current(current, current.size.x, _current_frame)
+
+
 func _ripple_x() -> float:
-	return floorf(_surface.size.x * 0.77)
+	return floorf(_surface.size.x * BITE_X_FRACTION) - _fish_offset().x
 
 
-static func _lane_y(lane: int) -> float:
-	return LANE_TOP + float(lane) * LANE_STEP
-
-
-static func _lane_at(y: float) -> int:
-	return clampi(roundi((y - LANE_TOP) / LANE_STEP), 0, GatheringRound.LANES - 1)
+func _fish_offset() -> Vector2:
+	return Vector2(18, 0) if _round.big_fish else Vector2(12, 0)

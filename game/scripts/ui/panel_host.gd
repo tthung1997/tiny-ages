@@ -11,6 +11,8 @@ signal decisions_requested
 ## A menu or settings button was picked (see MenuPresenter); the game applies it.
 signal action_picked(action: StringName)
 signal gathering_completed(activity: GatheringRound)
+signal gathering_start_requested(resource: StringName)
+signal gathering_fish_lost
 signal closed
 ## The open panel switched to content with a different height (the window must follow).
 signal height_changed
@@ -52,7 +54,6 @@ var _open: bool = false
 var _reveal: int = 0
 var _tween: Tween
 var _gathering_board: GatheringBoard
-var _gathering_buttons: Dictionary[StringName, Button] = {}
 
 
 func _init() -> void:
@@ -114,6 +115,8 @@ func set_skin(skin: PanelSkin) -> void:
 	_close.texture_hover = skin.piece(skin.close_regions[&"hover"])
 	_close.texture_pressed = skin.piece(skin.close_regions[&"hover"])
 	_close.custom_minimum_size = skin.close_regions[&"normal"].size
+	if _gathering_board != null:
+		_gathering_board.set_entry_icon(_gathering_entry_icon())
 
 
 func skin() -> PanelSkin:
@@ -243,35 +246,38 @@ func show_stores(sim: Simulation) -> void:
 	for row: MenuPresenter.StockRow in view.stock:
 		stock.add_child(_stock_item(row.key, row.amount))
 	_content.add_child(stock)
-	var activities: HBoxContainer = HBoxContainer.new()
-	activities.add_theme_constant_override("separation", 4)
-	_gathering_buttons[GatheringRound.WOOD] = _activity_button(&"split_log")
-	_gathering_buttons[GatheringRound.FOOD] = _activity_button(&"drift_fishing")
-	for button: Button in _gathering_buttons.values():
-		activities.add_child(button)
-	_content.add_child(activities)
 	_show_button(_primary, "Back", func() -> void: action_picked.emit(&"menu"))
-	_footer_label.text = "Gathering games are optional."
-	update_gathering_availability(sim)
+	_footer_label.text = ""
 
 
-func update_gathering_availability(sim: Simulation) -> void:
-	for resource: StringName in _gathering_buttons:
-		var button: Button = _gathering_buttons[resource]
-		button.disabled = not sim.gathering_available(resource)
-		button.text = _gathering_title(resource) + (" (resting)" if button.disabled else "")
-
-
-func show_gathering(activity: GatheringRound) -> void:
+func show_gathering(activity: GatheringRound, entry_cost: int) -> void:
 	_begin(&"gathering", _gathering_title(activity.resource))
-	if activity.resource == GatheringRound.WOOD:
-		_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_gathering_board = GatheringBoard.new(activity)
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_gathering_board = GatheringBoard.new(activity, entry_cost)
+	_gathering_board.set_entry_icon(_gathering_entry_icon())
 	_gathering_board.completed.connect(_on_gathering_completed)
+	_gathering_board.start_requested.connect(_on_gathering_start_requested)
+	_gathering_board.fish_lost.connect(_on_gathering_fish_lost)
 	_content.add_child(_gathering_board)
 	_show_button(_primary, "Back to Stores", func() -> void: action_picked.emit(&"stores"))
-	_footer_label.text = "1 wood per log. Finish to collect." \
-		if activity.resource == GatheringRound.WOOD else "No rush. Leave whenever you like."
+	_footer_label.text = "1 wood per log." if activity.resource == GatheringRound.WOOD else ""
+
+
+func _gathering_entry_icon() -> Texture2D:
+	return _skin.icon_for(Simulation.gathering_cost_resource(_gathering_board.resource()))
+
+
+func shows_gathering(resource: StringName) -> bool:
+	return mode() == &"gathering" and _gathering_board.resource() == resource
+
+
+func update_gathering_start(sim: Simulation) -> void:
+	if mode() == &"gathering":
+		_gathering_board.set_start_available(sim.can_start_gathering(_gathering_board.resource()))
+
+
+func start_gathering() -> void:
+	_gathering_board.start_round()
 
 
 func finish_gathering(amount: int) -> void:
@@ -285,11 +291,16 @@ func _on_gathering_completed(activity: GatheringRound) -> void:
 		gathering_completed.emit(activity)
 
 
-func _activity_button(action: StringName) -> Button:
-	var button: Button = Button.new()
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.pressed.connect(func() -> void: action_picked.emit(action))
-	return button
+func _on_gathering_start_requested() -> void:
+	if mode() == &"gathering":
+		gathering_start_requested.emit(_gathering_board.resource())
+
+
+func _on_gathering_fish_lost() -> void:
+	if mode() == &"gathering":
+		gathering_fish_lost.emit()
+		if is_inside_tree():
+			_primary.grab_focus()
 
 
 static func _gathering_title(resource: StringName) -> String:
@@ -452,7 +463,6 @@ func _begin(new_mode: StringName, title_text: String) -> void:
 	_mode = new_mode
 	_title.text = title_text
 	_gathering_board = null
-	_gathering_buttons.clear()
 	for child: Node in _content.get_children():
 		_content.remove_child(child)
 		child.queue_free()

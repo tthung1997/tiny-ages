@@ -9,8 +9,9 @@ extends Control
 signal bulb_pressed
 signal journal_pressed
 signal menu_pressed
-## A wood or food gauge was picked: the numbers are in the stores panel.
+## The season glyph was picked: open Stores.
 signal stores_pressed
+signal gathering_requested(resource: StringName)
 ## The pointer has rested on the season glyph (`text` is its name) or moved off it (`text` is
 ## empty). `at` is the pointer in viewport pixels. The name is drawn by `WorldTooltip` inside the
 ## viewport, because a native tooltip window is cut off by the strip's click region.
@@ -112,6 +113,11 @@ func update_stock(world: WorldState, config: SimConfig) -> void:
 	_food.update_from(world, config)
 
 
+func set_gathering_available(wood: bool, food: bool) -> void:
+	_wood.set_gathering_available(wood)
+	_food.set_gathering_available(food)
+
+
 ## The wood gauge, and the food one, for looking at what they show.
 func wood_gauge() -> StockIcon:
 	return _wood
@@ -171,11 +177,16 @@ func clickable_regions() -> Array[Rect2i]:
 
 func _process(delta: float) -> void:
 	_update_glyph_hover(delta)
-	if not _bulb.visible:
+	if not _bulb.visible and _wood.disabled and _food.disabled:
 		return
 	_time += delta
-	_bulb.texture_normal = _frames[int(_time / BLINK_SECONDS) % 2]
-	_bulb.position.y = BULB_POSITION.y + (1.0 if fmod(_time, 1.4) > 0.7 else 0.0)
+	var frame: int = int(_time / BLINK_SECONDS) % 2
+	var bob: float = 1.0 if fmod(_time, 1.4) > 0.7 else 0.0
+	if _bulb.visible:
+		_bulb.texture_normal = _frames[frame]
+		_bulb.position.y = BULB_POSITION.y + bob
+	_wood.show_ready_frame(frame == 1, bob)
+	_food.show_ready_frame(frame == 1, bob)
 
 
 ## The season's name shows once the pointer has rested on the glyph, like the world's names.
@@ -200,7 +211,7 @@ func _stock_icon(resource: StringName, region: Rect2i, at: Vector2) -> StockIcon
 		pips.append(_atlas(pips_region))
 	var icon: StockIcon = StockIcon.new(resource, _atlas(region), arrows, pips)
 	icon.position = at
-	icon.stores_requested.connect(func() -> void: stores_pressed.emit())
+	icon.pressed.connect(func() -> void: gathering_requested.emit(resource))
 	add_child(icon)
 	return icon
 

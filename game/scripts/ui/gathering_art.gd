@@ -75,9 +75,292 @@ const WATER_CORE: Color = Color("336ea4")
 const WATER_TROUGH: Color = Color("2f6fa8")
 const WATER_SHADOW: Color = Color("25608f")
 const WATER_PEBBLE: Color = Color("5a96bc")
-const ARROW_FILL: Color = Color(0.75, 0.89, 0.93, 0.44)
-const ARROW_SHADE: Color = Color(0.15, 0.38, 0.56, 0.32)
+const CURRENT_ROWS: Array[int] = [10, 13, 19, 24, 29, 36, 41, 46, 51, 54]
 const FRAME_VIGNETTE: Color = Color(0.17, 0.18, 0.26, 0.24)
+
+# Fixed overhead Drift Fishing anchor coordinates (352x64 river board).
+const CREEL_CENTER: Vector2 = Vector2(24.0, 46.0)
+const ROD_BASE: Vector2 = Vector2(15.0, 56.0)
+
+# Underwater shallows, river-weed, submerged silhouette, woven creel, and gleaming fish tones.
+const WATER_SHOAL: Color = Color("89c6cc")
+const WATER_SHOAL_MID: Color = Color("6ab1c4")
+const WATER_WEED_DARK: Color = Color("2d6d68")
+const WATER_WEED_MID: Color = Color("3c8778")
+const WATER_SIL_EDGE: Color = Color(0.11, 0.25, 0.39, 0.45)
+const WATER_SIL_BODY: Color = Color(0.11, 0.27, 0.40, 0.86)
+const WATER_SIL_CORE: Color = Color(0.08, 0.20, 0.32, 0.92)
+const WATER_SIL_SHEEN: Color = Color(0.24, 0.48, 0.63, 0.75)
+
+const CREEL_HI: Color = Color("e7c88d")
+const CREEL_MID: Color = Color("cfa567")
+const CREEL_DARK: Color = Color("a97d45")
+const CREEL_SHADE: Color = Color("7d592e")
+
+const FISH_SHEEN: Color = Color("f4fbff")
+const FISH_SILVER_HI: Color = Color("d8eaf0")
+const FISH_SILVER_MID: Color = Color("9ab8c8")
+const FISH_BACK: Color = Color("4f748c")
+const FISH_BACK_DARK: Color = Color("36546b")
+const FISH_BELLY: Color = Color("f3ead0")
+const FISH_FIN_MID: Color = Color("d59656")
+const FISH_FIN_DARK: Color = Color("9f6636")
+const FISH_TROUT_BACK: Color = Color("3b6f60")
+const FISH_TROUT_MID: Color = Color("558d74")
+const FISH_TROUT_STRIPE: Color = Color("df7b67")
+
+# Hand-authored 1px river tug splash and tail wake frames (legend: d=shadow, m=mid,
+# l=light, s=sparkle, g=glint, f=foam).
+const _SPLASH_CYCLE: float = 0.48
+const _WAKE_CYCLE: float = 0.40
+const _SPLASH_KEYS: String = "dmlsgf"
+const _SPLASH_PALETTE: Array[Color] = [
+	WATER_SHADOW,
+	WATER_MID,
+	WATER_LIGHT,
+	WATER_SPARKLE,
+	WATER_GLINT,
+	WATER_FOAM,
+]
+const _SPLASH_SMALL_OFFSET: Vector2i = Vector2i(-7, -10)
+const _SPLASH_BIG_OFFSET: Vector2i = Vector2i(-10, -12)
+const _WAKE_SMALL_OFFSET: Vector2i = Vector2i(11, -4)
+const _WAKE_BIG_OFFSET: Vector2i = Vector2i(16, -4)
+
+const _SPLASH_SMALL_FRAMES: Array = [
+	[
+		"............................",
+		"............................",
+		"............................",
+		"...........ff...............",
+		"......ff..fggf..f...........",
+		".....fggffggggffg...........",
+		"....gsssllllsslgf...........",
+		"...mllllllssllllm...........",
+		"..dmmmllllllllmmmd..........",
+		"...dddmmmmmmmmddd...........",
+		".....dddddddddd.............",
+		"............................",
+	],
+	[
+		"............................",
+		"..............ff............",
+		".......ff...ffggf...ff......",
+		".....ffggfffggggff.fg.......",
+		"....fggggffgssssggff...f....",
+		"...gssssllllssssllggf.......",
+		"..mllllllsssllllllslmm......",
+		"..dmmmllllllmmllllllmmmd....",
+		"...dddmmmmmmmmmmmmmmddd.....",
+		".....ddddddd..dddddd........",
+		"........dddd................",
+		"............................",
+	],
+	[
+		".................ff.........",
+		".....f..........fg.....ff...",
+		"..........fff..........gs...",
+		".......fffgggff..ff.........",
+		".....ffggssssggf..ggf.......",
+		"....gsssllllllggf....ff.....",
+		"...mllllllmmllslgm....s.....",
+		"..dmmmllllllllllmmmd........",
+		"...dddmmmmmmmmmmddd....g....",
+		"......dddddddddd............",
+		"............................",
+		"............................",
+	],
+	[
+		"............................",
+		"............................",
+		".....................ff.....",
+		"......................s..f..",
+		"...........ff...............",
+		"......ff..fgggf....ff.......",
+		"....ffggffgsssgg...ggf......",
+		"...glllssllllllgg...s...ff..",
+		"..dmmmllmmllllllmd......g...",
+		"...dddmmddmmmmmmdd...gg.....",
+		"......ddddddddddd...........",
+		"............................",
+	],
+	[
+		"............................",
+		"............................",
+		"............................",
+		"............................",
+		"............................",
+		".........fff.....ff.........",
+		".....ffggsssgg..fggf....f...",
+		"....dmmlllllmmd.dmmgd..gg...",
+		".....ddddddddd...ddd........",
+		"..........fffg..............",
+		"...........dddd.............",
+		"............................",
+	],
+	[
+		"............................",
+		"............................",
+		"............................",
+		"............................",
+		"............................",
+		"............................",
+		".......ggff.......ggg.......",
+		".....ddssggd.....ddss.......",
+		"...gg..ddd.........d........",
+		"...dd......fffg.............",
+		"............ddd.............",
+		"............................",
+	],
+]
+
+const _SPLASH_BIG_FRAMES: Array = [
+	[
+		"..................................",
+		"..................................",
+		"..................................",
+		"..................................",
+		".............fff..................",
+		"........ff..fgggf...ff............",
+		"......ffggffgggggffggf............",
+		".....gssssllllssssllggf...........",
+		"....mllllllssslllllllsmm..........",
+		"...dmmmllllllmmllllllmmmd.........",
+		"....dddmmmmmmmmmmmmmmddd..........",
+		"......ddddddd..ddddddd............",
+		".........dddd.....................",
+		"..................................",
+	],
+	[
+		"..................................",
+		"................fff...............",
+		"........ff....ffgggf....ff........",
+		"......ffggffffggggggf..fgf........",
+		".....fggggffggssssgggfff...ff.....",
+		"....gssssllllssssllllggff.........",
+		"...mllllllsssllllllssllgmf........",
+		"..dmmmllllllmmllllllmmllmmms......",
+		"..ddmmmllllmmmmllllllmmmmmd.......",
+		"...dddmmmmmmmmmmmmmmmmmmddd.......",
+		".....dddddddd..dddddddddd.........",
+		"........dddd....dddd..............",
+		"..................................",
+		"..................................",
+	],
+	[
+		"....................ff............",
+		".....ff............fgs.....ff.....",
+		"............fff............gs.....",
+		"........fffggggff...ff............",
+		"......ffggssssgggf..ggf...........",
+		".....gssssllllllggf....ff.........",
+		"....mllllllmmlllsgmf....gs...f....",
+		"...dmmmllllllllllmmmd........s....",
+		"....dddmmmmmmmmmmmmmddd...........",
+		"......ddddddddddddddd...gg........",
+		".........dddd.dddd................",
+		"..................................",
+		"..................................",
+		"..................................",
+	],
+	[
+		"..................................",
+		"..................................",
+		"........................ff........",
+		".........................s....f...",
+		".............fff..................",
+		".......ff...fgggf.....ff..........",
+		".....ffggfffgssssgf...ggf.........",
+		"....glllssllllllllgg...s....ff....",
+		"...dmmmllmmlllllllmmmd.......g....",
+		"....dddmmmddmmmmmmmddd...gg.......",
+		".......dddddddddddd.......d.......",
+		"..................................",
+		"..................................",
+		"..................................",
+	],
+	[
+		"..................................",
+		"..................................",
+		"..................................",
+		"..................................",
+		"..................................",
+		"..................................",
+		"...........ffff.....fff...........",
+		"......ffgggssssgg..fgggf....ff....",
+		".....dmmlllllllmmd.dmmggd..gg.....",
+		"......dddddddddd....dddd..........",
+		".............ffffg................",
+		"..............dddd................",
+		"..................................",
+		"..................................",
+	],
+	[
+		"..................................",
+		"..................................",
+		"..................................",
+		"..................................",
+		"..................................",
+		"..................................",
+		"..................................",
+		".........ggfff.......ggg..........",
+		".......ddssgggd.....ddss..........",
+		"....gg...dddd........dd...........",
+		"....dd..........ggff..............",
+		".................ddd..............",
+		"..................................",
+		"..................................",
+	],
+]
+
+const _WAKE_FRAMES: Array = [
+	[
+		"..............",
+		"..ffg.........",
+		".dssgl........",
+		"...dd..gs.....",
+		"........d.....",
+		"..............",
+		"....gs........",
+		".....dd.......",
+		"..............",
+	],
+	[
+		"..............",
+		"....ggf.......",
+		"...dssg.......",
+		".....dd.......",
+		"..gsl.........",
+		"..ddd..gs.....",
+		"........d.....",
+		"..............",
+		"..............",
+	],
+	[
+		"..............",
+		".......gs.....",
+		"........d.....",
+		"..............",
+		"....gs........",
+		"..ffg.d.......",
+		".dssgl........",
+		"...ddd........",
+		"..............",
+	],
+	[
+		"..............",
+		"..............",
+		"..............",
+		"..gs..........",
+		"...dd.........",
+		".....ggf......",
+		"....dssg..g...",
+		"......dd......",
+		"..............",
+	],
+]
+
+static var _splash_run_cache: Dictionary = {}
 
 
 ## Draws the overhead woodland chopping station: clearing floor, rustic workbench,
@@ -173,8 +456,8 @@ static func draw_chop_axe(canvas: CanvasItem, tip: Vector2) -> void:
 	_draw_axe_head(canvas, tx, ty)
 
 
-## Draws the Drift Fishing backdrop: a left-to-right flowing blue river with grassy sandy banks,
-## subtle flow arrows, and reflections. Water fills local x=8..width-8 and y=7..height-7.
+## Draws the Drift Fishing backdrop: a left-to-right flowing blue river with underwater shallows,
+## readable current, grassy sandy banks, and a compact left bank + wooden dock.
 static func river(canvas: CanvasItem, at: Vector2, width: float, height: float) -> void:
 	if canvas == null or width < 48.0 or height < 24.0:
 		return
@@ -187,12 +470,180 @@ static func river(canvas: CanvasItem, at: Vector2, width: float, height: float) 
 		return
 
 	_draw_river_water(canvas, o, w, water_t, water_b)
-	_draw_river_reflections(canvas, o, w, water_t, water_b)
-	_draw_river_flow_arrows(canvas, o, w, water_t, water_b)
+	_draw_river_shallows(canvas, o, w, water_t, water_b)
 	_draw_river_top_bank(canvas, o, w, water_t)
 	_draw_river_bottom_bank(canvas, o, w, h, water_b)
+	_draw_river_left_dock(canvas, o, w, h, water_t, water_b)
 	_draw_river_edge_corners(canvas, o, w, h, water_t, water_b)
 	_draw_pixel_frame(canvas, o, w, h)
+
+
+## Only the water highlights are redrawn as the current advances.
+static func draw_river_current(canvas: CanvasItem, width: float, frame: int) -> void:
+	var right: int = floori(width) - 9
+	for row: int in CURRENT_ROWS:
+		var near_bank: bool = row < 15 or row > 49
+		var left: int = 53 if row > 35 else 31
+		var span: int = right - left
+		var stride: int = 37 if near_bank else 48
+		var speed: int = 1 if near_bank else 2
+		if span <= 0:
+			continue
+		for index: int in range(ceili(float(span) / stride)):
+			var seed: int = _hash(index * 23, row)
+			var length: int = 7 + seed % 14
+			var x: int = posmod(index * stride + seed % 19 + frame * (speed + seed % 2), span)
+			var y: int = row + int(posmod(frame + seed, 18) >= 9)
+			var shade: Color = Color(WATER_SPARKLE, 0.22 if near_bank else 0.44)
+			_draw_current_streak(canvas, left, span, x, y, length, shade)
+			_draw_current_streak(canvas, left, span, x + 3, y + 1,
+				length - 5, Color(WATER_TROUGH, 0.48))
+			if seed % 4 == 0:
+				_draw_current_streak(canvas, left, span, x + 2, y,
+					length / 3, Color(WATER_GLINT, 0.54))
+
+
+static func _draw_current_streak(
+	canvas: CanvasItem, left: int, span: int, x: int, y: int, length: int, shade: Color,
+) -> void:
+	var offset: int = posmod(x, span)
+	var first: int = mini(length, span - offset)
+	_px_rect(canvas, Vector2.ZERO, left + offset, y, first, 1, shade)
+	if first < length:
+		_px_rect(canvas, Vector2.ZERO, left, y, mini(length - first, span), 1, shade)
+
+
+## Draws the angled wooden fishing rod anchored at ROD_BASE (15, 56), flexing smoothly rightward
+## as bend increases from 0.0 (relaxed) to 1.0 (heavy fish pull), and returns the current rod tip
+## pixel coordinate where the fishing line attaches.
+static func draw_fishing_rod(canvas: CanvasItem, bend: float) -> Vector2:
+	var b: float = clampf(bend, 0.0, 1.0)
+	var p0: Vector2 = ROD_BASE
+	var p1: Vector2 = Vector2(lerpf(19.0, 22.0, b), lerpf(34.0, 25.0, b))
+	var arc_lift: float = 4.0 * b * (1.0 - b)
+	var p2: Vector2 = Vector2(
+		lerpf(34.0, 47.0, b) + 1.5 * arc_lift,
+		lerpf(15.0, 29.0, b) - 2.5 * arc_lift,
+	)
+	var tip: Vector2 = p2.round()
+	if canvas == null:
+		return tip
+	_draw_rod_curve(canvas, p0, p1, p2, tip)
+	return tip
+
+
+## Draws a left-facing river fish centered at `at`: a sleek dark underwater silhouette when
+## airborne is false, or a crisp 1px-outlined gleaming fish with wet sheen and distinct palette
+## (silvery dace vs speckled prize trout when big is true) when airborne is true.
+static func draw_fishing_fish(
+	canvas: CanvasItem, at: Vector2, big: bool, airborne: bool, pixel_scale: int = 2,
+) -> void:
+	if canvas == null:
+		return
+	canvas.draw_set_transform(at.round(), 0.0, Vector2.ONE * pixel_scale)
+	if airborne:
+		if big:
+			_draw_air_big_fish(canvas, 0, 0)
+		else:
+			_draw_air_small_fish(canvas, 0, 0)
+	else:
+		if big:
+			_draw_water_big_fish(canvas, 0, 0)
+		else:
+			_draw_water_small_fish(canvas, 0, 0)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+
+## Hand-drawn pixel-art tug splash: a low asymmetric burst of connected water and jagged foam
+## at the fish's flank, outward droplet flick, flattened foam streaks, and a restrained tail wake.
+static func draw_tug_splash(canvas: CanvasItem, at: Vector2, time: float, big: bool) -> void:
+	if canvas == null:
+		return
+	var origin: Vector2 = at.round()
+	var wake_count: int = _WAKE_FRAMES.size()
+	var wake_index: int = int(floorf(fposmod(time, _WAKE_CYCLE) / _WAKE_CYCLE
+		* float(wake_count))) % wake_count
+	var wake_offset: Vector2i = _WAKE_BIG_OFFSET if big else _WAKE_SMALL_OFFSET
+	_draw_pixel_frame_runs(
+		canvas,
+		origin + Vector2(float(wake_offset.x), float(wake_offset.y)),
+		&"wake",
+		wake_index,
+		_WAKE_FRAMES,
+	)
+	var frames: Array = _SPLASH_BIG_FRAMES if big else _SPLASH_SMALL_FRAMES
+	var splash_count: int = frames.size()
+	var splash_index: int = int(floorf(fposmod(time, _SPLASH_CYCLE) / _SPLASH_CYCLE
+		* float(splash_count))) % splash_count
+	var splash_offset: Vector2i = _SPLASH_BIG_OFFSET if big else _SPLASH_SMALL_OFFSET
+	_draw_pixel_frame_runs(
+		canvas,
+		origin + Vector2(float(splash_offset.x), float(splash_offset.y)),
+		&"big" if big else &"small",
+		splash_index,
+		frames,
+	)
+
+
+static func _draw_pixel_frame_runs(
+	canvas: CanvasItem, origin: Vector2, key: StringName, frame_index: int, frames: Array,
+) -> void:
+	var cache_key: String = "%s:%d" % [key, frame_index]
+	var runs: PackedInt32Array
+	if _splash_run_cache.has(cache_key):
+		runs = _splash_run_cache[cache_key]
+	else:
+		runs = _compile_pixel_runs(frames[frame_index])
+		_splash_run_cache[cache_key] = runs
+	var count: int = runs.size()
+	var i: int = 0
+	while i < count:
+		_px_rect(
+			canvas,
+			origin,
+			runs[i],
+			runs[i + 1],
+			runs[i + 2],
+			1,
+			_SPLASH_PALETTE[runs[i + 3]],
+		)
+		i += 4
+
+
+static func _compile_pixel_runs(rows: Array) -> PackedInt32Array:
+	var runs: PackedInt32Array = PackedInt32Array()
+	for y: int in rows.size():
+		var row: String = rows[y]
+		var width: int = row.length()
+		var x: int = 0
+		while x < width:
+			var glyph: String = row[x]
+			var color_index: int = _SPLASH_KEYS.find(glyph)
+			if color_index < 0:
+				x += 1
+				continue
+			var run_end: int = x + 1
+			while run_end < width and row[run_end] == glyph:
+				run_end += 1
+			runs.append(x)
+			runs.append(y)
+			runs.append(run_end - x)
+			runs.append(color_index)
+			x = run_end
+	return runs
+
+
+## Draws the woven willow fishing creel centered at CREEL_CENTER (24, 46) on the left dock.
+## Keeps the exact same position whether caught is false (open empty slot) or true (fish tail
+## peeking out of the slot). Called by the board above water and other overlays.
+static func draw_fishing_creel(canvas: CanvasItem, caught: bool) -> void:
+	if canvas == null:
+		return
+	var cx: int = roundi(CREEL_CENTER.x)
+	var cy: int = roundi(CREEL_CENTER.y)
+	_draw_creel_body(canvas, cx, cy)
+	if caught:
+		_draw_creel_caught_tail(canvas, cx, cy)
 
 
 # ---- Split the Log helpers (overhead chopping station) -----------------------------------------
@@ -1022,83 +1473,65 @@ static func _draw_river_water(
 	_draw_dither_row(canvas, o, 0, w, water_b - 2, WATER_LIGHT, WATER_SHALLOW)
 
 	# Broken 1px bright lapping-water glints and tiny foam crests along the sunlit bottom shallows.
-	for x: int in range(10, w - 12, 15):
+	for x: int in range(44, w - 12, 15):
 		var gw: int = mini(3 + (_hash(x, 61) % 6), w - 9 - x)
 		_px_rect(canvas, o, x, water_b, gw, 1, WATER_GLINT)
 		if _hash(x, 63) % 3 == 0 and gw >= 4:
 			_px_rect(canvas, o, x + 1, water_b, gw - 2, 1, WATER_FOAM)
 
-	# Subtle submerged stone hints in the shallow margins (flat low-contrast blue-grey).
-	for x: int in range(22, w - 20, 38):
+
+static func _draw_river_shallows(
+	canvas: CanvasItem, o: Vector2, w: int, water_t: int, water_b: int,
+) -> void:
+	# Soft underwater sandbars, submerged pebbles, and river-weed in the shallow shelves
+	# Hug the banks and leave the main current open.
+	if w >= 64:
+		# Sandy underwater shelf sloping gently off the left bank & wooden dock into the current.
+		_draw_pixel_ellipse(canvas, o, 24.0, 25.0, 21.0, 14.0, WATER_SHOAL_MID)
+		_draw_pixel_ellipse(canvas, o, 17.0, 23.0, 14.0, 10.0, WATER_SHOAL)
+		_draw_pixel_ellipse(canvas, o, 33.0, 46.0, 19.0, 12.0, WATER_SHOAL_MID)
+		_draw_pixel_ellipse(canvas, o, 30.0, 47.0, 14.0, 9.0, WATER_SHOAL)
+		# Crisp 1px dithered water-edge transitions along the shelf at x=45..50.
+		for y: int in range(water_t + 4, water_b - 2, 2):
+			var sx: int = 44 + (_hash(y, 131) % 5)
+			if y >= 33:
+				_px_rect(canvas, o, sx, y, 2, 1, WATER_SHALLOW)
+		# Submerged stones resting on the sandy dock apron (x=42..49, clear of x>=53).
+		_px_rect(canvas, o, 43, 41, 4, 2, WATER_PEBBLE)
+		_px_rect(canvas, o, 44, 41, 2, 1, WATER_SHOAL)
+		_px_rect(canvas, o, 45, 52, 3, 2, WATER_PEBBLE)
+
+	# Warm shallow underwater sandbars hugging the top (y=8..10) and bottom (y=54..56) shelves.
+	for x: int in range(58, w - 26, 52):
+		var ox: int = x + (_hash(x, 137) % 14)
+		var bar_w: int = mini(14 + (_hash(x, 139) % 10), w - 12 - ox)
+		if bar_w >= 8:
+			_px_rect(canvas, o, ox, water_b - 3, bar_w, 2, WATER_SHOAL_MID)
+			_px_rect(canvas, o, ox + 2, water_b - 2, bar_w - 4, 1, WATER_SHOAL)
+			var tx: int = mini(ox + 18, w - 24)
+			_px_rect(canvas, o, tx, water_t + 2, mini(10, w - 12 - tx), 2, WATER_SHOAL_MID)
+
+	# Submerged river stones along the upper and lower shallow shelves.
+	for x: int in range(54, w - 20, 36):
 		var sx: int = x + (_hash(x, 67) % 10)
 		_px_rect(canvas, o, sx, water_b - 3, 4, 2, WATER_PEBBLE)
-		_px_rect(canvas, o, sx + 18, water_t + 3, 3, 1, WATER_PEBBLE)
+		_px_rect(canvas, o, sx + 1, water_b - 3, 2, 1, WATER_SHOAL)
+		if sx + 18 < w - 14:
+			_px_rect(canvas, o, sx + 18, water_t + 2, 3, 2, WATER_PEBBLE)
 
-
-static func _draw_river_reflections(
-	canvas: CanvasItem, o: Vector2, w: int, water_t: int, water_b: int,
-) -> void:
-	# Crisp horizontal stream streaks & sunlit sky reflections moving left to right.
-	# No circular ripples, fish, or bobbers (parent draws all dynamic fishing overlays).
-	var wh: int = water_b - water_t
-	var lanes: Array[float] = [0.16, 0.30, 0.45, 0.60, 0.74, 0.86]
-	for idx: int in range(lanes.size()):
-		var ly: int = water_t + int(float(wh) * lanes[idx])
-		if ly <= water_t + 2 or ly >= water_b - 2:
-			continue
-		var x: int = 12 + (idx * 19) % 31
-		while x < w - 16:
-			var hval: int = _hash(x + idx * 23, ly)
-			var len_px: int = 6 + (hval % 11)
-			var step_px: int = 24 + (_hash(x, ly + 17) % 24)
-			var clamped_len: int = mini(len_px, w - 10 - x)
-			if clamped_len >= 4:
-				var in_deep: bool = (idx >= 2 and idx <= 3)
-				var crest_col: Color = WATER_SPARKLE if not in_deep else WATER_LIGHT
-				_px_rect(canvas, o, x, ly, clamped_len, 1, crest_col)
-				# Paired 1px dark trough beneath select crests (echoing cave_pages.js swells).
-				if hval % 3 == 0:
-					_px_rect(canvas, o, x + 1, ly + 1, clamped_len - 2, 1, WATER_TROUGH)
-				# Occasional pale sunlit sky glint near the top-lit upper half.
-				if idx <= 2 and hval % 5 == 0 and clamped_len >= 6:
-					_px_rect(canvas, o, x + 2, ly, clamped_len - 4, 1, WATER_GLINT)
-			x += len_px + step_px
-
-
-static func _draw_river_flow_arrows(
-	canvas: CanvasItem, o: Vector2, w: int, water_t: int, water_b: int,
-) -> void:
-	# Subtle double-chevron pixel current markers pointing left-to-right along the main channel.
-	var cy: int = (water_t + water_b) / 2
-	var usable_w: float = float(w - 16)
-	var positions: Array[Vector2] = [
-		Vector2(0.18, -5.0),
-		Vector2(0.40, 6.0),
-		Vector2(0.62, -4.0),
-		Vector2(0.83, 5.0),
-	]
-	for pos: Vector2 in positions:
-		var ax: int = 8 + int(usable_w * pos.x)
-		var ay: int = clampi(cy + int(pos.y), water_t + 6, water_b - 6)
-		_draw_chevron_pair(canvas, o, ax, ay)
-
-
-static func _draw_chevron_pair(canvas: CanvasItem, o: Vector2, x: int, y: int) -> void:
-	# Two delicate 5px-tall pixel '>' chevrons spaced 5px apart, with a subtle 1px water shadow.
-	for n: int in range(2):
-		var cx: int = x + n * 5
-		# Soft trough shadow 1px below.
-		_px_rect(canvas, o, cx, y - 1, 1, 1, ARROW_SHADE)
-		_px_rect(canvas, o, cx + 1, y, 1, 1, ARROW_SHADE)
-		_px_rect(canvas, o, cx + 2, y + 1, 1, 1, ARROW_SHADE)
-		_px_rect(canvas, o, cx + 1, y + 2, 1, 1, ARROW_SHADE)
-		_px_rect(canvas, o, cx, y + 3, 1, 1, ARROW_SHADE)
-		# Crisp pale current chevron.
-		_px_rect(canvas, o, cx, y - 2, 1, 1, ARROW_FILL)
-		_px_rect(canvas, o, cx + 1, y - 1, 1, 1, ARROW_FILL)
-		_px_rect(canvas, o, cx + 2, y, 1, 1, ARROW_FILL)
-		_px_rect(canvas, o, cx + 1, y + 1, 1, 1, ARROW_FILL)
-		_px_rect(canvas, o, cx, y + 2, 1, 1, ARROW_FILL)
+	# Downstream-streaming submerged river-weed ribbons tucked right along the shallow margins.
+	var top_weeds: Array[int] = [66, 148, 238, 304]
+	for wx: int in top_weeds:
+		if wx + 10 < w - 10:
+			_px_rect(canvas, o, wx, water_t + 1, 5, 1, WATER_WEED_DARK)
+			_px_rect(canvas, o, wx + 3, water_t + 2, 6, 1, WATER_WEED_MID)
+			_px_rect(canvas, o, wx + 7, water_t + 3, 3, 1, WATER_WEED_DARK)
+	var bot_weeds: Array[int] = [88, 182, 268]
+	for wx: int in bot_weeds:
+		if wx + 10 < w - 10:
+			_px_rect(canvas, o, wx, water_b - 2, 6, 1, WATER_WEED_DARK)
+			_px_rect(canvas, o, wx + 4, water_b - 3, 5, 1, WATER_WEED_MID)
+			_px_rect(canvas, o, wx + 8, water_b - 2, 3, 1, WATER_WEED_DARK)
 
 
 static func _draw_river_top_bank(
@@ -1134,14 +1567,14 @@ static func _draw_river_top_bank(
 			_px_rect(canvas, o, x + 3, 2, 1, 1, MOSS_DARK)
 
 	# Smooth riverside pebbles along the top sand strip.
-	for x: int in range(18, w - 18, 46):
+	for x: int in range(28, w - 18, 46):
 		var px: int = x + (_hash(x, 83) % 12)
 		_px_rect(canvas, o, px, 4, 4, 2, ROCK_MID)
 		_px_rect(canvas, o, px, 4, 2, 1, ROCK_LIGHT)
 		_px_rect(canvas, o, px + 3, 5, 1, 1, ROCK_DARK)
 
 	# Compact reed / cattail tufts nestled along the top bank (y = 0..5).
-	var reed_xs: Array[int] = [34, 118, 224, 306]
+	var reed_xs: Array[int] = [56, 134, 224, 306]
 	for rx: int in reed_xs:
 		if rx + 8 < w - 8:
 			_draw_bank_reeds(canvas, o, rx, 0)
@@ -1185,46 +1618,150 @@ static func _draw_river_bottom_bank(
 			_px_rect(canvas, o, x + 4, h - 2, 1, 1, MOSS_DARK)
 
 	# Smooth stones on the bottom sandy bank.
-	for x: int in range(38, w - 24, 58):
+	for x: int in range(56, w - 24, 58):
 		var px: int = x + (_hash(x, 103) % 10)
 		_px_rect(canvas, o, px, bt, 4, 2, ROCK_MID)
 		_px_rect(canvas, o, px + 1, bt, 2, 1, ROCK_LIGHT)
 		_px_rect(canvas, o, px + 3, bt + 1, 1, 1, ROCK_DARK)
 
 	# Small bleached driftwood resting on the sunlit bottom sand.
-	var drift_x: int = clampi(int(float(w) * 0.48), 24, w - 24)
+	var drift_x: int = clampi(int(float(w) * 0.48), 54, w - 24)
 	_px_rect(canvas, o, drift_x, bt, 11, 2, DRIFT_MID)
 	_px_rect(canvas, o, drift_x, bt, 10, 1, DRIFT_LIGHT)
 	_px_rect(canvas, o, drift_x + 7, bt + 1, 3, 1, DRIFT_DARK)
 
 
+static func _draw_river_left_dock(
+	canvas: CanvasItem, o: Vector2, w: int, h: int, water_t: int, water_b: int,
+) -> void:
+	# Compact grassy/sandy left river shore (x=1..18) and overhead wooden fishing dock
+	# (x=8..40, y=36..58) hosting CREEL_CENTER (24,46) and ROD_BASE (15,56), strictly clear of
+	# the drift zone (x>=53). Creel itself is drawn dynamically via draw_fishing_creel().
+	if w < 64 or h < 54:
+		return
+
+	# Blend the top-left and bottom-left grassy corners seamlessly into the top/bottom banks.
+	_px_rect(canvas, o, 1, 4, 15, 2, GRASS_MID)
+	_px_rect(canvas, o, 1, 6, 13, 1, GRASS_DARK)
+	_px_rect(canvas, o, 14, 6, 3, 1, SAND_MID)
+	_px_rect(canvas, o, 17, 6, 2, 1, SAND_WET)
+	if water_b + 2 < h:
+		_px_rect(canvas, o, 1, water_b + 1, 10, 2, GRASS_MID)
+
+	# Curved grassy-and-sandy left bank along the water span (y=water_t..water_b).
+	for y: int in range(water_t, water_b + 1):
+		var shore_x: int = 9
+		if y <= water_t + 4:
+			shore_x = maxi(10, 18 - (y - water_t) * 2)
+		elif y <= 34:
+			shore_x = 8 + (1 if ((y / 5) % 2 == 0) else 0)
+		else:
+			shore_x = 11
+		var grass_x: int = maxi(4, shore_x - 3)
+		_px_rect(canvas, o, 1, y, grass_x, 1, GRASS_MID if (y % 3 != 0) else GRASS_DARK)
+		if y <= 16 or y >= 52:
+			_px_rect(canvas, o, 2, y, maxi(2, grass_x - 2), 1, GRASS_TOP)
+		_px_rect(canvas, o, grass_x + 1, y, 2, 1, SAND if (y > 30) else SAND_MID)
+		_px_rect(canvas, o, grass_x + 3, y, 1, 1, SAND_WET)
+		_px_rect(canvas, o, grass_x + 4, y, 1, 1, BANK_EDGE)
+		_px_rect(canvas, o, grass_x + 5, y, 1, 1, WATER_SHADOW if y < 35 else WATER_GLINT)
+
+	# Upper-left mossy shore boulder, tufts, wildflowers, and bank reeds (strictly x<=18).
+	_px_rect(canvas, o, 3, 4, 1, 2, GRASS_HILITE)
+	_px_rect(canvas, o, 6, 3, 1, 1, FLOWER_YELLOW)
+	_px_rect(canvas, o, 5, 29, 1, 1, FLOWER_WHITE)
+	_px_rect(canvas, o, 11, 8, 6, 4, ROCK_DARK)
+	_px_rect(canvas, o, 11, 8, 5, 3, ROCK_MID)
+	_px_rect(canvas, o, 12, 8, 3, 1, ROCK_LIGHT)
+	_draw_bank_reeds(canvas, o, 3, 16)
+	_draw_bank_reeds(canvas, o, 2, 23)
+
+	# Packed dirt approach pad leading from the left meadow onto the timber dock.
+	_px_rect(canvas, o, 2, 42, 7, 11, DIRT_DARK)
+	_px_rect(canvas, o, 3, 43, 6, 9, DIRT_MID)
+	_px_rect(canvas, o, 3, 43, 5, 3, DIRT_LIGHT)
+
+	# Overhead rustic wooden fishing dock (x=8..40, y=36..58; 33x23 px).
+	var dx: int = 8
+	var dy: int = 36
+	var dw: int = 33
+	var dh: int = 23
+
+	# Water cast shadow under the dock overhang and lapping pale aqua foam along the pier nose.
+	_px_rect(canvas, o, dx + 2, dy + 2, dw + 1, dh, SOFT_SHADOW)
+	_px_rect(canvas, o, dx + dw, dy + 1, 2, dh - 2, WATER_SHADOW)
+	_px_rect(canvas, o, dx + dw + 1, dy + 2, 1, 5, WATER_GLINT)
+	_px_rect(canvas, o, dx + dw + 1, dy + 10, 1, 4, WATER_FOAM)
+	_px_rect(canvas, o, dx + dw + 1, dy + 17, 1, 4, WATER_GLINT)
+
+	# Crisp 1px #2b2d42 outline around the dock deck.
+	_px_rect(canvas, o, dx, dy, dw, dh, OUTLINE)
+
+	# Five horizontal weathered timber planks with subtle varied end lengths & water-peek gaps.
+	var plank_ys: Array[int] = [37, 42, 46, 50, 54]
+	var plank_hs: Array[int] = [4, 3, 3, 3, 4]
+	var plank_ws: Array[int] = [31, 30, 31, 30, 31]
+	for i: int in range(plank_ys.size()):
+		var py: int = plank_ys[i]
+		var ph: int = plank_hs[i]
+		var pw: int = plank_ws[i]
+		var base_col: Color = BARK_MID if (i % 2 == 0) else STUMP_MID
+		var top_col: Color = BARK_RIM if (i == 0 or i == 2) else BARK_LIGHT
+		_px_rect(canvas, o, dx + 1, py, pw, ph, base_col)
+		_px_rect(canvas, o, dx + 1, py, pw, 1, top_col)
+		_px_rect(canvas, o, dx + 1, py + ph - 1, pw, 1, BARK_DARK)
+		# Subtle sunlit wood-grain highlight & darker grain scratch.
+		_px_rect(canvas, o, dx + 5 + (i * 5) % 13, py + 1, 4, 1, STUMP_HI)
+		_px_rect(canvas, o, dx + 16 + (i * 3) % 9, py + ph - 2, 5, 1, BARK_DARK)
+		# Rightmost water-beaten end-grain bevel.
+		_px_rect(canvas, o, dx + pw, py, 1, ph, BARK_DEEP)
+		# Paired iron nail / wooden peg dowels fastening each plank to the underlying stringers.
+		_px_rect(canvas, o, dx + 5, py + 1, 1, 1, BARK_DEEP)
+		_px_rect(canvas, o, dx + 27, py + 1, 1, 1, BARK_DEEP)
+		# Dark plank gap below (with tiny dark water slivers peeking through on the pier side).
+		if i < plank_ys.size() - 1:
+			var gap_y: int = py + ph
+			_px_rect(canvas, o, dx + 1, gap_y, dw - 2, 1, BARK_DEEP)
+			_px_rect(canvas, o, dx + 19, gap_y, 7, 1, WATER_SHADOW)
+			_px_rect(canvas, o, dx + 29, gap_y, 3, 1, WATER_SHADOW)
+
+	# Four sturdy round wooden corner pilings anchoring the pier.
+	_draw_dock_piling(canvas, o, 10, 38)
+	_draw_dock_piling(canvas, o, 38, 38)
+	_draw_dock_piling(canvas, o, 10, 56)
+	_draw_dock_piling(canvas, o, 38, 56)
+
+	# Neatly coiled hemp mooring rope looped beside the upper-right piling (clear of creel/rod).
+	_px_rect(canvas, o, 34, 39, 3, 3, OUTLINE)
+	_px_rect(canvas, o, 35, 39, 2, 2, SAND_MID)
+	_px_rect(canvas, o, 35, 39, 1, 1, SAND_HI)
+
+
+static func _draw_dock_piling(canvas: CanvasItem, o: Vector2, cx: int, cy: int) -> void:
+	# Compact 5x5 overhead round timber piling with sunlit end-grain and crisp 1px outline.
+	_px_rect(canvas, o, cx - 1, cy - 2, 3, 5, OUTLINE)
+	_px_rect(canvas, o, cx - 2, cy - 1, 5, 3, OUTLINE)
+	_px_rect(canvas, o, cx - 1, cy - 1, 3, 3, BARK_DARK)
+	_px_rect(canvas, o, cx - 1, cy - 1, 2, 2, WOOD_CUT_MID)
+	_px_rect(canvas, o, cx - 1, cy - 1, 1, 1, WOOD_CUT_HI)
+
+
 static func _draw_river_edge_corners(
 	canvas: CanvasItem, o: Vector2, w: int, h: int, water_t: int, water_b: int,
 ) -> void:
-	# Subtle river-entry/exit edge vignette and corner reeds/stones outside x=8..w-8.
-	_px_rect(canvas, o, 1, water_t, 2, water_b - water_t + 1, FRAME_VIGNETTE)
+	# Subtle river-exit edge vignette and right-corner stones/reeds outside the drift zone.
 	_px_rect(canvas, o, w - 3, water_t, 2, water_b - water_t + 1, FRAME_VIGNETTE)
 
-	# Four corner shore stones tucked strictly inside x=1..6 and x=w-7..w-2.
-	_px_rect(canvas, o, 1, water_t - 2, 6, 4, ROCK_DARK)
-	_px_rect(canvas, o, 1, water_t - 2, 5, 3, ROCK_MID)
-	_px_rect(canvas, o, 2, water_t - 2, 3, 1, ROCK_LIGHT)
-
+	# Right-side bank corner stones tucked strictly inside x=w-7..w-2.
 	_px_rect(canvas, o, w - 7, water_t - 2, 6, 4, ROCK_DARK)
 	_px_rect(canvas, o, w - 6, water_t - 2, 5, 3, ROCK_MID)
 	_px_rect(canvas, o, w - 5, water_t - 2, 3, 1, ROCK_LIGHT)
-
-	_px_rect(canvas, o, 1, water_b - 1, 6, 4, ROCK_DARK)
-	_px_rect(canvas, o, 1, water_b - 1, 5, 3, ROCK_MID)
-	_px_rect(canvas, o, 2, water_b - 1, 3, 1, ROCK_LIGHT)
 
 	_px_rect(canvas, o, w - 7, water_b - 1, 6, 4, ROCK_DARK)
 	_px_rect(canvas, o, w - 6, water_b - 1, 5, 3, ROCK_MID)
 	_px_rect(canvas, o, w - 5, water_b - 1, 3, 1, ROCK_LIGHT)
 
-	# Tiny framing reed blades in left and right bank corners (never entering x=8..w-8).
-	_px_rect(canvas, o, 3, 1, 1, 5, GRASS_HILITE)
-	_px_rect(canvas, o, 5, 2, 1, 4, REED_TIP)
+	# Tiny framing reed blades in far bottom-right bank corner.
 	_px_rect(canvas, o, w - 4, h - 6, 1, 5, GRASS_HILITE)
 	_px_rect(canvas, o, w - 6, h - 5, 1, 4, REED_TIP)
 
@@ -1236,6 +1773,318 @@ static func _draw_bank_reeds(canvas: CanvasItem, o: Vector2, x: int, y: int) -> 
 	_px_rect(canvas, o, x + 4, y + 1, 1, 4, REED_TIP)
 	_px_rect(canvas, o, x + 6, y, 1, 5, GRASS_MID)
 	_px_rect(canvas, o, x + 6, y + 1, 1, 2, BARK_DARK)
+
+
+static func _quad_bezier(p0: Vector2, p1: Vector2, p2: Vector2, t: float) -> Vector2:
+	var inv: float = 1.0 - t
+	return (inv * inv) * p0 + (2.0 * inv * t) * p1 + (t * t) * p2
+
+
+static func _draw_rod_curve(
+	canvas: CanvasItem, p0: Vector2, p1: Vector2, p2: Vector2, tip: Vector2,
+) -> void:
+	var steps: int = 64
+	# Pass 1: soft floating drop shadow over dock and water.
+	for i: int in range(steps + 1):
+		var t: float = float(i) / float(steps)
+		var pt: Vector2 = _quad_bezier(p0, p1, p2, t)
+		var rx: int = roundi(pt.x)
+		var ry: int = roundi(pt.y)
+		var sw: int = 2 if t < 0.55 else 1
+		_px_rect(canvas, Vector2.ZERO, rx + 2, ry + 3, sw, sw, SOFT_SHADOW)
+
+	# Pass 2: crisp 1px #2b2d42 outline along grip, tapered cane shaft, and flexible tip.
+	for i: int in range(steps + 1):
+		var t: float = float(i) / float(steps)
+		var pt: Vector2 = _quad_bezier(p0, p1, p2, t)
+		var rx: int = roundi(pt.x)
+		var ry: int = roundi(pt.y)
+		if t <= 0.20:
+			_px_rect(canvas, Vector2.ZERO, rx - 1, ry - 2, 3, 5, OUTLINE)
+			_px_rect(canvas, Vector2.ZERO, rx - 2, ry - 1, 5, 3, OUTLINE)
+		elif t <= 0.62:
+			_px_rect(canvas, Vector2.ZERO, rx - 1, ry - 2, 3, 4, OUTLINE)
+			_px_rect(canvas, Vector2.ZERO, rx - 2, ry - 1, 4, 3, OUTLINE)
+		else:
+			_px_rect(canvas, Vector2.ZERO, rx, ry - 1, 1, 3, OUTLINE)
+			_px_rect(canvas, Vector2.ZERO, rx - 1, ry, 3, 1, OUTLINE)
+
+	# Small wooden line-spool reel tucked cleanly beside the grip collar (t=0.19).
+	var reel_pt: Vector2 = _quad_bezier(p0, p1, p2, 0.19)
+	var rlx: int = roundi(reel_pt.x) + 2
+	var rly: int = roundi(reel_pt.y) + 1
+	_px_rect(canvas, Vector2.ZERO, rlx - 1, rly - 2, 3, 5, OUTLINE)
+	_px_rect(canvas, Vector2.ZERO, rlx - 2, rly - 1, 5, 3, OUTLINE)
+	_px_rect(canvas, Vector2.ZERO, rlx - 1, rly - 1, 3, 3, IRON_MID)
+	_px_rect(canvas, Vector2.ZERO, rlx - 1, rly - 1, 2, 1, IRON_HI)
+	_px_rect(canvas, Vector2.ZERO, rlx, rly, 1, 1, WOOD_CUT_HI)
+
+	# Pass 3: warm leather grip, sunlit tapered ash/bamboo shaft, and dark binding joints.
+	for i: int in range(steps + 1):
+		var t: float = float(i) / float(steps)
+		var pt: Vector2 = _quad_bezier(p0, p1, p2, t)
+		var rx: int = roundi(pt.x)
+		var ry: int = roundi(pt.y)
+		if t <= 0.20:
+			_px_rect(canvas, Vector2.ZERO, rx - 1, ry - 1, 3, 3, BARK_DARK)
+			_px_rect(canvas, Vector2.ZERO, rx - 1, ry - 1, 2, 2, BARK_MID)
+			_px_rect(canvas, Vector2.ZERO, rx - 1, ry - 1, 1, 1, BARK_LIGHT)
+		elif t <= 0.62:
+			_px_rect(canvas, Vector2.ZERO, rx - 1, ry - 1, 2, 2, BARK_LIGHT)
+			_px_rect(canvas, Vector2.ZERO, rx - 1, ry - 1, 1, 2, WOOD_CUT_MID)
+			_px_rect(canvas, Vector2.ZERO, rx - 1, ry - 1, 1, 1, WOOD_CUT_HI)
+		else:
+			var tip_col: Color = WOOD_CUT_HI if (i % 3 != 0) else WOOD_CUT_MID
+			_px_rect(canvas, Vector2.ZERO, rx, ry, 1, 1, tip_col)
+
+	# Brass butt cap at fixed ROD_BASE and dark cane ferrule bindings along the shaft.
+	var bx: int = roundi(p0.x)
+	var by: int = roundi(p0.y)
+	_px_rect(canvas, Vector2.ZERO, bx - 1, by, 3, 1, BARK_DEEP)
+	_px_rect(canvas, Vector2.ZERO, bx, by, 1, 1, ALIGNED_BEVEL)
+
+	for joint_t: float in [0.21, 0.44, 0.64]:
+		var jp: Vector2 = _quad_bezier(p0, p1, p2, joint_t)
+		var jx: int = roundi(jp.x)
+		var jy: int = roundi(jp.y)
+		_px_rect(canvas, Vector2.ZERO, jx - 1, jy, 2, 1, BARK_DEEP)
+		_px_rect(canvas, Vector2.ZERO, jx, jy - 1, 1, 1, IRON_HI)
+
+	# Pass 4: gleaming steel tip-top eyelet centered right on the returned tip pixel.
+	var tx: int = roundi(tip.x)
+	var ty: int = roundi(tip.y)
+	_px_rect(canvas, Vector2.ZERO, tx, ty - 1, 1, 3, OUTLINE)
+	_px_rect(canvas, Vector2.ZERO, tx - 1, ty, 3, 1, OUTLINE)
+	_px_rect(canvas, Vector2.ZERO, tx, ty, 1, 1, STEEL_EDGE)
+
+
+static func _draw_water_small_fish(canvas: CanvasItem, cx: int, cy: int) -> void:
+	# Sleek left-facing submerged small fish silhouette (13x7) beneath the river surface.
+	var o: Vector2 = Vector2(float(cx), float(cy))
+	_px_rect(canvas, o, -6, -1, 10, 3, WATER_SIL_EDGE)
+	_px_rect(canvas, o, -4, -2, 7, 5, WATER_SIL_EDGE)
+	_px_rect(canvas, o, 4, -3, 3, 2, WATER_SIL_EDGE)
+	_px_rect(canvas, o, 4, 2, 3, 2, WATER_SIL_EDGE)
+
+	_px_rect(canvas, o, -6, 0, 1, 1, WATER_SIL_BODY)
+	_px_rect(canvas, o, -5, -1, 2, 3, WATER_SIL_BODY)
+	_px_rect(canvas, o, -3, -2, 5, 5, WATER_SIL_BODY)
+	_px_rect(canvas, o, 2, -1, 3, 3, WATER_SIL_BODY)
+	_px_rect(canvas, o, -1, -3, 3, 1, WATER_SIL_BODY)
+	_px_rect(canvas, o, -1, 3, 2, 1, WATER_SIL_BODY)
+	_px_rect(canvas, o, 4, -2, 2, 1, WATER_SIL_BODY)
+	_px_rect(canvas, o, 5, -3, 2, 1, WATER_SIL_BODY)
+	_px_rect(canvas, o, 4, 2, 2, 1, WATER_SIL_BODY)
+	_px_rect(canvas, o, 5, 3, 2, 1, WATER_SIL_BODY)
+
+	_px_rect(canvas, o, -3, -1, 5, 2, WATER_SIL_CORE)
+	_px_rect(canvas, o, -4, -2, 4, 1, WATER_SIL_SHEEN)
+
+
+static func _draw_water_big_fish(canvas: CanvasItem, cx: int, cy: int) -> void:
+	# Bold left-facing submerged trophy fish silhouette (19x9) gliding under the current.
+	var o: Vector2 = Vector2(float(cx), float(cy))
+	_px_rect(canvas, o, -9, -1, 15, 3, WATER_SIL_EDGE)
+	_px_rect(canvas, o, -7, -2, 12, 5, WATER_SIL_EDGE)
+	_px_rect(canvas, o, -5, -3, 9, 7, WATER_SIL_EDGE)
+	_px_rect(canvas, o, 6, -4, 4, 3, WATER_SIL_EDGE)
+	_px_rect(canvas, o, 6, 2, 4, 3, WATER_SIL_EDGE)
+
+	_px_rect(canvas, o, -9, 0, 1, 1, WATER_SIL_BODY)
+	_px_rect(canvas, o, -8, -1, 3, 3, WATER_SIL_BODY)
+	_px_rect(canvas, o, -6, -2, 11, 5, WATER_SIL_BODY)
+	_px_rect(canvas, o, -5, -3, 9, 7, WATER_SIL_BODY)
+	_px_rect(canvas, o, 5, -1, 3, 3, WATER_SIL_BODY)
+	_px_rect(canvas, o, -2, -4, 4, 1, WATER_SIL_BODY)
+	_px_rect(canvas, o, -2, 4, 3, 1, WATER_SIL_BODY)
+	_px_rect(canvas, o, 6, -2, 3, 1, WATER_SIL_BODY)
+	_px_rect(canvas, o, 7, -3, 3, 1, WATER_SIL_BODY)
+	_px_rect(canvas, o, 8, -4, 2, 1, WATER_SIL_BODY)
+	_px_rect(canvas, o, 6, 2, 3, 1, WATER_SIL_BODY)
+	_px_rect(canvas, o, 7, 3, 3, 1, WATER_SIL_BODY)
+	_px_rect(canvas, o, 8, 4, 2, 1, WATER_SIL_BODY)
+
+	_px_rect(canvas, o, -5, -1, 9, 3, WATER_SIL_CORE)
+	_px_rect(canvas, o, -6, -2, 8, 1, WATER_SIL_SHEEN)
+
+
+static func _draw_air_small_fish(canvas: CanvasItem, cx: int, cy: int) -> void:
+	# Distinct left-facing gleaming silver river dace (15x9 w/ crisp 1px #2b2d42 outline).
+	var o: Vector2 = Vector2(float(cx), float(cy))
+	# Crisp 1px silhouette outline with open V-notch at the forked tail.
+	_px_rect(canvas, o, -1, -4, 3, 1, OUTLINE)
+	_px_rect(canvas, o, 5, -4, 2, 1, OUTLINE)
+	_px_rect(canvas, o, -3, -3, 5, 1, OUTLINE)
+	_px_rect(canvas, o, 4, -3, 4, 1, OUTLINE)
+	_px_rect(canvas, o, -5, -2, 8, 1, OUTLINE)
+	_px_rect(canvas, o, 3, -2, 4, 1, OUTLINE)
+	_px_rect(canvas, o, -6, -1, 12, 1, OUTLINE)
+	_px_rect(canvas, o, -7, 0, 13, 1, OUTLINE)
+	_px_rect(canvas, o, -6, 1, 12, 1, OUTLINE)
+	_px_rect(canvas, o, -5, 2, 8, 1, OUTLINE)
+	_px_rect(canvas, o, 3, 2, 4, 1, OUTLINE)
+	_px_rect(canvas, o, -3, 3, 5, 1, OUTLINE)
+	_px_rect(canvas, o, 4, 3, 4, 1, OUTLINE)
+	_px_rect(canvas, o, -1, 4, 2, 1, OUTLINE)
+	_px_rect(canvas, o, 5, 4, 2, 1, OUTLINE)
+
+	# Warm amber fins & forked tail.
+	_px_rect(canvas, o, -1, -3, 3, 1, FISH_FIN_MID)
+	_px_rect(canvas, o, 1, -3, 1, 1, FISH_FIN_DARK)
+	_px_rect(canvas, o, -1, 3, 2, 1, FISH_FIN_DARK)
+	_px_rect(canvas, o, 4, -1, 1, 3, FISH_FIN_MID)
+	_px_rect(canvas, o, 4, -2, 2, 1, FISH_FIN_MID)
+	_px_rect(canvas, o, 5, -3, 2, 1, FISH_FIN_DARK)
+	_px_rect(canvas, o, 4, 2, 2, 1, FISH_FIN_MID)
+	_px_rect(canvas, o, 5, 3, 2, 1, FISH_FIN_DARK)
+
+	# Sleek silver body with deep slate back, bright wet sheen, and warm cream belly.
+	_px_rect(canvas, o, -3, -2, 5, 1, FISH_BACK)
+	_px_rect(canvas, o, -1, -2, 2, 1, FISH_BACK_DARK)
+	_px_rect(canvas, o, -5, -1, 8, 1, FISH_SILVER_HI)
+	_px_rect(canvas, o, -2, -1, 4, 1, FISH_SHEEN)
+	_px_rect(canvas, o, -6, 0, 10, 1, FISH_SILVER_MID)
+	_px_rect(canvas, o, -6, 0, 1, 1, FISH_BACK)
+	_px_rect(canvas, o, 3, 0, 1, 1, FISH_BACK)
+	_px_rect(canvas, o, -5, 1, 8, 1, FISH_SILVER_HI)
+	_px_rect(canvas, o, -3, 1, 5, 1, FISH_BELLY)
+	_px_rect(canvas, o, -3, 2, 5, 1, FISH_BELLY)
+
+	# Eye and curved gill accent on the left head.
+	_px_rect(canvas, o, -4, -1, 1, 1, OUTLINE)
+	_px_rect(canvas, o, -5, -1, 1, 1, FISH_SHEEN)
+	_px_rect(canvas, o, -3, 0, 1, 2, FISH_BACK_DARK)
+
+
+static func _draw_air_big_fish(canvas: CanvasItem, cx: int, cy: int) -> void:
+	# Prize left-facing speckled river trout (21x11 w/ crisp 1px outline, coral stripe & sheen).
+	var o: Vector2 = Vector2(float(cx), float(cy))
+	# Crisp 1px silhouette outline with open forked-tail V-notch.
+	_px_rect(canvas, o, -2, -5, 4, 1, OUTLINE)
+	_px_rect(canvas, o, 8, -5, 2, 1, OUTLINE)
+	_px_rect(canvas, o, -5, -4, 9, 1, OUTLINE)
+	_px_rect(canvas, o, 7, -4, 4, 1, OUTLINE)
+	_px_rect(canvas, o, -6, -3, 11, 1, OUTLINE)
+	_px_rect(canvas, o, 6, -3, 5, 1, OUTLINE)
+	_px_rect(canvas, o, -8, -2, 18, 1, OUTLINE)
+	_px_rect(canvas, o, -9, -1, 18, 1, OUTLINE)
+	_px_rect(canvas, o, -10, 0, 19, 1, OUTLINE)
+	_px_rect(canvas, o, -9, 1, 18, 1, OUTLINE)
+	_px_rect(canvas, o, -8, 2, 18, 1, OUTLINE)
+	_px_rect(canvas, o, -6, 3, 11, 1, OUTLINE)
+	_px_rect(canvas, o, 6, 3, 5, 1, OUTLINE)
+	_px_rect(canvas, o, -5, 4, 9, 1, OUTLINE)
+	_px_rect(canvas, o, 7, 4, 4, 1, OUTLINE)
+	_px_rect(canvas, o, -2, 5, 3, 1, OUTLINE)
+	_px_rect(canvas, o, 8, 5, 2, 1, OUTLINE)
+
+	# Copper-amber dorsal, belly, and sweeping forked tail fins.
+	_px_rect(canvas, o, -2, -4, 4, 1, FISH_FIN_MID)
+	_px_rect(canvas, o, -1, -4, 1, 1, FISH_FIN_DARK)
+	_px_rect(canvas, o, 1, -4, 1, 1, FISH_FIN_DARK)
+	_px_rect(canvas, o, -2, 4, 3, 1, FISH_FIN_DARK)
+	_px_rect(canvas, o, -2, 4, 1, 1, FISH_FIN_MID)
+	_px_rect(canvas, o, 7, -1, 1, 3, FISH_FIN_MID)
+	_px_rect(canvas, o, 6, -2, 3, 1, FISH_FIN_MID)
+	_px_rect(canvas, o, 7, -3, 3, 1, FISH_FIN_MID)
+	_px_rect(canvas, o, 8, -4, 2, 1, FISH_FIN_DARK)
+	_px_rect(canvas, o, 9, -3, 1, 1, FISH_FIN_DARK)
+	_px_rect(canvas, o, 6, 2, 3, 1, FISH_FIN_MID)
+	_px_rect(canvas, o, 7, 3, 3, 1, FISH_FIN_MID)
+	_px_rect(canvas, o, 8, 4, 2, 1, FISH_FIN_DARK)
+	_px_rect(canvas, o, 9, 3, 1, 1, FISH_FIN_DARK)
+
+	# Speckled brook-teal back, gleaming wet highlight, rose-coral trout stripe & pearl belly.
+	_px_rect(canvas, o, -5, -3, 9, 1, FISH_TROUT_BACK)
+	_px_rect(canvas, o, -6, -2, 11, 1, FISH_TROUT_MID)
+	_px_rect(canvas, o, -3, -2, 5, 1, FISH_SHEEN)
+	_px_rect(canvas, o, -8, -1, 15, 1, FISH_SILVER_HI)
+	_px_rect(canvas, o, -8, -1, 3, 1, FISH_TROUT_MID)
+	_px_rect(canvas, o, -4, -1, 4, 1, FISH_SHEEN)
+	_px_rect(canvas, o, -9, 0, 16, 1, FISH_SILVER_MID)
+	_px_rect(canvas, o, -9, 0, 2, 1, FISH_TROUT_BACK)
+	_px_rect(canvas, o, -4, 0, 8, 1, FISH_TROUT_STRIPE)
+	_px_rect(canvas, o, -8, 1, 15, 1, FISH_SILVER_HI)
+	_px_rect(canvas, o, -5, 1, 9, 1, FISH_BELLY)
+	_px_rect(canvas, o, -3, 1, 2, 1, FISH_FIN_MID)
+	_px_rect(canvas, o, -6, 2, 11, 1, FISH_BELLY)
+	_px_rect(canvas, o, -5, 3, 9, 1, FISH_BELLY)
+	_px_rect(canvas, o, -3, 3, 6, 1, FISH_SILVER_MID)
+
+	# Trout speckles along upper back, crisp eye + glint, jaw, and curved gill plate.
+	_px_rect(canvas, o, -2, -3, 1, 1, OUTLINE)
+	_px_rect(canvas, o, 2, -3, 1, 1, OUTLINE)
+	_px_rect(canvas, o, 3, -2, 1, 1, FISH_TROUT_BACK)
+	_px_rect(canvas, o, -7, -1, 1, 1, OUTLINE)
+	_px_rect(canvas, o, -8, -1, 1, 1, FISH_SHEEN)
+	_px_rect(canvas, o, -8, 0, 1, 1, OUTLINE)
+	_px_rect(canvas, o, -5, -1, 1, 3, FISH_BACK_DARK)
+
+
+static func _draw_creel_body(canvas: CanvasItem, cx: int, cy: int) -> void:
+	# Rounded woven willow fisherman's creel (13x11) centered strictly at (cx, cy).
+	var o: Vector2 = Vector2(float(cx), float(cy))
+	# Soft drop shadow resting on the wooden dock planks.
+	_px_rect(canvas, o, -5, -3, 13, 10, SOFT_SHADOW)
+
+	# Outer 1px #2b2d42 rounded-oval basket outline.
+	_px_rect(canvas, o, -4, -5, 9, 1, OUTLINE)
+	_px_rect(canvas, o, -5, -4, 11, 1, OUTLINE)
+	_px_rect(canvas, o, -6, -3, 13, 7, OUTLINE)
+	_px_rect(canvas, o, -5, 4, 11, 1, OUTLINE)
+	_px_rect(canvas, o, -4, 5, 9, 1, OUTLINE)
+
+	# Sunlit woven wicker lid (dy = -4..+1) and curved darker wicker belly (dy = +2..+4).
+	_px_rect(canvas, o, -4, -4, 9, 1, CREEL_HI)
+	_px_rect(canvas, o, 2, -4, 3, 1, CREEL_MID)
+	_px_rect(canvas, o, -5, -3, 11, 5, CREEL_MID)
+	_px_rect(canvas, o, -5, -3, 6, 1, CREEL_HI)
+	_px_rect(canvas, o, -5, 2, 11, 2, CREEL_DARK)
+	_px_rect(canvas, o, -4, 4, 9, 1, CREEL_SHADE)
+
+	# Crisp alternating wicker weave texture on lid and front basket rim.
+	for row: int in [-3, -2, -1, 0, 1, 2, 3]:
+		var dark_col: Color = CREEL_DARK if row <= 1 else CREEL_SHADE
+		var hi_col: Color = CREEL_HI if row <= 1 else CREEL_MID
+		for wx: int in range(-4 + (row & 1), 5, 3):
+			_px_rect(canvas, o, wx, row, 1, 1, dark_col)
+			if wx + 1 <= 4:
+				_px_rect(canvas, o, wx + 1, row, 1, 1, hi_col)
+
+	# Lid rim seam, leather back hinges, and front leather clasp with tiny brass pin.
+	_px_rect(canvas, o, -5, 1, 11, 1, CREEL_SHADE)
+	_px_rect(canvas, o, -4, -4, 2, 2, BARK_DARK)
+	_px_rect(canvas, o, 3, -4, 2, 2, BARK_DARK)
+	_px_rect(canvas, o, -1, 1, 3, 3, BARK_DEEP)
+	_px_rect(canvas, o, -1, 1, 2, 2, BARK_DARK)
+	_px_rect(canvas, o, 0, 2, 1, 1, ALIGNED_BEVEL)
+
+	# Open centered fish-drop slot in the creel lid.
+	_px_rect(canvas, o, -3, -2, 7, 2, OUTLINE)
+	_px_rect(canvas, o, -2, -1, 5, 1, BARK_DEEP)
+
+
+static func _draw_creel_caught_tail(canvas: CanvasItem, cx: int, cy: int) -> void:
+	# Gleaming caught fish tail peeking cheekily up-right out of the creel lid slot.
+	var o: Vector2 = Vector2(float(cx), float(cy))
+	# Crisp 1px outline around the emerging silver flank & fanned forked tail.
+	_px_rect(canvas, o, 2, -6, 3, 1, OUTLINE)
+	_px_rect(canvas, o, 1, -5, 5, 1, OUTLINE)
+	_px_rect(canvas, o, 0, -4, 6, 1, OUTLINE)
+	_px_rect(canvas, o, -1, -3, 6, 1, OUTLINE)
+	_px_rect(canvas, o, -2, -2, 6, 2, OUTLINE)
+
+	# Silver fish wrist emerging from inside the open creel slot.
+	_px_rect(canvas, o, -1, -2, 3, 1, FISH_SILVER_HI)
+	_px_rect(canvas, o, -1, -1, 2, 1, FISH_SILVER_MID)
+	_px_rect(canvas, o, 0, -2, 1, 1, FISH_SHEEN)
+	# Warm copper-amber forked tail fin fanning out above the wicker lid.
+	_px_rect(canvas, o, 1, -3, 3, 1, FISH_FIN_MID)
+	_px_rect(canvas, o, 1, -4, 4, 1, FISH_FIN_MID)
+	_px_rect(canvas, o, 2, -5, 2, 1, FISH_FIN_DARK)
+	_px_rect(canvas, o, 4, -4, 1, 1, FISH_FIN_DARK)
+	# Tiny wet water sparkle on the wicker rim beside the catch.
+	_px_rect(canvas, o, -2, -3, 1, 1, WATER_FOAM)
 
 
 # ---- Shared crisp pixel-art drawing primitives -------------------------------------------------

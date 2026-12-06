@@ -119,6 +119,7 @@ func _ready() -> void:
 		_world_view.jump_camera(options["cam"])
 	_icons.update_pending(0)
 	_icons.update_stock(sim.world, sim.config)
+	_refresh_gathering_icons()
 	_icons.update_season(sim.world, sim.config)
 	_hud_layer.add_child(_icons)
 	_hud_layer.add_child(_panel)
@@ -134,6 +135,7 @@ func _ready() -> void:
 	_icons.journal_pressed.connect(_toggle_journal)
 	_icons.menu_pressed.connect(_on_menu_requested)
 	_icons.stores_pressed.connect(_toggle_stores)
+	_icons.gathering_requested.connect(_open_gathering)
 	_world_view.villager_clicked.connect(_on_villager_clicked)
 	_world_view.menu_requested.connect(_on_menu_requested)
 	_world_view.hover_changed.connect(_on_hover_changed)
@@ -141,6 +143,8 @@ func _ready() -> void:
 	_panel.choice_picked.connect(_on_choice_picked)
 	_panel.action_picked.connect(_on_action)
 	_panel.gathering_completed.connect(_on_gathering_completed)
+	_panel.gathering_start_requested.connect(_on_gathering_start_requested)
+	_panel.gathering_fish_lost.connect(_on_gathering_fish_lost)
 	_panel.decisions_requested.connect(_open_decisions)
 	_panel.closed.connect(_fit_window)
 	_panel.height_changed.connect(_fit_window)
@@ -261,6 +265,7 @@ func _dev_key(keycode: Key) -> void:
 		KEY_Y:
 			if _bot.answer_first(sim):
 				_world_view.on_world_changed()
+				_refresh_gathering_icons()
 
 
 func _advance_clock(delta: float) -> void:
@@ -282,12 +287,11 @@ func _advance_clock(delta: float) -> void:
 	if sim.world.tick != ticks_before:
 		_world_view.on_world_changed()
 		_icons.update_season(sim.world, sim.config)
+		_refresh_gathering_icons()
 		if _world_view.covers_sky() != _sky_covered:
 			_update_hud_region()
 		if _panel.mode() == &"villager":
 			_panel.show_villager(sim, _panel.villager_id())
-		elif _panel.mode() == &"stores":
-			_panel.update_gathering_availability(sim)
 
 
 func _change_speed(step: int) -> void:
@@ -364,13 +368,42 @@ func _toggle_journal() -> void:
 	_fit_window()
 
 
-## The wood and food gauges open the stores panel, where the numbers are; again puts it away.
+## The season glyph opens Stores, where the numbers are; clicking again puts it away.
 func _toggle_stores() -> void:
 	if _panel.mode() == &"stores":
 		_panel.close_panel()
 		return
 	_panel.show_stores(sim)
 	_fit_window()
+
+
+func _refresh_gathering_icons() -> void:
+	_icons.set_gathering_available(
+		sim.can_start_gathering(GatheringRound.WOOD), sim.can_start_gathering(GatheringRound.FOOD)
+	)
+	_panel.update_gathering_start(sim)
+
+
+func _open_gathering(resource: StringName) -> void:
+	if not sim.can_start_gathering(resource) or _panel.shows_gathering(resource):
+		return
+	_panel.show_gathering(GatheringRound.new(resource, _gathering_rng), sim.config.gathering_entry_cost)
+	_fit_window()
+
+
+func _on_gathering_start_requested(resource: StringName) -> void:
+	if sim.pay_gathering_cost(resource):
+		_panel.start_gathering()
+		_refresh_gathering_icons()
+		_save()
+	else:
+		_panel.update_gathering_start(sim)
+
+
+func _on_gathering_fish_lost() -> void:
+	sim.start_gathering_cooldown(GatheringRound.FOOD)
+	_refresh_gathering_icons()
+	_save()
 
 
 ## Clicking a villager shows who they are; clicking the same one again puts the panel away.
@@ -430,12 +463,6 @@ func _on_action(action: StringName) -> void:
 			_panel.show_achievements(sim)
 		&"stores":
 			_panel.show_stores(sim)
-		&"split_log", &"drift_fishing":
-			var resource: StringName = GatheringRound.WOOD if action == &"split_log" \
-				else GatheringRound.FOOD
-			if _panel.mode() != &"stores" or not sim.gathering_available(resource):
-				return
-			_panel.show_gathering(GatheringRound.new(resource, _gathering_rng))
 		&"settings":
 			_show_settings()
 		&"shortcuts":
@@ -457,10 +484,11 @@ func _on_action(action: StringName) -> void:
 
 func _on_gathering_completed(activity: GatheringRound) -> void:
 	var score: int = activity.logs_split if activity.resource == GatheringRound.WOOD \
-		else sim.config.fishing_food_reward + int(activity.big_fish)
+		else sim.config.fishing_food_reward + (sim.config.fishing_big_bonus if activity.big_fish else 0)
 	var amount: int = sim.reward_gathering(activity.resource, score)
 	_panel.finish_gathering(amount)
 	if amount > 0:
+		_refresh_gathering_icons()
 		_save()
 
 
@@ -573,9 +601,10 @@ func _open_startup_panel(requested: String) -> void:
 			_fit_window()
 		"menu", "villagers", "achievements", "stores", "settings":
 			_on_action(StringName(requested))
-		"split_log", "drift_fishing":
-			_on_action(&"stores")
-			_on_action(StringName(requested))
+		"split_log":
+			_open_gathering(GatheringRound.WOOD)
+		"drift_fishing":
+			_open_gathering(GatheringRound.FOOD)
 		_:
 			var summary: AwaySummary = AwaySummary.present(
 				last_catch_up, sim.world, AWAY_SUMMARY_MIN_SECONDS
@@ -598,6 +627,7 @@ func _on_choice_picked(decision_id: StringName, choice_id: StringName) -> void:
 	if not sim.resolve_decision(decision_id, choice_id):
 		return
 	_world_view.on_world_changed()
+	_refresh_gathering_icons()
 	_refresh_pending()
 	if sim.world.pending.is_empty():
 		_panel.close_panel()

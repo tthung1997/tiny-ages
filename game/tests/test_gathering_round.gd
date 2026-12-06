@@ -77,41 +77,77 @@ func test_the_clock_ends_the_round_even_without_strikes() -> void:
 	assert_eq(activity.strike(), GatheringRound.Strike.IGNORED)
 
 
-func test_a_missed_cast_earns_nothing_and_a_hooked_fish_needs_slack() -> void:
+func test_reeling_only_moves_a_hooked_fish() -> void:
 	var activity: GatheringRound = _new_round(GatheringRound.FOOD, 7)
-	assert_false(activity.hook_fish((activity.ripple_lane + 1) % GatheringRound.LANES))
-	activity.reel(10.0)
+	activity.advance_fish(10.0, true)
 	assert_eq(activity.reeled, 0.0)
-	assert_true(activity.hook_fish(activity.ripple_lane))
-	activity.reel(10.0)
-	assert_true(activity.pulling)
-	assert_false(activity.completed)
+	activity.hook_fish()
+	activity.advance_fish(0.25, true)
+	assert_true(activity.reeled > 0.0)
+
+
+func test_rapid_taps_win_a_tug_and_let_you_reel_again() -> void:
+	var activity: GatheringRound = _hooked_fish(7)
+	_reel_to_tug(activity)
 	var progress: float = activity.reeled
-	activity.reel(10.0)
-	assert_eq(activity.reeled, progress, "Holding through a tug cannot reel the fish in")
-	var pulls: int = 0
-	for _exchange: int in 5:
-		if activity.pulling:
-			pulls += 1
-		activity.slacken()
-		activity.reel(10.0)
-		if activity.completed:
-			break
-	assert_true(activity.completed)
-	assert_eq(pulls, 3 if activity.big_fish else 2)
+	for _tap: int in 4:
+		activity.tap_tug()
+		activity.advance_fish(0.16, false)
+	assert_true(activity.tug_grip > 0.0, "Four quick taps do not finish the tug")
+	_win_tug(activity)
+	assert_eq(activity.reeled, progress)
+	assert_eq(activity.tug_grip, 0.0)
+	activity.advance_fish(0.1, true)
+	assert_true(activity.reeled > progress)
 
 
-func test_rounds_can_have_different_ripples_fish_and_log_marks() -> void:
-	var lanes: Dictionary[int, bool] = {}
+func test_holding_or_tapping_too_slowly_lets_the_fish_escape() -> void:
+	for holding: bool in [true, false]:
+		var activity: GatheringRound = _hooked_fish(7)
+		_reel_to_tug(activity)
+		for _tap: int in 32:
+			activity.advance_fish(0.4, holding)
+			if not holding:
+				activity.tap_tug()
+		assert_true(activity.fish_escaped)
+		assert_false(activity.hooked)
+		assert_false(activity.completed)
+
+
+func test_big_fish_have_more_and_stronger_tugs_and_both_sizes_can_be_landed() -> void:
+	var tug_counts: Dictionary[bool, int] = {}
+	var first_tug_taps: Dictionary[bool, int] = {}
+	for rng_seed: int in 24:
+		var activity: GatheringRound = _hooked_fish(rng_seed)
+		if tug_counts.has(activity.big_fish):
+			continue
+		var tugs: int = 0
+		for _exchange: int in 5:
+			_reel_to_tug(activity)
+			if activity.completed:
+				break
+			var taps: int = _win_tug(activity)
+			if tugs == 0:
+				first_tug_taps[activity.big_fish] = taps
+			tugs += 1
+		assert_true(activity.completed)
+		tug_counts[activity.big_fish] = tugs
+	assert_eq(tug_counts.get(false), 2)
+	assert_eq(tug_counts.get(true), 3)
+	var small_taps: int = first_tug_taps.get(false, 0)
+	var big_taps: int = first_tug_taps.get(true, 0)
+	assert_true(small_taps > 0 and big_taps >= small_taps * 2,
+		"At the same pace, the first big tug takes at least twice as many taps")
+
+
+func test_rounds_can_have_different_fish_and_log_marks() -> void:
 	var fish_sizes: Dictionary[bool, bool] = {}
 	var marks: Dictionary[int, bool] = {}
 	for rng_seed: int in 24:
 		var fishing: GatheringRound = _new_round(GatheringRound.FOOD, rng_seed)
-		lanes[fishing.ripple_lane] = true
 		fish_sizes[fishing.big_fish] = true
 		var wood: GatheringRound = _new_round(GatheringRound.WOOD, rng_seed)
 		marks[wood.mark_offset] = true
-	assert_true(lanes.size() > 1)
 	assert_eq(fish_sizes.size(), 2)
 	assert_true(marks.size() > 1)
 
@@ -120,3 +156,25 @@ func _new_round(resource: StringName, rng_seed: int) -> GatheringRound:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = rng_seed
 	return GatheringRound.new(resource, rng)
+
+
+func _hooked_fish(rng_seed: int) -> GatheringRound:
+	var activity: GatheringRound = _new_round(GatheringRound.FOOD, rng_seed)
+	activity.hook_fish()
+	return activity
+
+
+func _reel_to_tug(activity: GatheringRound) -> void:
+	for _frame: int in 480:
+		activity.advance_fish(1.0 / 60.0, true)
+		if activity.completed or activity.tug_grip > 0.0:
+			return
+
+
+func _win_tug(activity: GatheringRound) -> int:
+	for taps: int in range(1, 17):
+		activity.tap_tug()
+		if activity.tug_grip == 0.0:
+			return taps
+		activity.advance_fish(0.16, false)
+	return 0

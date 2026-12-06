@@ -77,6 +77,29 @@ func test_gathering_rewards_have_separate_cooldowns_that_survive_going_away() ->
 	assert_true(resumed.gathering_available(&"food"))
 
 
+func test_gathering_costs_use_the_other_stock_and_fail_when_unaffordable() -> void:
+	var sim: Simulation = SimFixture.new_sim()
+	sim.world.resources[&"food"] = 3
+	sim.world.resources[&"wood"] = 4
+	assert_true(sim.pay_gathering_cost(&"wood"))
+	assert_eq(sim.world.resource_amount(&"food"), 1)
+	assert_eq(sim.world.resource_amount(&"wood"), 4)
+	assert_false(sim.pay_gathering_cost(&"wood"))
+	assert_true(sim.pay_gathering_cost(&"food"))
+	assert_eq(sim.world.resource_amount(&"wood"), 2)
+	assert_eq(sim.world.resource_amount(&"food"), 1)
+	sim.start_gathering_cooldown(&"food")
+	assert_false(sim.pay_gathering_cost(&"food"))
+	assert_eq(sim.world.resource_amount(&"wood"), 2, "Cooldown blocks payment as well as play")
+	assert_eq(SaveStore.save_world(sim.world, SAVE_PATH), OK)
+	var resumed: Simulation = Simulation.new(
+		SaveStore.load_world(SAVE_PATH), sim.config, sim.content
+	)
+	assert_false(resumed.can_start_gathering(&"food"))
+	assert_eq(resumed.world.resource_amount(&"wood"), 2)
+	assert_true(resumed.gathering_available(&"wood"))
+
+
 ## A world with history: a finished building, a pending decision and a trip in progress.
 func _lived_in_sim() -> Simulation:
 	var sim: Simulation = SimFixture.new_sim(21)
