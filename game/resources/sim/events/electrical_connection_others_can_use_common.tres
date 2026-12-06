@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_2tn4r"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_vyvlg"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_yxgi3"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_fee04"]
+
+[sub_resource type="Resource" id="Resource_tpsk5"]
+script = ExtResource("2_vyvlg")
+kind = 1
+key = &"electrical_connection_others_can_use_common_1"
+
+[sub_resource type="Resource" id="Resource_7wxyl"]
+script = ExtResource("2_vyvlg")
+kind = 10
+key = &"connection_others_can_use"
+text = "A Connection Others Can Use"
+
+[sub_resource type="Resource" id="Resource_promp"]
+script = ExtResource("2_vyvlg")
+kind = 1
+key = &"connection_shared"
+
+[sub_resource type="Resource" id="Resource_nke2l"]
+script = ExtResource("2_vyvlg")
+text = "The pair and drawing went west together, with the names of both rooms on the sheet."
+
+[sub_resource type="Resource" id="Resource_48cs1"]
+script = ExtResource("1_2tn4r")
+id = &"electrical_connection_others_can_use_common_1"
+label = "Send a checked pair and a sketch of both ends"
+effects = Array[ExtResource("2_vyvlg")]([SubResource("Resource_tpsk5"), SubResource("Resource_7wxyl"), SubResource("Resource_promp"), SubResource("Resource_nke2l")])
+
+[sub_resource type="Resource" id="Resource_3bqh8"]
+script = ExtResource("2_vyvlg")
+kind = 1
+key = &"electrical_connection_others_can_use_common_3"
+
+[sub_resource type="Resource" id="Resource_52pwi"]
+script = ExtResource("2_vyvlg")
+kind = 10
+key = &"connection_others_can_use"
+text = "A Connection Others Can Use"
+
+[sub_resource type="Resource" id="Resource_l5c8h"]
+script = ExtResource("2_vyvlg")
+kind = 1
+key = &"connection_shared"
+
+[sub_resource type="Resource" id="Resource_5ahye"]
+script = ExtResource("2_vyvlg")
+text = "Visitors copied the fittings and checked the fit in both named rooms without help."
+
+[sub_resource type="Resource" id="Resource_d56jy"]
+script = ExtResource("1_2tn4r")
+id = &"electrical_connection_others_can_use_common_3"
+label = "Let visitors copy and compare both ends here"
+effects = Array[ExtResource("2_vyvlg")]([SubResource("Resource_3bqh8"), SubResource("Resource_52pwi"), SubResource("Resource_l5c8h"), SubResource("Resource_5ahye")])
+
+[sub_resource type="Resource" id="Resource_1d33q"]
+script = ExtResource("3_yxgi3")
+kind = 8
+amount = 9
+
+[sub_resource type="Resource" id="Resource_niwdq"]
+script = ExtResource("3_yxgi3")
+kind = 11
+amount = 324
+
+[sub_resource type="Resource" id="Resource_aea87"]
+script = ExtResource("3_yxgi3")
+kind = 9
+key = &"connection_others_can_use"
+negate = true
+
+[sub_resource type="Resource" id="Resource_xiq3b"]
+script = ExtResource("3_yxgi3")
+kind = 9
+key = &"light_in_another_room"
+
+[resource]
+script = ExtResource("4_fee04")
+id = &"electrical_connection_others_can_use_common"
+title = "A Connection Others Can Use"
+body = "The ends are marked Public Reading Room and Evening Workroom. How shall others try the fit?"
+category = &"settlement"
+requires = Array[ExtResource("3_yxgi3")]([SubResource("Resource_1d33q"), SubResource("Resource_niwdq"), SubResource("Resource_aea87"), SubResource("Resource_xiq3b")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_2tn4r")]([SubResource("Resource_48cs1"), SubResource("Resource_d56jy")])

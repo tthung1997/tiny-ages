@@ -96,9 +96,10 @@ func test_a_new_age_waits_to_be_told_until_acknowledged() -> void:
 
 func test_validation_catches_broken_era_references() -> void:
 	var content: ContentLibrary = SimFixture.load_content().duplicate(true)
+	var latest: EraDef = content.eras.back()
 	var far_future: SimCondition = SimCondition.new()
 	far_future.kind = SimCondition.Kind.ERA_AT_LEAST
-	far_future.amount = 9
+	far_future.amount = latest.order + 1
 	content.events[0].requires.append(far_future)
 	var unknown_age: SimEffect = SimEffect.new()
 	unknown_age.kind = SimEffect.Kind.ADVANCE_ERA

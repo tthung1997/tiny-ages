@@ -71,6 +71,13 @@ the Smithy and Granary redraws, the outfits, the panel skin, and six medals. The
 `python tools/art/industrial_preview.py <output-directory>` builds side-by-side art comparisons
 with Enlightenment at 1× by day and night and at 3× beside a villager.
 
+To regenerate the Electrical world pieces and light masks, brazier, outfits, panel skin and medals:
+
+```powershell
+python tools/art/bundle.py --run electrical_buildings signature_landmarks electrical_villagers ui_skin_classical ui_achievements
+godot_console --headless --path game --import
+```
+
 | `weather.js` | Rain and snow as one 384×480 sheet of 80 px rows (no outline, transparent light and shade) → `game/assets/world/weather.png`: rain ×3 and snow ×3, each a falling loop. Rows are mirrored in `scripts/view/weather_layer.gd`; needs `--import` afterwards |
 | `ui_seasons.js` | The strip's season glyphs: 4 cells of 12×12 (spring sprout, summer sun, autumn leaf, winter snowflake) in one 48×12 sheet → `game/assets/ui/season_glyphs.png`; cells are the `Season` order |
 | `settled_villagers.js` | The same three villagers in woven tunics (palettes `clothMira`, `clothTheo`, `clothWren`, `cloth: true` in `vil`) → `game/assets/world/settled/villagers/<id>.png`, 308×30, 11 cells like the Cave sheets; the game swaps to them once `woven_cloth` is earned. Also draws the field clothes (palettes `fieldMira`…, `outfit: 'field'`: hemp tunic, rope belt, rolled sleeves, bare feet) → `settled/villagers/field/<id>.png`, worn from the turn of the age. Needs `--import` afterwards |

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_gwprq"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_s3uwp"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_062ar"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_7tfpp"]
+
+[sub_resource type="Resource" id="Resource_owb8i"]
+script = ExtResource("2_s3uwp")
+text = "Someone dusted the empty ring next to the tools. The spare was out."
+
+[sub_resource type="Resource" id="Resource_rjnh8"]
+script = ExtResource("3_062ar")
+kind = 8
+amount = 9
+
+[sub_resource type="Resource" id="Resource_f5r3f"]
+script = ExtResource("3_062ar")
+key = &"spare_on_the_shelf"
+
+[resource]
+script = ExtResource("4_7tfpp")
+id = &"electrical_remembered_spare_on_the_shelf"
+title = "A quiet moment"
+category = &"nature"
+requires = Array[ExtResource("3_062ar")]([SubResource("Resource_rjnh8"), SubResource("Resource_f5r3f")])
+chance_per_tick = 0.002
+once = true
+cooldown_ticks = 360
+effects = Array[ExtResource("2_s3uwp")]([SubResource("Resource_owb8i")])

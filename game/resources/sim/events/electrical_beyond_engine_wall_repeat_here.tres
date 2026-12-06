@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_cyxg1"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_pxxjx"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_n3chg"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_xxfok"]
+
+[sub_resource type="Resource" id="Resource_bcuo1"]
+script = ExtResource("2_pxxjx")
+kind = 1
+key = &"electrical_beyond_engine_wall_repeat_here_1"
+
+[sub_resource type="Resource" id="Resource_kj0gh"]
+script = ExtResource("2_pxxjx")
+kind = 10
+key = &"beyond_engine_wall"
+text = "Beyond the Engine Wall"
+
+[sub_resource type="Resource" id="Resource_lb56t"]
+script = ExtResource("2_pxxjx")
+kind = 1
+key = &"line_through_wall"
+
+[sub_resource type="Resource" id="Resource_hgl3c"]
+script = ExtResource("2_pxxjx")
+text = "The crew checked the lamp again after the line passed through the sheltered opening."
+
+[sub_resource type="Resource" id="Resource_dy1ux"]
+script = ExtResource("1_cyxg1")
+id = &"electrical_beyond_engine_wall_repeat_here_1"
+label = "Try the sheltered opening in the wall"
+effects = Array[ExtResource("2_pxxjx")]([SubResource("Resource_bcuo1"), SubResource("Resource_kj0gh"), SubResource("Resource_lb56t"), SubResource("Resource_hgl3c")])
+
+[sub_resource type="Resource" id="Resource_64swa"]
+script = ExtResource("2_pxxjx")
+kind = 1
+key = &"electrical_beyond_engine_wall_repeat_here_3"
+
+[sub_resource type="Resource" id="Resource_5m0v1"]
+script = ExtResource("2_pxxjx")
+kind = 10
+key = &"beyond_engine_wall"
+text = "Beyond the Engine Wall"
+
+[sub_resource type="Resource" id="Resource_7uqbn"]
+script = ExtResource("2_pxxjx")
+kind = 1
+key = &"line_under_eaves"
+
+[sub_resource type="Resource" id="Resource_xnupm"]
+script = ExtResource("2_pxxjx")
+text = "The crew compared the lamp before and after the line went along the eaves."
+
+[sub_resource type="Resource" id="Resource_wtog2"]
+script = ExtResource("1_cyxg1")
+id = &"electrical_beyond_engine_wall_repeat_here_3"
+label = "Try the route along the eaves"
+effects = Array[ExtResource("2_pxxjx")]([SubResource("Resource_64swa"), SubResource("Resource_5m0v1"), SubResource("Resource_7uqbn"), SubResource("Resource_xnupm")])
+
+[sub_resource type="Resource" id="Resource_8p8wa"]
+script = ExtResource("3_n3chg")
+kind = 8
+amount = 9
+
+[sub_resource type="Resource" id="Resource_mibc0"]
+script = ExtResource("3_n3chg")
+kind = 11
+amount = 180
+
+[sub_resource type="Resource" id="Resource_5myab"]
+script = ExtResource("3_n3chg")
+kind = 9
+key = &"beyond_engine_wall"
+negate = true
+
+[sub_resource type="Resource" id="Resource_6q64g"]
+script = ExtResource("3_n3chg")
+kind = 9
+key = &"one_room_many_hands"
+
+[sub_resource type="Resource" id="Resource_fwvvw"]
+script = ExtResource("3_n3chg")
+key = &"repeat_here"
+
+[resource]
+script = ExtResource("4_xxfok")
+id = &"electrical_beyond_engine_wall_repeat_here"
+title = "Beyond the Engine Wall"
+body = "The Light House has light. A line can carry it to the next room. Which way shall it go?"
+category = &"settlement"
+requires = Array[ExtResource("3_n3chg")]([SubResource("Resource_8p8wa"), SubResource("Resource_mibc0"), SubResource("Resource_5myab"), SubResource("Resource_6q64g"), SubResource("Resource_fwvvw")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_cyxg1")]([SubResource("Resource_dy1ux"), SubResource("Resource_wtog2")])

@@ -160,6 +160,67 @@ func test_a_building_is_named_and_its_site_says_so() -> void:
 	view.free()
 
 
+func test_building_and_site_names_follow_the_finished_art_across_ages() -> void:
+	var sim: Simulation = SimFixture.new_sim()
+	var hut: BuildingState = BuildingState.new()
+	hut.def_id = &"hut"
+	sim.world.buildings.append(hut)
+	sim.complete_building(hut)
+	var post: BuildingState = BuildingState.new()
+	post.def_id = &"trading_post"
+	sim.world.era_order = VillagerOutfit.BRONZE_ERA
+	sim.world.buildings.append(post)
+	var view: WorldView = _view(sim)
+
+	_assert_sprite_name(view, view._buildings[&"hut"], &"building:hut", "Mud-brick House")
+	_assert_sprite_name(view, view._sites[&"trading_post"], &"site:trading_post",
+			"Trading Post, being built")
+	sim.world.era_order = VillagerOutfit.INDUSTRIAL_ERA
+	view._refresh_props()
+	_assert_sprite_name(view, view._buildings[&"hut"], &"building:hut", "Dormer House")
+	sim.world.era_order = VillagerOutfit.ELECTRICAL_ERA
+	view._refresh_props()
+	_assert_sprite_name(view, view._buildings[&"hut"], &"building:hut", "Dormer House")
+	_assert_sprite_name(view, view._sites[&"trading_post"], &"site:trading_post",
+			"Trading Gallery, being built")
+	sim.complete_building(post)
+	view._refresh_props()
+	_assert_sprite_name(view, view._buildings[&"trading_post"], &"building:trading_post",
+			"Trading Gallery")
+	view.free()
+
+
+func test_electrical_props_name_each_visible_building_and_keep_inherited_names() -> void:
+	var sim: Simulation = SimFixture.new_sim()
+	sim.world.era_order = VillagerOutfit.INDUSTRIAL_ERA
+	sim.world.achievements.append_array([
+		&"fired_clay", &"part_from_another_bench", &"crate_that_finds_its_way",
+	])
+	var view: WorldView = _view(sim)
+	_assert_sprite_name(view, view._props[&"potters_yard"], &"prop:potters_yard", "Potter's yard")
+	sim.world.era_order = VillagerOutfit.ELECTRICAL_ERA
+	sim.world.achievements.append_array([&"one_room_many_hands", &"light_in_another_room"])
+	view._refresh_props()
+	_assert_sprite_name(view, view._props[&"potters_yard"], &"prop:potters_yard",
+			"Potters' Bottle Kiln")
+	_assert_sprite_name(view, view._props[&"lamp_works"], &"prop:lamp_works", "Lamp Works")
+	_assert_sprite_name(view, view._props[&"public_reading_room"], &"prop:public_reading_room",
+			"Public Reading Room")
+	_assert_sprite_name(view, view._props[&"pattern_shop"], &"prop:pattern_shop", "Pattern Shop")
+	_assert_sprite_name(view, view._props[&"dispatch_shed"], &"prop:dispatch_shed", "Dispatch Shed")
+	view.free()
+
+
+func _assert_sprite_name(view: WorldView, sprite: Sprite2D, key: StringName, name: String) -> void:
+	var spot: Vector2 = _solid_spot(sprite)
+	assert_true(sprite.visible and spot.is_finite(), String(key))
+	var hit: HoverHit = view.thing_at(_look_at(view, sprite, spot))
+	assert_true(hit != null, String(key))
+	if hit != null:
+		assert_eq(hit.key, key, name)
+		assert_eq(hit.text, name)
+
+
 func test_the_fire_is_named_only_where_it_burns() -> void:
 	var view: WorldView = _view()
 	view.jump_camera(0.0)

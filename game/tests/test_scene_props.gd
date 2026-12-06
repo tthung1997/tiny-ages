@@ -8,9 +8,12 @@ const MAX_OVERLAP: float = 0.25
 ## Props shown on one page with everything unlocked (alternatives and overlays count once).
 const PAGE_BUDGET: Dictionary = {-1: 14, 0: 9, 1: 8}
 ## An age may hold more on a page when it is that age's character to (docs/ages.md, flexible density per age):
-## the Classical Age's east shore adds a theatre and a harbour in place of the ship.
-const PAGE_BUDGET_BY_ERA: Dictionary = {4: {1: 9}, 5: {1: 9}, 6: {1: 9}, 7: {1: 9}, 8: {1: 9}}
-const LAST_ERA: int = VillagerOutfit.INDUSTRIAL_ERA
+## the Classical Age's east shore gains a theatre and harbour. Electrical's two new home-bank
+## buildings can raise the west page's eligible count by one; lane priorities still govern room.
+const PAGE_BUDGET_BY_ERA: Dictionary = {
+	4: {1: 9}, 5: {1: 9}, 6: {1: 9}, 7: {1: 9}, 8: {1: 9}, 9: {-1: 15, 1: 9},
+}
+const LAST_ERA: int = VillagerOutfit.ELECTRICAL_ERA
 ## The cave's own dressing shown at once (the pennant).
 const MAX_CAVE_DRESSING: int = 1
 
@@ -369,6 +372,50 @@ func test_industrial_bench_shows_the_turn_choice_and_only_the_latest_proof() -> 
 		&"turned_sample", &"paired_parts", &"shared_tools", &"sample_row", &"labelled_crate",
 	]:
 		assert_false(SceneProps.is_shown(prop, world), String(prop))
+
+
+func test_electrical_displays_replace_the_industrial_bays_and_keep_the_first_light() -> void:
+	var world: WorldState = _empty_world(LAST_ERA)
+	world.flags[&"path_turn_patterns"] = true
+	world.flags[&"path_light_workbench"] = true
+	world.achievements.append_array([&"part_from_another_bench", &"power_beyond_the_bench"])
+	assert_true(SceneProps.is_shown(&"pattern_shop", world))
+	assert_false(SceneProps.is_shown(&"wood_master", world))
+	assert_false(SceneProps.is_shown(&"lighting_plan", world))
+	assert_false(SceneProps.is_shown(&"reading_lamp", world))
+	assert_true(SceneProps.is_shown(&"workbench_lamp", world))
+	assert_false(SceneProps.is_shown(&"remote_lamp", world))
+	var milestones: Array[StringName] = [
+		&"first_steady_lamp", &"fitting_that_matches", &"one_room_many_hands", &"beyond_engine_wall",
+		&"light_in_another_room", &"connection_others_can_use",
+	]
+	var proofs: Array[StringName] = [
+		&"tested_fitting", &"matched_fittings", &"shared_room_model", &"paired_room_lamps",
+		&"reading_room_model", &"two_end_plan",
+	]
+	for i: int in milestones.size():
+		world.achievements.append(milestones[i])
+		for j: int in proofs.size():
+			assert_eq(SceneProps.is_shown(proofs[j], world), i == j, String(proofs[j]))
+		assert_eq(SceneProps.is_shown(&"remote_lamp", world), i >= 3)
+		assert_true(SceneProps.is_shown(&"workbench_lamp", world))
+
+
+func test_electrical_light_fits_inside_the_skyline_of_the_art_that_carries_it() -> void:
+	for id: StringName in WorldView.LAMP_CARRIERS:
+		var silhouette: StringName = id if id == &"public_reading_room" else &"static_back"
+		var body: Texture2D = load(WorldLayout.piece_path(silhouette, LAST_ERA)) as Texture2D
+		var path: String = WorldLayout.piece_path(StringName("%s_glow" % id), LAST_ERA)
+		var light: Texture2D = load(path) as Texture2D
+		var skyline: Skyline = Skyline.new(384, WorldLayout.VIEW_SIZE.y)
+		skyline.add(body, 0)
+		var image: Image = light.get_image()
+		var rect: Rect2i = image.get_used_rect()
+		assert_true(rect.has_area(), "%s has visible light" % id)
+		for y: int in range(rect.position.y, rect.end.y):
+			for x: int in range(rect.position.x, rect.end.x):
+				if image.get_pixel(x, y).a > 0.0:
+					assert_true(y >= skyline.tops[x], "%s light at %s" % [id, Vector2i(x, y)])
 
 
 func test_every_age_after_the_cave_draws_its_own_signature_building() -> void:

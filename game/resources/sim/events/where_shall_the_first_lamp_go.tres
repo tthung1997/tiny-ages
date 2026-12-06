@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_iw87e"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_1evkl"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_rm5hm"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_38xva"]
+
+[sub_resource type="Resource" id="Resource_7cmmu"]
+script = ExtResource("2_1evkl")
+kind = 1
+key = &"path_light_reading"
+
+[sub_resource type="Resource" id="Resource_gxhxs"]
+script = ExtResource("2_1evkl")
+kind = 12
+key = &"electrical"
+
+[sub_resource type="Resource" id="Resource_gl0qm"]
+script = ExtResource("2_1evkl")
+text = "The readers brought a book with small print and left a clear place for the lamp."
+
+[sub_resource type="Resource" id="Resource_crgvg"]
+script = ExtResource("1_iw87e")
+id = &"path_light_reading"
+label = "Start with the readers"
+effects = Array[ExtResource("2_1evkl")]([SubResource("Resource_7cmmu"), SubResource("Resource_gxhxs"), SubResource("Resource_gl0qm")])
+
+[sub_resource type="Resource" id="Resource_er2k6"]
+script = ExtResource("2_1evkl")
+kind = 1
+key = &"path_light_workbench"
+
+[sub_resource type="Resource" id="Resource_68adi"]
+script = ExtResource("2_1evkl")
+kind = 12
+key = &"electrical"
+
+[sub_resource type="Resource" id="Resource_o73da"]
+script = ExtResource("2_1evkl")
+text = "The evening makers made room beside their tray of the smallest pieces."
+
+[sub_resource type="Resource" id="Resource_74bdq"]
+script = ExtResource("1_iw87e")
+id = &"path_light_workbench"
+label = "Start with the evening workbench"
+effects = Array[ExtResource("2_1evkl")]([SubResource("Resource_er2k6"), SubResource("Resource_68adi"), SubResource("Resource_o73da")])
+
+[resource]
+script = ExtResource("4_38xva")
+id = &"where_shall_the_first_lamp_go"
+title = "Where shall the first lamp go?"
+body = "The makers think the engine can give them a steady lamp. They have room for one at first. Who should try it?"
+category = &"settlement"
+choices = Array[ExtResource("1_iw87e")]([SubResource("Resource_crgvg"), SubResource("Resource_74bdq")])
