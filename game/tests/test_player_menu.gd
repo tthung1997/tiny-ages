@@ -221,8 +221,148 @@ func test_the_stores_panel_shows_the_numbers_the_strip_never_does() -> void:
 	var texts: PackedStringArray = _texts(panel)
 	assert_true(texts.has("Cave Age - day 1"))
 	assert_true(texts.has("17"), "The wood count")
+	assert_eq(_buttons(panel).size(), 1, "Only Back; minigames launch from the strip")
 	_button(panel, "Back").pressed.emit()
 	assert_eq(picked, [&"menu"] as Array[StringName], "Back returns to the menu")
+	panel.free()
+
+
+func test_the_log_panel_reports_the_score_once_when_time_runs_out() -> void:
+	var panel: PanelHost = PanelHost.new()
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7
+	var activity: GatheringRound = GatheringRound.new(GatheringRound.WOOD, rng)
+	var completed: Array[int] = []
+	panel.gathering_completed.connect(
+		func(result: GatheringRound) -> void: completed.append(result.logs_split)
+	)
+	panel.show_gathering(activity, 2)
+	panel.gathering_start_requested.connect(func(_resource: StringName) -> void:
+		panel.start_gathering()
+	)
+	var start: Button = _button(panel, "Start −2")
+	assert_eq((start.icon as AtlasTexture).region, panel.skin().icon_regions[&"food"])
+	var scroll: ScrollContainer = panel.get("_scroll")
+	assert_eq(scroll.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED)
+	var panel_height: int = panel.current_height()
+	start.pressed.emit()
+	assert_eq(panel.current_height(), panel_height)
+	var swing: Button = _button(panel, "Strike")
+	assert_true(swing.icon == null, "Only starting the round costs food")
+	var board: GatheringBoard = panel.get("_gathering_board")
+	var distance: int = absi(activity.wedge_offset() - activity.mark_offset)
+	board._process(distance / GatheringRound.WEDGE_SPEED)
+	swing.pressed.emit()
+	assert_eq(activity.logs_split, 1)
+	swing.pressed.emit()
+	assert_eq(activity.logs_split, 1, "A second press during the swing does not count")
+	assert_true(completed.is_empty(), "A single log doesn't pay out before the round ends")
+	board._process(GatheringBoard.CHOP_RECOVER)
+	var remaining: float = activity.wood_time_left
+	board._process(remaining - 0.01)
+	assert_true(completed.is_empty(), "The round stays open until the clock expires")
+	board._process(0.02)
+	swing.pressed.emit()
+	assert_true(swing.disabled)
+	assert_eq(completed, [1] as Array[int])
+	panel.finish_gathering(1)
+	assert_true(_texts(panel).has("Brought home 1 wood."))
+	panel.show_stores(SimFixture.new_sim())
+	assert_eq(scroll.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_AUTO)
+	panel.free()
+
+
+func test_fishing_escape_ends_the_round_without_payout_or_recast() -> void:
+	var panel: PanelHost = PanelHost.new()
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7
+	var activity: GatheringRound = GatheringRound.new(GatheringRound.FOOD, rng)
+	var sim: Simulation = SimFixture.new_sim()
+	sim.world.resources[&"wood"] = 3
+	var landed: Array[GatheringRound] = []
+	panel.gathering_completed.connect(func(result: GatheringRound) -> void: landed.append(result))
+	panel.gathering_start_requested.connect(func(resource: StringName) -> void:
+		if sim.pay_gathering_cost(resource):
+			panel.start_gathering()
+	)
+	panel.gathering_fish_lost.connect(sim.start_gathering_cooldown.bind(&"food"))
+	panel.show_gathering(activity, sim.config.gathering_entry_cost)
+	var board: GatheringBoard = panel.get("_gathering_board")
+	var water: Control = board.get("_surface")
+	water.size.x = 352.0
+	var action: Button = _button(panel, "Cast −2")
+	assert_eq(sim.world.resource_amount(&"wood"), 3, "Opening the panel is free")
+	action.button_down.emit()
+	assert_eq(sim.world.resource_amount(&"wood"), 1, "Casting spends two wood")
+	board._process(0.3)
+	board._process(3.0)
+	action.button_down.emit()
+	board._process(4.0)
+	assert_true(activity.fish_escaped)
+	assert_false(sim.gathering_available(&"food"), "Cooldown begins as soon as the line snaps")
+	board._process(0.6)
+	assert_true(action.disabled)
+	assert_eq(action.text, "Resting")
+	action.button_down.emit()
+	assert_eq(sim.world.resource_amount(&"wood"), 1, "The ending cannot start another cast")
+	assert_true(landed.is_empty(), "Escaping emits no completion or payout")
+	panel.free()
+
+
+func test_fishing_switches_from_cast_to_reel_and_pays_out_after_landing() -> void:
+	var panel: PanelHost = PanelHost.new()
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7
+	var activity: GatheringRound = GatheringRound.new(GatheringRound.FOOD, rng)
+	var landed: Array[GatheringRound] = []
+	panel.gathering_completed.connect(func(result: GatheringRound) -> void: landed.append(result))
+	panel.show_gathering(activity, 2)
+	panel.gathering_start_requested.connect(func(_resource: StringName) -> void:
+		panel.start_gathering()
+	)
+	var board: GatheringBoard = panel.get("_gathering_board")
+	var water: Control = board.get("_surface")
+	water.size.x = 352.0
+	var action: Button = _button(panel, "Cast −2")
+	assert_eq((action.icon as AtlasTexture).region, panel.skin().icon_regions[&"wood"])
+	action.button_down.emit()
+	assert_true(action.icon == null, "The cost icon goes away after casting")
+	assert_true(action.disabled, "Cast starts the drift without any input on the river")
+	board._process(0.3)
+	assert_false(activity.hooked, "The fish isn't hooked before the float reaches the ripple")
+	var cast_position: Vector2 = board.get("_bobber")
+	assert_eq(cast_position.y, GatheringBoard.BOARD_HEIGHT / 2.0, "Cast down the river center")
+	board._process(3.0)
+	assert_true(activity.hooked, "The float reaching the ripple hooks the fish automatically")
+	var bite: Vector2 = board.get("_bobber")
+	assert_eq(bite.y, cast_position.y, "Keep the bite centered vertically")
+	assert_true(bite.x > water.size.x * 0.7, "Start the fight downstream on the right")
+	assert_eq(action.text, "Hold to reel")
+	assert_false(action.disabled)
+	board._process(5.0)
+	assert_true(activity.hooked, "The fish waits for the player without a countdown")
+	assert_eq(activity.reeled, 0.0, "Reeling still requires input")
+	for _exchange: int in 4:
+		action.button_down.emit()
+		for _frame: int in 240:
+			board._process(1.0 / 60.0)
+			if activity.completed or activity.tug_grip > 0.0:
+				break
+		action.button_up.emit()
+		if activity.completed:
+			break
+		assert_eq(action.text, "Tap to tug")
+		for _tap: int in 16:
+			action.button_down.emit()
+			action.button_up.emit()
+			if activity.tug_grip == 0.0:
+				break
+			board._process(0.16)
+		assert_eq(action.text, "Hold to reel")
+	assert_true(activity.completed)
+	assert_true(landed.is_empty(), "Pay out after the fish reaches the creel")
+	board._process(0.7)
+	assert_eq(landed, [activity] as Array[GatheringRound])
 	panel.free()
 
 

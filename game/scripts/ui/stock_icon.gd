@@ -2,20 +2,20 @@ class_name StockIcon
 extends Button
 ## One resource on the strip, with no number (docs/gameplay.md P2): its icon, a row of three pips
 ## (one lit is low, two fine, three plenty) and a small arrow while the stock is clearly rising or
-## falling (StockGauge). Picking it asks for the stores panel, where the numbers are. Everything
-## here is in viewport art pixels.
-
-signal stores_requested
+## falling (StockGauge). The resource sprite brightens and bobs when its game can be opened.
 
 ## The footprint, which is also the clickable area.
 const SIZE: Vector2 = Vector2(20.0, 17.0)
 const ARROW_POSITION: Vector2 = Vector2(13.0, 2.0)
 const PIPS_POSITION: Vector2 = Vector2(1.0, 13.0)
+const READY_DIM: Color = Color(1.18, 1.1, 1.02)
+const READY_BRIGHT: Color = Color(1.65, 1.4, 1.18)
 
 var _gauge: StockGauge = StockGauge.new()
 var _level: StockGauge.Level = StockGauge.Level.FINE
 var _last_tick: int = -1
 var _last_amount: int = -1
+var _picture: TextureRect = TextureRect.new()
 var _arrow: TextureRect = TextureRect.new()
 var _pips: TextureRect = TextureRect.new()
 var _arrow_textures: Array[Texture2D] = []
@@ -35,10 +35,9 @@ func _init(
 	focus_mode = Control.FOCUS_NONE
 	custom_minimum_size = SIZE
 	size = SIZE
-	var picture: TextureRect = TextureRect.new()
-	picture.texture = icon
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(picture)
+	_picture.texture = icon
+	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_picture)
 	_arrow.position = ARROW_POSITION
 	_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_arrow.visible = false
@@ -46,8 +45,23 @@ func _init(
 	_pips.position = PIPS_POSITION
 	_pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_pips)
-	pressed.connect(func() -> void: stores_requested.emit())
+	set_gathering_available(false)
 	_show_level(StockGauge.Level.FINE)
+
+
+func set_gathering_available(available: bool) -> void:
+	if disabled != available:
+		return
+	disabled = not available
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if available else Control.CURSOR_ARROW
+	_picture.self_modulate = READY_DIM if available else Color.WHITE
+	_picture.position.y = 0.0
+
+
+func show_ready_frame(bright: bool, bob: float) -> void:
+	if not disabled:
+		_picture.self_modulate = READY_BRIGHT if bright else READY_DIM
+		_picture.position.y = bob
 
 
 ## Reads the world's stock of this icon's resource. Cheap to call every frame: nothing happens
