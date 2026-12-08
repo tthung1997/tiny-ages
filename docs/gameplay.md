@@ -108,8 +108,12 @@ placeholder and does not yet follow these decisions; see "What this changes".
   never the only road, so no sequence of choices blocks an age (tested over every order). A
   building decision with two buildings (Hut and Field) is a real fork: the one not chosen stays
   unbuilt, and its milestone has other routes.
-  Stock no longer piles up: villagers barely gather what the group already has plenty of
-  (`PLENTY_WEIGHT` 0.02, tested).
+  Villagers cut wood less often and buildings supply less wood as stores fill (above 14 by
+  default), with routine supply stopping at 40. Low stores get full effort. The aim is around
+  20 wood on hand, not a full store between every choice. Villagers use stored wood for upkeep
+  on finished buildings, at most one wood per building every three game days. If the store is
+  empty, upkeep waits without reducing building output or asking the player to act. The
+  chopping minigame is an optional way to top up sooner.
 - **P14 Seasons and weather are forks, not punishments.** The year is four seasons of 20 game days
   (an 80-day year, about 27 real hours; `SimConfig.days_per_season`). Weather is random but seeded:
   each kind has a chance per tick that only opens in its season (or, for a flood, only while it

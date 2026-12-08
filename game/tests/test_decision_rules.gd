@@ -105,13 +105,23 @@ func test_stock_does_not_pile_up_over_a_long_game() -> void:
 	var bot: DecisionBot = DecisionBot.new()
 	var most_wood: int = 0
 	var most_food: int = 0
+	var settled_wood: int = 0
+	var settled_ticks: int = 0
 	for _tick: int in DAY * 700:
 		sim.advance_ticks(1)
 		bot.answer_all(sim)
-		most_wood = maxi(most_wood, sim.world.resource_amount(&"wood"))
+		var wood: int = sim.world.resource_amount(&"wood")
+		most_wood = maxi(most_wood, wood)
 		most_food = maxi(most_food, sim.world.resource_amount(&"food"))
+		if sim.world.era == &"settled":
+			settled_wood += wood
+			settled_ticks += 1
 	assert_true(most_wood <= WOOD_CEILING, "Wood peaked at %d" % most_wood)
 	assert_true(most_food <= FOOD_CEILING, "Food peaked at %d" % most_food)
+	assert_gt(settled_ticks, DAY * 100, "The run reaches the Settled Age without minigames")
+	if settled_ticks > 0:
+		var average: float = float(settled_wood) / settled_ticks
+		assert_true(average >= 16.0 and average <= 25.0, "Settled wood averaged %.1f" % average)
 
 
 func test_a_pending_decision_for_a_removed_event_is_withdrawn() -> void:

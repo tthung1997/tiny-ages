@@ -7,6 +7,7 @@ extends McpTestSuite
 
 const SEEDS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8]
 const DAY: int = SimFixture.TICKS_PER_DAY
+const LOOKOUT_SCOUT_WINDOW: int = 30 * DAY
 
 
 func suite_name() -> String:
@@ -29,7 +30,7 @@ func test_the_chain_is_reproducible_from_a_seed() -> void:
 func test_walking_out_together_still_brings_the_seed_home() -> void:
 	var sim: Simulation = SimFixture.new_sim(2)
 	_build_hut(sim)
-	assert_gt(SimFixture.advance_until_asked(sim, &"curious_explorer", DAY * 20), 0)
+	assert_gt(SimFixture.advance_until_asked(sim, &"curious_explorer", LOOKOUT_SCOUT_WINDOW), 0)
 	var decision: PendingDecision = SimFixture.pending_for(sim, &"curious_explorer")
 	assert_true(sim.resolve_decision(decision.id, &"walk_together"))
 	assert_true(sim.world.has_flag(&"scouted_together"))
@@ -53,7 +54,7 @@ func _run_chain(rng_seed: int) -> void:
 	_build_hut(sim)
 	assert_true(sim.world.has_building(&"lookout"), "%s: lookout built" % label)
 
-	var asked: int = SimFixture.advance_until_asked(sim, &"curious_explorer", DAY * 20)
+	var asked: int = SimFixture.advance_until_asked(sim, &"curious_explorer", LOOKOUT_SCOUT_WINDOW)
 	assert_gt(asked, 0, "%s: a scout asks to explore" % label)
 	if asked < 0:
 		return
@@ -123,7 +124,7 @@ func _build_hut(sim: Simulation) -> void:
 
 func _play_through_hut_and_exploration(sim: Simulation) -> void:
 	_build_hut(sim)
-	SimFixture.advance_until_asked(sim, &"curious_explorer", DAY * 20)
+	SimFixture.advance_until_asked(sim, &"curious_explorer", LOOKOUT_SCOUT_WINDOW)
 	var ask: PendingDecision = SimFixture.pending_for(sim, &"curious_explorer")
 	if ask == null:
 		return
