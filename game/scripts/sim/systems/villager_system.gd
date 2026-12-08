@@ -12,7 +12,7 @@ const WEIGHT_BUILD: float = 6.0
 const WEIGHT_HUNT: float = 2.0
 const HUNT_YIELD: float = 2.0
 const TRAIT_BIAS: float = 2.0
-## Multiplies the wish to gather a resource the group already has plenty of.
+## Multiplies the wish to forage or hunt when the group already has plenty of food.
 const PLENTY_WEIGHT: float = 0.02
 ## While food is short the group shifts its effort: it forages and hunts more, and cuts wood and
 ## builds less. Nobody is hurt; the cost is only what does not get done meanwhile.
@@ -90,16 +90,18 @@ func _choose_activity(sim: Simulation, villager: VillagerState, building_underwa
 	var hungry: bool = is_hungry(sim)
 	var food_push: float = HUNGRY_FOOD_WEIGHT if hungry else 1.0
 	var other_push: float = HUNGRY_OTHER_WEIGHT if hungry else 1.0
-	activities.append(VillagerState.ACTIVITY_GATHER_WOOD)
-	weights.append(
-		WEIGHT_GATHER * other_push
-		* _bias(villager, VillagerState.TRAIT_INDUSTRIOUS) * _plenty(sim, &"wood")
-		* profession_bias(villager, VillagerState.ACTIVITY_GATHER_WOOD)
-	)
+	var wood_share: float = sim.config.wood_supply_share(sim.world.resource_amount(&"wood"))
+	if wood_share > 0.0:
+		activities.append(VillagerState.ACTIVITY_GATHER_WOOD)
+		weights.append(
+			WEIGHT_GATHER * other_push * wood_share
+			* _bias(villager, VillagerState.TRAIT_INDUSTRIOUS)
+			* profession_bias(villager, VillagerState.ACTIVITY_GATHER_WOOD)
+		)
 	activities.append(VillagerState.ACTIVITY_FORAGE)
 	weights.append(
 		WEIGHT_FORAGE * food_push
-		* _bias(villager, VillagerState.TRAIT_NATURE_LOVING) * _plenty(sim, &"food")
+		* _bias(villager, VillagerState.TRAIT_NATURE_LOVING) * _food_gathering_weight(sim)
 		* profession_bias(villager, VillagerState.ACTIVITY_FORAGE)
 	)
 	activities.append(VillagerState.ACTIVITY_SOCIALIZE)
@@ -116,7 +118,7 @@ func _choose_activity(sim: Simulation, villager: VillagerState, building_underwa
 		activities.append(VillagerState.ACTIVITY_HUNT)
 		weights.append(
 			WEIGHT_HUNT * food_push
-			* _bias(villager, VillagerState.TRAIT_CURIOUS) * _plenty(sim, &"food")
+			* _bias(villager, VillagerState.TRAIT_CURIOUS) * _food_gathering_weight(sim)
 		)
 	if building_underway:
 		activities.append(VillagerState.ACTIVITY_BUILD)
@@ -146,10 +148,8 @@ static func is_hungry(sim: Simulation) -> bool:
 	return float(sim.world.resource_amount(&"food")) < line
 
 
-## How keen the group is to gather a resource: full while it is short, much less once the stores
-## are comfortable, so stock hovers instead of piling up for ever.
-func _plenty(sim: Simulation, resource: StringName) -> float:
-	if sim.world.resource_amount(resource) >= sim.config.comfortable_stock:
+func _food_gathering_weight(sim: Simulation) -> float:
+	if sim.world.resource_amount(&"food") >= sim.config.comfortable_stock:
 		return PLENTY_WEIGHT
 	return 1.0
 
@@ -164,7 +164,8 @@ func _work(
 		rate *= config.industrious_multiplier
 	match villager.activity:
 		VillagerState.ACTIVITY_GATHER_WOOD:
-			sim.world.add_resource_fraction(&"wood", rate * wood_rate)
+			if sim.world.resource_amount(&"wood") < config.comfortable_stock:
+				sim.world.add_resource_fraction(&"wood", rate * wood_rate)
 		VillagerState.ACTIVITY_FORAGE:
 			sim.world.add_resource_fraction(
 				&"food", rate * food_rate * shared_ground(foragers, config)

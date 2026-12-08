@@ -53,12 +53,15 @@ extends Resource
 @export_range(1.0, 3.0, 0.05) var industrious_multiplier: float = 1.5
 @export_range(1, 24) var min_activity_ticks: int = 2
 @export_range(1, 24) var max_activity_ticks: int = 4
-## A group does not keep chopping what the cave already holds plenty of: once a resource is at
-## least this much, villagers rarely choose to gather it (see VillagerSystem) and buildings stop
-## adding to it (ConstructionSystem), so stock hovers instead of piling up for ever.
+## At this stock, buildings stop adding to it. Villagers stop cutting wood or gather less food
+## when the respective store is full.
 @export_range(1, 1000) var comfortable_stock: int = 40
+## Share of comfortable stock above which routine wood supply starts to slow.
+@export_range(0.0, 1.0, 0.05) var wood_supply_taper_start: float = 0.35
 ## Construction progress added per builder per tick.
 @export_range(0.1, 5.0, 0.1) var build_rate_per_builder: float = 1.0
+## After this many days, each completed building can use one wood for routine upkeep.
+@export_range(1, 60) var building_upkeep_days: int = 3
 
 @export_group("Food and room")
 ## Food one villager eats per game day. Everyone eats the same, and nobody starves when it runs
@@ -83,6 +86,13 @@ extends Resource
 
 func seconds_per_tick() -> float:
 	return real_seconds_per_game_day / float(ticks_per_day)
+
+
+## Low stores get full effort. As stores fill, the last few units come in more slowly.
+func wood_supply_share(stock: int) -> float:
+	var taper_width: float = maxf(float(comfortable_stock) * (1.0 - wood_supply_taper_start), 1.0)
+	var room: float = clampf(float(comfortable_stock - stock) / taper_width, 0.0, 1.0)
+	return pow(room, 6.0)
 
 
 func day_of(tick: int) -> int:

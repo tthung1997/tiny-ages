@@ -242,23 +242,84 @@ func test_stores_hover_instead_of_piling_up() -> void:
 	assert_true(food < 300, "Food: %d" % food)
 
 
-func test_villagers_gather_far_less_of_what_the_stores_already_hold() -> void:
+func test_villagers_cut_less_wood_before_the_store_is_full() -> void:
 	var poor: Simulation = SimFixture.new_sim(5)
 	var rich: Simulation = SimFixture.new_sim(5)
-	poor.world.resources[&"wood"] = 0
-	var comfortable: int = rich.config.comfortable_stock
-	rich.world.resources[&"wood"] = comfortable
-	poor.advance_ticks(10 * DAY_TICKS)
-	rich.advance_ticks(10 * DAY_TICKS)
-	var poor_gain: int = poor.world.resource_amount(&"wood")
-	var rich_gain: int = rich.world.resource_amount(&"wood") - comfortable
-	assert_gt(poor_gain, 0, "A short store gets gathered")
+	var low_stock: int = 12
+	var near_full: int = 36
+	var poor_work: int = 0
+	var rich_work: int = 0
+	for _tick: int in 12 * DAY_TICKS:
+		poor.world.resources[&"wood"] = low_stock
+		rich.world.resources[&"wood"] = near_full
+		for sim: Simulation in [poor, rich]:
+			sim.world.resources[&"food"] = 20
+			sim.advance_ticks(1)
+		for villager: VillagerState in poor.world.villagers:
+			if villager.activity == VillagerState.ACTIVITY_GATHER_WOOD:
+				poor_work += 1
+		for villager: VillagerState in rich.world.villagers:
+			if villager.activity == VillagerState.ACTIVITY_GATHER_WOOD:
+				rich_work += 1
+	assert_gt(poor_work, 0, "A short store gets gathered")
 	assert_true(
-		rich_gain * 2 < poor_gain, "A full store barely grows (%d vs %d)" % [rich_gain, poor_gain]
+		rich_work * 2 < poor_work,
+		"Chopping is less common even before the cutoff (%d vs %d)" % [rich_work, poor_work]
 	)
 
 
-func test_buildings_stop_adding_to_full_stores() -> void:
+func test_an_unbuilt_camp_stops_adding_wood_to_full_stores() -> void:
+	var sim: Simulation = SimFixture.new_sim()
+	var full: int = sim.config.comfortable_stock
+	sim.world.resources[&"wood"] = full
+	sim.world.resource_fraction[&"wood"] = 0.99
+	sim.world.tick = sim.config.tick_for_hour(sim.config.wake_hour)
+	var villager: VillagerState = sim.world.villagers[0]
+	villager.activity = VillagerState.ACTIVITY_GATHER_WOOD
+	villager.activity_ticks_left = 4
+	sim.advance_ticks(DAY_TICKS * 10)
+	assert_eq(sim.world.resource_amount(&"wood"), full, "Even an ongoing chop adds nothing")
+
+
+func test_upkeep_can_use_the_last_wood_without_penalising_an_empty_store() -> void:
+	var sim: Simulation = SimFixture.new_sim()
+	var system: ConstructionSystem = ConstructionSystem.new()
+	var interval: int = sim.config.building_upkeep_days * sim.config.ticks_per_day
+	var field: BuildingState = BuildingState.new()
+	field.def_id = &"field"
+	sim.world.buildings.append(field)
+	sim.world.tick = DAY_TICKS * 3
+	sim.complete_building(field)
+	var site: BuildingState = BuildingState.new()
+	site.def_id = &"hut"
+	sim.world.buildings.append(site)
+
+	sim.world.resources[&"wood"] = 1
+	sim.world.tick += interval - 1
+	system.step(sim)
+	assert_eq(sim.world.resource_amount(&"wood"), 1, "No work before it is due")
+	sim.world.tick += 1
+	system.step(sim)
+	assert_eq(sim.world.resource_amount(&"wood"), 0, "Upkeep can spend the last wood")
+
+	sim.world.tick += interval * 3
+	sim.world.resources[&"food"] = 0
+	sim.world.resource_fraction.clear()
+	for _tick: int in DAY_TICKS:
+		system.step(sim)
+		sim.world.tick += 1
+	assert_eq(sim.world.resource_amount(&"wood"), 0, "An empty store cannot pay")
+	assert_false(field.damaged)
+	assert_eq(sim.world.resource_amount(&"food"), 3, "Deferred upkeep doesn't reduce output")
+
+	sim.world.resources[&"wood"] = 2
+	system.step(sim)
+	sim.world.tick += 1
+	system.step(sim)
+	assert_eq(sim.world.resource_amount(&"wood"), 1, "No catch-up charge or charge for the site")
+
+
+func test_building_wood_output_slows_as_stores_fill() -> void:
 	var sim: Simulation = SimFixture.new_sim()
 	var spot: BuildingState = BuildingState.new()
 	spot.def_id = &"knapping_spot"
@@ -269,6 +330,11 @@ func test_buildings_stop_adding_to_full_stores() -> void:
 	for _tick: int in DAY_TICKS * 4:
 		system.step(sim)
 	assert_gt(sim.world.resource_amount(&"wood"), 0, "A short store gets topped up")
+	sim.world.resources[&"wood"] = 24
+	sim.world.resource_fraction.clear()
+	for _tick: int in DAY_TICKS * 4:
+		system.step(sim)
+	assert_eq(sim.world.resource_amount(&"wood"), 24, "A fuller store gains less than one wood")
 	sim.world.resources[&"wood"] = sim.config.comfortable_stock
 	sim.world.resource_fraction.clear()
 	for _tick: int in DAY_TICKS * 4:

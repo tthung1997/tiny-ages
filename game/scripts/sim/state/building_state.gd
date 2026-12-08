@@ -13,3 +13,5 @@ extends Resource
 @export var progress: float = 0.0
 @export var started_tick: int = 0
 @export var completed_tick: int = 0
+## Zero until the first maintenance, including in older saves.
+@export var last_upkeep_tick: int = 0

@@ -44,6 +44,30 @@ func test_a_loaded_world_continues_exactly_like_the_original() -> void:
 	assert_eq(SimFixture.snapshot(resumed.world), SimFixture.snapshot(sim.world))
 
 
+func test_building_upkeep_keeps_its_schedule_across_save_and_catch_up() -> void:
+	var sim: Simulation = SimFixture.new_sim()
+	var hut: BuildingState = BuildingState.new()
+	hut.def_id = &"hut"
+	sim.world.buildings.append(hut)
+	sim.complete_building(hut)
+	var interval: int = sim.config.building_upkeep_days * sim.config.ticks_per_day
+	var wood: int = sim.config.comfortable_stock + 5
+	sim.world.resources[&"wood"] = wood
+	sim.advance_ticks(interval + 1)
+	assert_eq(sim.world.resource_amount(&"wood"), wood - 1)
+	assert_eq(SaveStore.save_world(sim.world, SAVE_PATH), OK)
+	var resumed: Simulation = Simulation.new(
+		SaveStore.load_world(SAVE_PATH), sim.config, sim.content
+	)
+	var seconds: float = sim.config.seconds_per_tick()
+	resumed.advance_real_time(SimFixture.START_UNIX + (interval - 2) * seconds)
+	assert_eq(resumed.world.resource_amount(&"wood"), wood - 1, "No payment due yet")
+	resumed.advance_real_time(SimFixture.START_UNIX + (interval - 1) * seconds)
+	sim.advance_ticks(interval - 1)
+	assert_eq(sim.world.resource_amount(&"wood"), wood - 2, "Another round of upkeep")
+	assert_eq(SimFixture.snapshot(resumed.world), SimFixture.snapshot(sim.world))
+
+
 func test_missing_save_loads_as_null() -> void:
 	assert_true(SaveStore.load_world("user://no_such_save.tres") == null)
 	assert_false(SaveStore.exists("user://no_such_save.tres"))

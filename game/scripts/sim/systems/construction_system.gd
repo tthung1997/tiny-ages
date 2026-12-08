@@ -1,6 +1,6 @@
 class_name ConstructionSystem
 extends RefCounted
-## Advances the building under construction and collects output from finished buildings.
+## Advances construction and handles the upkeep and output of finished buildings.
 
 
 func step(sim: Simulation) -> void:
@@ -21,16 +21,32 @@ func step(sim: Simulation) -> void:
 		var built: BuildingDef = sim.content.get_building(building.def_id)
 		if built == null:
 			continue
+		_do_upkeep_if_due(sim, building)
 		_mend_if_due(sim, building, built)
 		var share: float = config.damaged_output if building.damaged else 1.0
 		for key: StringName in built.daily_output:
 			# Full stores: nobody bothers to dry or cut more until they have been used.
-			if world.resource_amount(key) >= config.comfortable_stock:
+			var stock: int = world.resource_amount(key)
+			if stock >= config.comfortable_stock:
 				continue
+			var supply: float = config.wood_supply_share(stock) if key == &"wood" else 1.0
 			var weather: float = _weather_share(sim, key)
 			world.add_resource_fraction(
-				key, built.daily_output[key] / float(config.ticks_per_day) * share * weather
+				key, built.daily_output[key] / float(config.ticks_per_day) * share * weather * supply
 			)
+
+
+func _do_upkeep_if_due(sim: Simulation, building: BuildingState) -> void:
+	if building.damaged:
+		return
+	var config: SimConfig = sim.config
+	var last_work: int = maxi(building.completed_tick, building.last_upkeep_tick)
+	if sim.world.tick - last_work < config.building_upkeep_days * config.ticks_per_day:
+		return
+	if sim.world.resource_amount(&"wood") == 0:
+		return
+	sim.world.add_resource(&"wood", -1)
+	building.last_upkeep_tick = sim.world.tick
 
 
 ## Damage never waits for ever: the villagers mend it with their own hands after a few days.
