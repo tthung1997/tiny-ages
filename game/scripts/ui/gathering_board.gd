@@ -1,6 +1,6 @@
 class_name GatheringBoard
 extends VBoxContainer
-## An interactive log or river inside the existing skinned panel.
+## An interactive gathering game inside the existing skinned panel.
 
 signal completed(activity: GatheringRound)
 signal start_requested
@@ -29,6 +29,7 @@ var _round: GatheringRound
 var _surface: Control = Control.new()
 var _hint: Label = Label.new()
 var _action: Button = Button.new()
+var _hunt_field: HuntField
 var _bobber: Vector2
 var _cast_target: Vector2
 var _fishing: Fishing = Fishing.AIM
@@ -56,6 +57,8 @@ func _init(activity: GatheringRound, entry_cost: int) -> void:
 	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	controls.add_child(_hint)
 	var verb: String = "Start" if _is_wood() else "Cast"
+	if _is_hunt():
+		verb = "Begin"
 	_action.text = "%s −%d" % [verb, entry_cost]
 	_action.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_action.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -73,6 +76,8 @@ func _init(activity: GatheringRound, entry_cost: int) -> void:
 	if _is_wood():
 		_action.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 		_action.pressed.connect(_play_wood)
+	elif _is_hunt():
+		_action.pressed.connect(_play_hunt)
 	else:
 		_action.button_down.connect(_fish_action_down)
 		_action.button_up.connect(_stop_reeling)
@@ -80,6 +85,13 @@ func _init(activity: GatheringRound, entry_cost: int) -> void:
 	_surface.custom_minimum_size.y = BOARD_HEIGHT
 	_surface.clip_contents = true
 	_surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_surface)
+	if _is_hunt():
+		_hunt_field = HuntField.new(_round.hunt)
+		_surface.add_child(_hunt_field)
+		_hunt_field.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_hunt_field.shot_landed.connect(_on_hunt_landed)
+		return
 	var backdrop: Control = Control.new()
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	backdrop.show_behind_parent = true
@@ -91,7 +103,6 @@ func _init(activity: GatheringRound, entry_cost: int) -> void:
 	if not _is_wood():
 		_action.focus_exited.connect(_stop_reeling)
 		_add_current_layer()
-	add_child(_surface)
 
 
 func _ready() -> void:
@@ -114,7 +125,10 @@ func _notification(what: int) -> void:
 
 func show_reward(amount: int) -> void:
 	if amount > 0:
-		_hint.text = "Brought home %d %s." % [amount, _round.resource]
+		var stock: StringName = GatheringRound.FOOD if _is_hunt() else resource()
+		_hint.text = "Brought home %d %s." % [amount, stock]
+	elif _is_hunt() and not _round.hunt.hit:
+		_hint.text = "The deer slipped away.\nNo food this time."
 	elif _is_wood() and _round.logs_split == 0:
 		_hint.text = "Time's up. No logs split.\nReopen the game to try again."
 	else:
@@ -148,16 +162,24 @@ func start_round() -> void:
 		_action.text = "Strike"
 		_update_wood_status()
 		set_process(true)
+	elif _is_hunt():
+		_action.hide()
+		_hint.text = "Drag back from the spear, then release.\nOr aim with arrows and press Space."
+		_hunt_field.arm()
 	else:
 		_action.text = "Hold to reel"
 		_cast_line()
 
 
 func _awaiting_start() -> bool:
+	if _is_hunt():
+		return _action.visible
 	return not _round.wood_started if _is_wood() else _fishing == Fishing.AIM
 
 
 func _start_hint() -> String:
+	if _is_hunt():
+		return "The marker shows where it lands in still air.\nStronger wind means a bigger change in range."
 	return "%ds to split as many logs as you can.\nStrike over the crack." \
 		% GatheringRound.WOOD_ROUND_SECONDS \
 		if _is_wood() else "Press Cast to throw the bait.\nHold to reel once a fish bites."
@@ -165,6 +187,20 @@ func _start_hint() -> String:
 
 func _is_wood() -> bool:
 	return _round.resource == GatheringRound.WOOD
+
+
+func _is_hunt() -> bool:
+	return _round.resource == GatheringRound.HUNT
+
+
+func _play_hunt() -> void:
+	if _awaiting_start():
+		start_requested.emit()
+
+
+func _on_hunt_landed() -> void:
+	_round.completed = true
+	_finish()
 
 
 func _play_wood() -> void:

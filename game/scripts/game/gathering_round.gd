@@ -1,11 +1,12 @@
 class_name GatheringRound
 extends RefCounted
-## Rules for one visit to a log or to the river. Its random stream is separate from the world.
+## Rules for one gathering game. Its random stream is separate from the world.
 
 enum Strike { IGNORED, HIT, MISS }
 
 const WOOD: StringName = &"wood"
 const FOOD: StringName = &"food"
+const HUNT: StringName = &"hunt"
 const WOOD_ROUND_SECONDS: float = 10.0
 const MISS_SECONDS: float = 1.0
 const WEDGE_TRAVEL: int = 40
@@ -18,6 +19,7 @@ const TUG_START: float = 0.6
 
 var resource: StringName
 var completed: bool = false
+var hunt: HuntShot
 var wood_started: bool = false
 var wood_time_left: float = WOOD_ROUND_SECONDS
 var logs_split: int = 0
@@ -43,6 +45,8 @@ func _init(kind: StringName, rng: RandomNumberGenerator) -> void:
 		big_fish = _rng.randf() < 0.35
 		_pulls_left = 3 if big_fish else 2
 		_next_pull = _rng.randf_range(0.8, 1.4)
+	elif resource == HUNT:
+		hunt = HuntShot.new(_rng)
 	else:
 		push_error("Unknown gathering minigame: %s" % resource)
 

@@ -44,6 +44,7 @@ extends Resource
 @export_group("Minigames")
 @export_range(1, 10) var fishing_food_reward: int = 4
 @export_range(0, 10) var fishing_big_bonus: int = 2
+@export_range(1, 10) var hunting_food_reward: int = 4
 @export_range(1, 10) var gathering_entry_cost: int = 2
 @export_range(1, 30) var gathering_cooldown_days: int = 1
 

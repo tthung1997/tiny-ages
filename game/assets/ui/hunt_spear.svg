@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original source drawn by Gemini 4 Neon for this project; no external references. -->
+<!-- Tiny Ages 1x pixel-art primitive spear icon, side-view pointing right (21x7, tip at 20,3). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="21" height="7" viewBox="0 0 21 7" shape-rendering="crispEdges">
+	<!-- 1px dark #2b2d42 outline -->
+	<g fill="#2b2d42">
+		<rect x="14" y="0" width="3" height="1"/>
+		<rect x="12" y="1" width="2" height="1"/><rect x="17" y="1" width="2" height="1"/>
+		<rect x="1" y="2" width="11" height="1"/><rect x="19" y="2" width="1" height="1"/>
+		<rect x="0" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/>
+		<rect x="1" y="4" width="11" height="1"/><rect x="19" y="4" width="1" height="1"/>
+		<rect x="12" y="5" width="2" height="1"/><rect x="17" y="5" width="2" height="1"/>
+		<rect x="14" y="6" width="3" height="1"/>
+	</g>
+
+	<!-- Long bare wooden pole with unadorned blunt left end -->
+	<rect x="1" y="3" width="1" height="1" fill="#8c552c"/>
+	<rect x="2" y="3" width="1" height="1" fill="#a86d3b"/>
+	<rect x="3" y="3" width="1" height="1" fill="#c88a4b"/>
+	<rect x="4" y="3" width="1" height="1" fill="#dfa662"/>
+	<rect x="5" y="3" width="1" height="1" fill="#f2c97d"/>
+	<rect x="6" y="3" width="1" height="1" fill="#dfa662"/>
+	<rect x="7" y="3" width="1" height="1" fill="#c88a4b"/>
+	<rect x="8" y="3" width="1" height="1" fill="#dfa662"/>
+	<rect x="9" y="3" width="1" height="1" fill="#c88a4b"/>
+	<rect x="10" y="3" width="1" height="1" fill="#a86d3b"/>
+	<rect x="11" y="3" width="1" height="1" fill="#8c552c"/>
+
+	<!-- Wrapped hide lashing -->
+	<rect x="12" y="2" width="1" height="1" fill="#f0bd82"/>
+	<rect x="13" y="2" width="1" height="1" fill="#c96b43"/>
+	<rect x="12" y="3" width="1" height="1" fill="#c96b43"/>
+	<rect x="13" y="3" width="1" height="1" fill="#e69c64"/>
+	<rect x="12" y="4" width="1" height="1" fill="#8f422b"/>
+	<rect x="13" y="4" width="1" height="1" fill="#a85134"/>
+
+	<!-- Broad chunky flint stone head (warm-lit blue-grey facets) -->
+	<rect x="14" y="1" width="1" height="1" fill="#b4c4d1"/>
+	<rect x="15" y="1" width="2" height="1" fill="#eaece6"/>
+	<rect x="14" y="2" width="1" height="1" fill="#8397aa"/>
+	<rect x="15" y="2" width="2" height="1" fill="#b4c4d1"/>
+	<rect x="17" y="2" width="1" height="1" fill="#eaece6"/>
+	<rect x="18" y="2" width="1" height="1" fill="#b4c4d1"/>
+	<rect x="14" y="3" width="1" height="1" fill="#5d7186"/>
+	<rect x="15" y="3" width="1" height="1" fill="#8397aa"/>
+	<rect x="16" y="3" width="3" height="1" fill="#b4c4d1"/>
+	<rect x="19" y="3" width="1" height="1" fill="#eaece6"/>
+	<rect x="14" y="4" width="2" height="1" fill="#5d7186"/>
+	<rect x="16" y="4" width="1" height="1" fill="#8397aa"/>
+	<rect x="17" y="4" width="1" height="1" fill="#5d7186"/>
+	<rect x="18" y="4" width="1" height="1" fill="#445368"/>
+	<rect x="14" y="5" width="2" height="1" fill="#445368"/>
+	<rect x="16" y="5" width="1" height="1" fill="#5d7186"/>
+</svg>

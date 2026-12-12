@@ -124,6 +124,33 @@ func test_gathering_costs_use_the_other_stock_and_fail_when_unaffordable() -> vo
 	assert_true(resumed.gathering_available(&"wood"))
 
 
+func test_hunting_unlocks_by_choice_and_shares_the_saved_fishing_cooldown() -> void:
+	var sim: Simulation = SimFixture.new_sim()
+	sim.world.resources[&"wood"] = 6
+	var food: int = sim.world.resource_amount(&"food")
+	var reward: int = sim.config.hunting_food_reward
+	assert_true(sim.can_start_gathering(&"food"), "Fishing does not require the hunting path")
+	assert_false(sim.pay_gathering_cost(&"hunt"))
+	assert_eq(sim.reward_gathering(&"hunt", reward), 0)
+	sim.world.flags[&"path_hunting"] = true
+	assert_true(sim.pay_gathering_cost(&"hunt"))
+	assert_eq(sim.world.resource_amount(&"wood"), 6 - sim.config.gathering_entry_cost)
+	assert_eq(sim.reward_gathering(&"hunt", reward), reward)
+	assert_eq(sim.world.resource_amount(&"food"), food + reward)
+	assert_eq(sim.reward_gathering(&"food", 4), 0, "Cannot claim both food bonuses")
+	assert_eq(SaveStore.save_world(sim.world, SAVE_PATH), OK)
+	var resumed: Simulation = Simulation.new(
+		SaveStore.load_world(SAVE_PATH), sim.config, sim.content
+	)
+	assert_false(resumed.can_start_gathering(&"hunt"))
+	assert_false(resumed.can_start_gathering(&"food"))
+	assert_true(resumed.can_start_gathering(&"wood"))
+	resumed.world.tick += sim.config.gathering_cooldown_days * sim.config.ticks_per_day
+	assert_true(resumed.can_start_gathering(&"hunt"))
+	resumed.start_gathering_cooldown(&"food")
+	assert_false(resumed.can_start_gathering(&"hunt"), "Fishing also rests the hunt")
+
+
 ## A world with history: a finished building, a pending decision and a trip in progress.
 func _lived_in_sim() -> Simulation:
 	var sim: Simulation = SimFixture.new_sim(21)

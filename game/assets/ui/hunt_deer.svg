@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original source drawn by Gemini 4 Neon for this project; no external references. -->
+<!-- Tiny Ages 1x pixel-art friendly wild reddish deer, facing right (24x18, transparent alpha). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 18" shape-rendering="crispEdges">
+	<!-- 1px dark #2b2d42 silhouette outline -->
+	<g fill="#2b2d42">
+		<rect x="16" y="0" width="1" height="1"/><rect x="19" y="0" width="1" height="1"/>
+		<rect x="13" y="1" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/>
+		<rect x="17" y="1" width="2" height="1"/><rect x="20" y="1" width="1" height="1"/>
+		<rect x="12" y="2" width="1" height="1"/><rect x="14" y="2" width="2" height="1"/>
+		<rect x="19" y="2" width="1" height="1"/>
+		<rect x="12" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/>
+		<rect x="18" y="3" width="1" height="1"/>
+		<rect x="13" y="4" width="1" height="1"/><rect x="19" y="4" width="2" height="1"/>
+		<rect x="13" y="5" width="1" height="1"/><rect x="21" y="5" width="1" height="1"/>
+		<rect x="2" y="6" width="1" height="1"/><rect x="4" y="6" width="9" height="1"/>
+		<rect x="22" y="6" width="1" height="1"/>
+		<rect x="1" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/>
+		<rect x="12" y="7" width="1" height="1"/><rect x="20" y="7" width="2" height="1"/>
+		<rect x="1" y="8" width="1" height="1"/><rect x="17" y="8" width="3" height="1"/>
+		<rect x="2" y="9" width="1" height="1"/><rect x="17" y="9" width="1" height="1"/>
+		<rect x="2" y="10" width="1" height="1"/><rect x="16" y="10" width="1" height="1"/>
+		<rect x="2" y="11" width="1" height="1"/><rect x="16" y="11" width="1" height="1"/>
+		<rect x="2" y="12" width="1" height="1"/><rect x="16" y="12" width="1" height="1"/>
+		<rect x="2" y="13" width="1" height="1"/><rect x="5" y="13" width="1" height="1"/>
+		<rect x="8" y="13" width="4" height="1"/><rect x="13" y="13" width="1" height="1"/>
+		<rect x="16" y="13" width="1" height="1"/>
+		<rect x="2" y="14" width="1" height="1"/><rect x="4" y="14" width="1" height="1"/>
+		<rect x="6" y="14" width="1" height="1"/><rect x="8" y="14" width="1" height="1"/>
+		<rect x="11" y="14" width="1" height="1"/><rect x="13" y="14" width="2" height="1"/>
+		<rect x="17" y="14" width="1" height="1"/>
+		<rect x="2" y="15" width="1" height="1"/><rect x="4" y="15" width="1" height="1"/>
+		<rect x="6" y="15" width="1" height="1"/><rect x="8" y="15" width="1" height="1"/>
+		<rect x="11" y="15" width="1" height="1"/><rect x="13" y="15" width="1" height="1"/>
+		<rect x="15" y="15" width="1" height="1"/><rect x="17" y="15" width="1" height="1"/>
+		<rect x="2" y="16" width="1" height="1"/><rect x="4" y="16" width="1" height="1"/>
+		<rect x="6" y="16" width="1" height="1"/><rect x="8" y="16" width="1" height="1"/>
+		<rect x="11" y="16" width="1" height="1"/><rect x="13" y="16" width="1" height="1"/>
+		<rect x="15" y="16" width="1" height="1"/><rect x="17" y="16" width="1" height="1"/>
+		<rect x="3" y="17" width="1" height="1"/><rect x="7" y="17" width="1" height="1"/>
+		<rect x="12" y="17" width="1" height="1"/><rect x="16" y="17" width="1" height="1"/>
+	</g>
+
+	<!-- Short warm ivory antlers -->
+	<g fill="#f0dfc0">
+		<rect x="16" y="1" width="1" height="2"/><rect x="19" y="1" width="1" height="1"/>
+		<rect x="18" y="2" width="1" height="1"/>
+	</g>
+	<g fill="#c4aa80">
+		<rect x="17" y="2" width="1" height="2"/><rect x="16" y="3" width="1" height="1"/>
+	</g>
+
+	<!-- Reddish coat highlight (upper-left light) -->
+	<g fill="#df7d4a">
+		<rect x="13" y="2" width="1" height="2"/>
+		<rect x="14" y="4" width="5" height="1"/>
+		<rect x="14" y="5" width="1" height="1"/><rect x="19" y="5" width="2" height="1"/>
+		<rect x="13" y="6" width="1" height="2"/>
+		<rect x="4" y="7" width="8" height="1"/>
+		<rect x="3" y="8" width="3" height="1"/><rect x="7" y="8" width="2" height="1"/>
+		<rect x="10" y="8" width="3" height="1"/>
+		<rect x="3" y="9" width="1" height="1"/>
+	</g>
+
+	<!-- Warm sunlit coat flecks -->
+	<g fill="#eb9660">
+		<rect x="6" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/>
+	</g>
+
+	<!-- Reddish deer base coat -->
+	<g fill="#c65a34">
+		<rect x="15" y="5" width="3" height="1"/>
+		<rect x="14" y="6" width="7" height="1"/>
+		<rect x="14" y="7" width="2" height="1"/>
+		<rect x="13" y="8" width="2" height="1"/>
+		<rect x="4" y="9" width="11" height="1"/>
+		<rect x="3" y="10" width="12" height="1"/>
+		<rect x="4" y="11" width="4" height="1"/><rect x="12" y="11" width="1" height="1"/>
+		<rect x="14" y="11" width="2" height="1"/>
+		<rect x="5" y="12" width="2" height="1"/><rect x="13" y="12" width="3" height="1"/>
+		<rect x="6" y="13" width="2" height="1"/><rect x="14" y="13" width="2" height="1"/>
+		<rect x="7" y="14" width="1" height="1"/><rect x="15" y="14" width="2" height="1"/>
+	</g>
+
+	<!-- Reddish coat shade (lower flank & far legs) -->
+	<g fill="#963e24">
+		<rect x="19" y="7" width="1" height="1"/>
+		<rect x="3" y="11" width="1" height="1"/><rect x="13" y="11" width="1" height="1"/>
+		<rect x="3" y="12" width="2" height="1"/><rect x="7" y="12" width="1" height="1"/>
+		<rect x="12" y="12" width="1" height="1"/>
+		<rect x="3" y="13" width="2" height="1"/><rect x="12" y="13" width="1" height="1"/>
+		<rect x="3" y="14" width="1" height="2"/><rect x="12" y="14" width="1" height="2"/>
+		<rect x="7" y="15" width="1" height="1"/><rect x="16" y="15" width="1" height="1"/>
+	</g>
+
+	<!-- Warm cream tail, inner ear, throat, and belly -->
+	<g fill="#f5e3c4">
+		<rect x="14" y="3" width="1" height="1"/>
+		<rect x="2" y="7" width="1" height="2"/>
+		<rect x="16" y="7" width="2" height="1"/>
+		<rect x="15" y="8" width="2" height="2"/>
+		<rect x="15" y="10" width="1" height="1"/>
+		<rect x="8" y="11" width="4" height="1"/>
+	</g>
+	<g fill="#d9be94">
+		<rect x="18" y="7" width="1" height="1"/>
+		<rect x="8" y="12" width="4" height="1"/>
+	</g>
+
+	<!-- Friendly dark dot eye -->
+	<rect x="18" y="5" width="1" height="1" fill="#2b2d42"/>
+
+	<!-- Warm dark nose and hooves -->
+	<g fill="#47312e">
+		<rect x="21" y="6" width="1" height="1"/>
+		<rect x="3" y="16" width="1" height="1"/><rect x="7" y="16" width="1" height="1"/>
+		<rect x="12" y="16" width="1" height="1"/><rect x="16" y="16" width="1" height="1"/>
+	</g>
+</svg>
