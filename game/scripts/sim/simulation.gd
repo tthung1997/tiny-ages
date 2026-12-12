@@ -79,23 +79,29 @@ func advance_real_time(now_unix: float) -> CatchUpReport:
 
 
 func gathering_available(resource: StringName) -> bool:
-	return world.tick >= world.gathering_ready_ticks.get(resource, 0)
+	return world.tick >= world.gathering_ready_ticks.get(_gathering_stock(resource), 0)
 
 
 static func gathering_cost_resource(resource: StringName) -> StringName:
 	match resource:
 		&"wood":
 			return &"food"
-		&"food":
+		&"food", &"hunt":
 			return &"wood"
 	push_error("Unknown gathering game: %s" % resource)
 	return &""
 
 
 func can_start_gathering(resource: StringName) -> bool:
+	if resource == &"hunt" and not hunting_unlocked():
+		return false
 	var cost_resource: StringName = gathering_cost_resource(resource)
 	return cost_resource != &"" and gathering_available(resource) \
 		and world.resource_amount(cost_resource) >= config.gathering_entry_cost
+
+
+func hunting_unlocked() -> bool:
+	return world.has_flag(&"path_hunting")
 
 
 func pay_gathering_cost(resource: StringName) -> bool:
@@ -107,22 +113,28 @@ func pay_gathering_cost(resource: StringName) -> bool:
 
 func start_gathering_cooldown(resource: StringName) -> void:
 	var cooldown: int = config.gathering_cooldown_days * config.ticks_per_day
-	world.gathering_ready_ticks[resource] = world.tick + cooldown
+	world.gathering_ready_ticks[_gathering_stock(resource)] = world.tick + cooldown
 
 
 ## Awards a completed round at most once per cooldown. Only called for player-driven play.
 func reward_gathering(resource: StringName, amount: int) -> int:
-	if resource != &"wood" and resource != &"food":
+	var stock: StringName = _gathering_stock(resource)
+	if stock != &"wood" and stock != &"food":
 		push_error("Unknown gathering reward: %s" % resource)
 		return 0
 	if amount < 0:
 		push_error("Negative gathering reward for %s: %d" % [resource, amount])
 		return 0
-	if amount == 0 or not gathering_available(resource):
+	if amount == 0 or not gathering_available(resource) \
+			or (resource == &"hunt" and not hunting_unlocked()):
 		return 0
 	start_gathering_cooldown(resource)
-	world.add_resource(resource, amount)
+	world.add_resource(stock, amount)
 	return amount
+
+
+static func _gathering_stock(resource: StringName) -> StringName:
+	return &"food" if resource == &"hunt" else resource
 
 
 ## Fires an event now: applies its effects and, if it has choices, opens a decision.

@@ -304,6 +304,8 @@ func _on_gathering_fish_lost() -> void:
 
 
 static func _gathering_title(resource: StringName) -> String:
+	if resource == GatheringRound.HUNT:
+		return "Spear Toss"
 	return "Split the Log" if resource == GatheringRound.WOOD else "Drift Fishing"
 
 

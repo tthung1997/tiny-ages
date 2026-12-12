@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original source drawn by Gemini 4 Neon for this project; no external references. -->
+<!-- Tiny Ages 1x pixel-art dusk glade backdrop (384x64, opaque). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="64" viewBox="0 0 384 64" shape-rendering="crispEdges">
+	<!-- Base opaque fill + dusk gold sky bands (low-contrast open aiming space) -->
+	<rect x="0" y="0" width="384" height="64" fill="#efd39d"/>
+	<rect x="0" y="0" width="384" height="7" fill="#be926b"/>
+	<rect x="0" y="7" width="384" height="8" fill="#cfa375"/>
+	<rect x="0" y="15" width="384" height="9" fill="#dfb781"/>
+	<rect x="0" y="24" width="384" height="10" fill="#e9c88f"/>
+	<rect x="0" y="34" width="384" height="13" fill="#f1d7a0"/>
+
+	<!-- Upper-left soft dusk glow (atmospheric warmth, no focal disk) -->
+	<rect x="0" y="0" width="84" height="4" fill="#c99d73"/>
+	<rect x="0" y="4" width="112" height="3" fill="#cfa375"/>
+	<rect x="0" y="7" width="96" height="4" fill="#d9ad7b"/>
+	<rect x="0" y="11" width="128" height="4" fill="#dfb781"/>
+	<rect x="0" y="15" width="88" height="5" fill="#e5c188"/>
+
+	<!-- Subtle horizontal pixel-step transitions between dusk sky bands -->
+	<g fill="#cfa375">
+		<rect x="116" y="6" width="12" height="1"/><rect x="134" y="6" width="8" height="1"/>
+		<rect x="150" y="6" width="16" height="1"/><rect x="176" y="6" width="10" height="1"/>
+		<rect x="198" y="6" width="14" height="1"/><rect x="224" y="6" width="12" height="1"/>
+		<rect x="248" y="6" width="18" height="1"/><rect x="278" y="6" width="10" height="1"/>
+		<rect x="302" y="6" width="16" height="1"/><rect x="330" y="6" width="14" height="1"/>
+		<rect x="356" y="6" width="12" height="1"/>
+	</g>
+	<g fill="#dfb781">
+		<rect x="132" y="14" width="14" height="1"/><rect x="156" y="14" width="18" height="1"/>
+		<rect x="184" y="14" width="12" height="1"/><rect x="208" y="14" width="16" height="1"/>
+		<rect x="236" y="14" width="14" height="1"/><rect x="262" y="14" width="20" height="1"/>
+		<rect x="294" y="14" width="12" height="1"/><rect x="318" y="14" width="16" height="1"/>
+		<rect x="346" y="14" width="14" height="1"/>
+	</g>
+	<g fill="#e9c88f">
+		<rect x="24" y="23" width="16" height="1"/><rect x="52" y="23" width="20" height="1"/>
+		<rect x="86" y="23" width="14" height="1"/><rect x="114" y="23" width="18" height="1"/>
+		<rect x="148" y="23" width="16" height="1"/><rect x="178" y="23" width="22" height="1"/>
+		<rect x="214" y="23" width="14" height="1"/><rect x="244" y="23" width="18" height="1"/>
+		<rect x="278" y="23" width="16" height="1"/><rect x="310" y="23" width="20" height="1"/>
+		<rect x="342" y="23" width="18" height="1"/>
+	</g>
+	<g fill="#f1d7a0">
+		<rect x="32" y="33" width="18" height="1"/><rect x="66" y="33" width="22" height="1"/>
+		<rect x="104" y="33" width="16" height="1"/><rect x="138" y="33" width="20" height="1"/>
+		<rect x="174" y="33" width="18" height="1"/><rect x="210" y="33" width="24" height="1"/>
+		<rect x="252" y="33" width="16" height="1"/><rect x="286" y="33" width="20" height="1"/>
+		<rect x="322" y="33" width="18" height="1"/>
+	</g>
+
+	<!-- Faint low-contrast dusk cloud wisps near upper sky -->
+	<g fill="#e8c68e">
+		<rect x="44" y="8" width="26" height="1"/><rect x="38" y="9" width="42" height="2"/>
+		<rect x="50" y="11" width="22" height="1"/>
+		<rect x="258" y="9" width="24" height="1"/><rect x="250" y="10" width="44" height="2"/>
+		<rect x="264" y="12" width="26" height="1"/>
+	</g>
+	<g fill="#f0d49e">
+		<rect x="46" y="8" width="18" height="1"/><rect x="42" y="9" width="22" height="1"/>
+		<rect x="260" y="9" width="16" height="1"/><rect x="254" y="10" width="20" height="1"/>
+	</g>
+
+	<!-- Far misty sage-gold ridge (low, calm silhouette across the glade) -->
+	<path fill="#9da77d" d="M0 32h18v1h14v1h16v1h18v1h22v1h28v1h48v-1h34v1h38v-1h32v-1h28v-1h24v-1h20v-1h18v-1h16v-1h10v15H0Z"/>
+	<path fill="#8c9b74" d="M0 33h16v1h14v1h16v1h18v1h22v1h28v1h50v-1h32v1h40v-1h30v-1h28v-1h24v-1h20v-1h18v-1h16v-1h12v14H0Z"/>
+
+	<!-- Near muted sage hills -->
+	<path fill="#7c9168" d="M0 38h28v1h22v1h26v1h34v1h44v-1h38v1h46v-1h36v-1h30v-1h24v-1h22v-1h18v-1h16v10H0Z"/>
+	<path fill="#6f855e" d="M0 39h26v1h22v1h26v1h34v1h46v-1h36v1h48v-1h34v-1h30v-1h24v-1h22v-1h18v-1h18v9H0Z"/>
+
+	<!-- Back distant tree fringe (muted dusk olive-sage, receding behind open glade) -->
+	<g fill="#5d7552">
+		<!-- Left bank treeline -->
+		<rect x="20" y="35" width="4" height="12"/><rect x="18" y="37" width="8" height="10"/>
+		<rect x="28" y="37" width="4" height="10"/><rect x="26" y="39" width="8" height="8"/>
+		<rect x="36" y="39" width="5" height="8"/><rect x="34" y="41" width="9" height="6"/>
+		<rect x="45" y="40" width="4" height="7"/><rect x="43" y="42" width="8" height="5"/>
+		<!-- Low distant copse bumps across the center glade -->
+		<rect x="54" y="42" width="12" height="5"/><rect x="57" y="41" width="6" height="1"/>
+		<rect x="70" y="41" width="10" height="6"/><rect x="73" y="40" width="4" height="1"/>
+		<rect x="84" y="42" width="14" height="5"/><rect x="88" y="41" width="6" height="1"/>
+		<rect x="104" y="41" width="12" height="6"/><rect x="108" y="40" width="5" height="1"/>
+		<rect x="122" y="42" width="16" height="5"/><rect x="127" y="41" width="6" height="1"/>
+		<rect x="146" y="42" width="14" height="5"/><rect x="150" y="41" width="6" height="1"/>
+		<rect x="168" y="41" width="12" height="6"/><rect x="171" y="40" width="6" height="1"/>
+		<rect x="188" y="42" width="18" height="5"/><rect x="193" y="41" width="8" height="1"/>
+		<rect x="214" y="41" width="14" height="6"/><rect x="218" y="40" width="6" height="1"/>
+		<rect x="236" y="42" width="16" height="5"/><rect x="241" y="41" width="6" height="1"/>
+		<rect x="260" y="41" width="12" height="6"/><rect x="264" y="40" width="5" height="1"/>
+		<rect x="280" y="42" width="16" height="5"/><rect x="285" y="41" width="6" height="1"/>
+		<rect x="302" y="41" width="14" height="6"/><rect x="306" y="40" width="6" height="1"/>
+		<rect x="322" y="40" width="12" height="7"/><rect x="325" y="39" width="6" height="1"/>
+		<!-- Right bank treeline -->
+		<rect x="338" y="39" width="6" height="8"/><rect x="336" y="41" width="10" height="6"/>
+		<rect x="348" y="37" width="6" height="10"/><rect x="346" y="39" width="10" height="8"/>
+		<rect x="357" y="35" width="6" height="12"/><rect x="355" y="37" width="10" height="10"/>
+	</g>
+	<!-- Shaded right halves of back tree fringe (upper-left light) -->
+	<g fill="#4f6647">
+		<rect x="22" y="36" width="4" height="11"/><rect x="30" y="38" width="4" height="9"/>
+		<rect x="39" y="40" width="4" height="7"/><rect x="47" y="41" width="4" height="6"/>
+		<rect x="60" y="42" width="6" height="5"/><rect x="75" y="41" width="5" height="6"/>
+		<rect x="91" y="42" width="7" height="5"/><rect x="110" y="41" width="6" height="6"/>
+		<rect x="130" y="42" width="8" height="5"/><rect x="153" y="42" width="7" height="5"/>
+		<rect x="174" y="41" width="6" height="6"/><rect x="197" y="42" width="9" height="5"/>
+		<rect x="221" y="41" width="7" height="6"/><rect x="244" y="42" width="8" height="5"/>
+		<rect x="266" y="41" width="6" height="6"/><rect x="288" y="42" width="8" height="5"/>
+		<rect x="309" y="41" width="7" height="6"/><rect x="328" y="40" width="6" height="7"/>
+		<rect x="341" y="40" width="5" height="7"/><rect x="351" y="38" width="5" height="9"/>
+		<rect x="360" y="36" width="5" height="11"/>
+	</g>
+
+	<!-- Mid tiered woodland shrubs along glade rim (calm low border y=43..47) -->
+	<g fill="#4d6a48">
+		<rect x="0" y="43" width="38" height="4"/>
+		<rect x="64" y="44" width="12" height="3"/><rect x="67" y="43" width="6" height="1"/>
+		<rect x="114" y="44" width="14" height="3"/><rect x="118" y="43" width="6" height="1"/>
+		<rect x="160" y="44" width="12" height="3"/><rect x="163" y="43" width="6" height="1"/>
+		<rect x="206" y="44" width="14" height="3"/><rect x="210" y="43" width="6" height="1"/>
+		<rect x="252" y="44" width="12" height="3"/><rect x="255" y="43" width="6" height="1"/>
+		<rect x="296" y="44" width="14" height="3"/><rect x="300" y="43" width="6" height="1"/>
+		<rect x="342" y="43" width="42" height="4"/>
+	</g>
+	<g fill="#6d8356">
+		<rect x="67" y="43" width="3" height="1"/><rect x="118" y="43" width="3" height="1"/>
+		<rect x="163" y="43" width="3" height="1"/><rect x="210" y="43" width="3" height="1"/>
+		<rect x="255" y="43" width="3" height="1"/><rect x="300" y="43" width="3" height="1"/>
+	</g>
+	<g fill="#3f583c">
+		<rect x="70" y="44" width="6" height="3"/><rect x="121" y="44" width="7" height="3"/>
+		<rect x="166" y="44" width="6" height="3"/><rect x="213" y="44" width="7" height="3"/>
+		<rect x="258" y="44" width="6" height="3"/><rect x="303" y="44" width="7" height="3"/>
+	</g>
+
+	<!-- Ground: dusk-lit muted meadow bands -->
+	<rect x="0" y="46" width="384" height="2" fill="#9aa860"/>
+	<rect x="0" y="48" width="384" height="5" fill="#829653"/>
+	<rect x="0" y="53" width="384" height="5" fill="#6f8449"/>
+	<rect x="0" y="58" width="384" height="6" fill="#5b703e"/>
+
+	<!-- Subtle worn glade path / dusk-warmed meadow patches (very low contrast) -->
+	<g fill="#8f9e5a">
+		<rect x="28" y="49" width="44" height="2"/><rect x="78" y="50" width="58" height="2"/>
+		<rect x="148" y="49" width="66" height="2"/><rect x="226" y="50" width="62" height="2"/>
+		<rect x="298" y="49" width="52" height="2"/>
+	</g>
+	<g fill="#9aa661">
+		<rect x="36" y="49" width="18" height="1"/><rect x="92" y="50" width="24" height="1"/>
+		<rect x="166" y="49" width="26" height="1"/><rect x="242" y="50" width="22" height="1"/>
+		<rect x="312" y="49" width="20" height="1"/>
+	</g>
+
+	<!-- Left glade framing tiered pines (x=0..23, clear of action x=20..360 and launcher (36,46)) -->
+	<!-- Left pine shadows on ground -->
+	<rect x="0" y="49" width="19" height="2" fill="#556b3a"/>
+	<rect x="0" y="51" width="14" height="1" fill="#556b3a"/>
+	<!-- Tall far-left pine (center x=5, foot y=50) -->
+	<rect x="4" y="42" width="3" height="8" fill="#5c4433"/>
+	<rect x="4" y="42" width="1" height="8" fill="#745740"/>
+	<g fill="#466343">
+		<rect x="4" y="9" width="3" height="3"/><rect x="2" y="12" width="7" height="4"/>
+		<rect x="1" y="16" width="9" height="4"/><rect x="3" y="20" width="5" height="2"/>
+		<rect x="1" y="22" width="10" height="5"/><rect x="0" y="27" width="12" height="5"/>
+		<rect x="2" y="32" width="8" height="2"/><rect x="0" y="34" width="13" height="5"/>
+		<rect x="0" y="39" width="14" height="5"/>
+	</g>
+	<g fill="#647f52">
+		<rect x="4" y="9" width="2" height="2"/><rect x="2" y="12" width="3" height="3"/>
+		<rect x="1" y="16" width="4" height="3"/><rect x="1" y="22" width="4" height="4"/>
+		<rect x="0" y="27" width="5" height="4"/><rect x="0" y="34" width="5" height="4"/>
+		<rect x="0" y="39" width="6" height="3"/>
+	</g>
+	<g fill="#374f37">
+		<rect x="6" y="10" width="1" height="2"/><rect x="6" y="12" width="3" height="4"/>
+		<rect x="6" y="16" width="4" height="4"/><rect x="6" y="22" width="5" height="5"/>
+		<rect x="6" y="27" width="6" height="5"/><rect x="7" y="34" width="6" height="5"/>
+		<rect x="7" y="39" width="7" height="5"/>
+	</g>
+	<!-- Medium left pine (center x=14, foot y=48) -->
+	<rect x="13" y="42" width="2" height="6" fill="#5c4433"/>
+	<rect x="13" y="42" width="1" height="6" fill="#745740"/>
+	<g fill="#4b6947">
+		<rect x="13" y="19" width="2" height="3"/><rect x="11" y="22" width="6" height="4"/>
+		<rect x="10" y="26" width="8" height="4"/><rect x="11" y="30" width="6" height="2"/>
+		<rect x="9" y="32" width="10" height="5"/><rect x="8" y="37" width="12" height="6"/>
+	</g>
+	<g fill="#698455">
+		<rect x="13" y="19" width="1" height="3"/><rect x="11" y="22" width="3" height="3"/>
+		<rect x="10" y="26" width="4" height="3"/><rect x="9" y="32" width="5" height="4"/>
+		<rect x="8" y="37" width="6" height="4"/>
+	</g>
+	<g fill="#395238">
+		<rect x="14" y="22" width="3" height="4"/><rect x="14" y="26" width="4" height="4"/>
+		<rect x="14" y="32" width="5" height="5"/><rect x="14" y="37" width="6" height="6"/>
+	</g>
+	<!-- Small left edge sapling (center x=20, foot y=47) -->
+	<rect x="20" y="43" width="1" height="4" fill="#5c4433"/>
+	<g fill="#506e4a">
+		<rect x="20" y="33" width="1" height="2"/><rect x="18" y="35" width="5" height="4"/>
+		<rect x="17" y="39" width="7" height="5"/>
+	</g>
+	<g fill="#6d8858">
+		<rect x="20" y="33" width="1" height="2"/><rect x="18" y="35" width="2" height="3"/>
+		<rect x="17" y="39" width="3" height="4"/>
+	</g>
+	<g fill="#3d573b">
+		<rect x="21" y="35" width="2" height="4"/><rect x="21" y="39" width="3" height="5"/>
+	</g>
+
+	<!-- Right glade framing tiered pines (x=361..384) -->
+	<rect x="364" y="49" width="20" height="2" fill="#556b3a"/>
+	<rect x="369" y="51" width="15" height="1" fill="#556b3a"/>
+	<!-- Small right edge sapling (center x=364, foot y=47) -->
+	<rect x="364" y="43" width="1" height="4" fill="#5c4433"/>
+	<g fill="#506e4a">
+		<rect x="364" y="32" width="1" height="2"/><rect x="362" y="34" width="5" height="4"/>
+		<rect x="361" y="38" width="7" height="6"/>
+	</g>
+	<g fill="#6d8858">
+		<rect x="364" y="32" width="1" height="2"/><rect x="362" y="34" width="2" height="3"/>
+		<rect x="361" y="38" width="3" height="4"/>
+	</g>
+	<g fill="#3d573b">
+		<rect x="365" y="34" width="2" height="4"/><rect x="365" y="38" width="3" height="6"/>
+	</g>
+	<!-- Medium right pine (center x=371, foot y=48) -->
+	<rect x="370" y="42" width="2" height="6" fill="#5c4433"/>
+	<rect x="370" y="42" width="1" height="6" fill="#745740"/>
+	<g fill="#4b6947">
+		<rect x="370" y="18" width="2" height="3"/><rect x="368" y="21" width="6" height="4"/>
+		<rect x="367" y="25" width="8" height="5"/><rect x="368" y="30" width="6" height="2"/>
+		<rect x="366" y="32" width="10" height="5"/><rect x="365" y="37" width="12" height="6"/>
+	</g>
+	<g fill="#698455">
+		<rect x="370" y="18" width="1" height="3"/><rect x="368" y="21" width="3" height="3"/>
+		<rect x="367" y="25" width="4" height="4"/><rect x="366" y="32" width="5" height="4"/>
+		<rect x="365" y="37" width="6" height="4"/>
+	</g>
+	<g fill="#395238">
+		<rect x="371" y="21" width="3" height="4"/><rect x="371" y="25" width="4" height="5"/>
+		<rect x="371" y="32" width="5" height="5"/><rect x="371" y="37" width="6" height="6"/>
+	</g>
+	<!-- Tall far-right pine (center x=379, foot y=50) -->
+	<rect x="378" y="42" width="3" height="8" fill="#5c4433"/>
+	<rect x="378" y="42" width="1" height="8" fill="#745740"/>
+	<g fill="#466343">
+		<rect x="378" y="8" width="3" height="3"/><rect x="376" y="11" width="7" height="4"/>
+		<rect x="375" y="15" width="9" height="5"/><rect x="376" y="20" width="7" height="2"/>
+		<rect x="374" y="22" width="10" height="5"/><rect x="373" y="27" width="11" height="5"/>
+		<rect x="374" y="32" width="10" height="2"/><rect x="372" y="34" width="12" height="5"/>
+		<rect x="371" y="39" width="13" height="5"/>
+	</g>
+	<g fill="#647f52">
+		<rect x="378" y="8" width="1" height="3"/><rect x="376" y="11" width="3" height="3"/>
+		<rect x="375" y="15" width="4" height="4"/><rect x="374" y="22" width="5" height="4"/>
+		<rect x="373" y="27" width="5" height="4"/><rect x="372" y="34" width="6" height="4"/>
+		<rect x="371" y="39" width="6" height="4"/>
+	</g>
+	<g fill="#374f37">
+		<rect x="379" y="11" width="4" height="4"/><rect x="379" y="15" width="5" height="5"/>
+		<rect x="379" y="22" width="5" height="5"/><rect x="379" y="27" width="5" height="5"/>
+		<rect x="379" y="34" width="5" height="5"/><rect x="379" y="39" width="5" height="5"/>
+	</g>
+
+	<!-- Weathered mossy rocks tucked into foreground corners (grounded, non-focal) -->
+	<!-- Left foreground rock cluster -->
+	<rect x="5" y="61" width="14" height="2" fill="#465931"/>
+	<rect x="6" y="57" width="9" height="4" fill="#7f7a72"/>
+	<rect x="7" y="56" width="6" height="1" fill="#a29b8c"/>
+	<rect x="6" y="57" width="4" height="2" fill="#a29b8c"/>
+	<rect x="11" y="58" width="4" height="3" fill="#64615b"/>
+	<rect x="6" y="60" width="9" height="1" fill="#52504c"/>
+	<rect x="14" y="59" width="4" height="2" fill="#7f7a72"/>
+	<rect x="14" y="59" width="2" height="1" fill="#a29b8c"/>
+	<rect x="16" y="60" width="2" height="1" fill="#64615b"/>
+	<rect x="7" y="56" width="2" height="1" fill="#6f854b"/>
+	<rect x="6" y="57" width="1" height="1" fill="#6f854b"/>
+
+	<!-- Right foreground rock cluster -->
+	<rect x="361" y="61" width="16" height="2" fill="#465931"/>
+	<rect x="366" y="56" width="10" height="5" fill="#7f7a72"/>
+	<rect x="368" y="55" width="6" height="1" fill="#a29b8c"/>
+	<rect x="366" y="56" width="4" height="2" fill="#a29b8c"/>
+	<rect x="372" y="57" width="4" height="4" fill="#64615b"/>
+	<rect x="366" y="60" width="10" height="1" fill="#52504c"/>
+	<rect x="362" y="58" width="5" height="3" fill="#7f7a72"/>
+	<rect x="363" y="58" width="2" height="1" fill="#a29b8c"/>
+	<rect x="365" y="59" width="2" height="2" fill="#64615b"/>
+	<rect x="368" y="55" width="2" height="1" fill="#6f854b"/>
+
+	<!-- Small low pebbles along bottom margin -->
+	<g fill="#7f7a72">
+		<rect x="118" y="60" width="4" height="2"/><rect x="123" y="61" width="2" height="1"/>
+		<rect x="254" y="60" width="5" height="2"/><rect x="260" y="61" width="2" height="1"/>
+		<rect x="314" y="59" width="3" height="2"/>
+	</g>
+	<g fill="#a29b8c">
+		<rect x="118" y="60" width="2" height="1"/><rect x="254" y="60" width="3" height="1"/>
+		<rect x="314" y="59" width="2" height="1"/>
+	</g>
+	<g fill="#5a5853">
+		<rect x="120" y="61" width="2" height="1"/><rect x="257" y="61" width="2" height="1"/>
+	</g>
+
+	<!-- Wild grasses: back meadow wisps, midground tufts, and lush foreground grass blades -->
+	<g fill="#a8b56a">
+		<!-- Subtle meadow edge wisps -->
+		<rect x="52" y="46" width="1" height="2"/><rect x="54" y="45" width="1" height="2"/>
+		<rect x="96" y="46" width="1" height="2"/><rect x="142" y="46" width="1" height="2"/>
+		<rect x="194" y="46" width="1" height="2"/><rect x="246" y="46" width="1" height="2"/>
+		<rect x="292" y="46" width="1" height="2"/><rect x="336" y="46" width="1" height="2"/>
+		<!-- Foreground sunlit blades -->
+		<rect x="22" y="58" width="1" height="3"/><rect x="24" y="57" width="1" height="4"/>
+		<rect x="46" y="59" width="1" height="3"/><rect x="48" y="58" width="1" height="3"/>
+		<rect x="74" y="58" width="1" height="3"/><rect x="76" y="57" width="1" height="4"/>
+		<rect x="104" y="59" width="1" height="3"/><rect x="136" y="58" width="1" height="3"/>
+		<rect x="168" y="59" width="1" height="3"/><rect x="170" y="57" width="1" height="4"/>
+		<rect x="202" y="58" width="1" height="3"/><rect x="228" y="57" width="1" height="4"/>
+		<rect x="274" y="58" width="1" height="3"/><rect x="296" y="57" width="1" height="4"/>
+		<rect x="328" y="58" width="1" height="3"/><rect x="350" y="57" width="1" height="4"/>
+	</g>
+	<g fill="#c9b470">
+		<!-- Warm dusk-gold wild grass tips along foreground -->
+		<rect x="24" y="56" width="1" height="1"/><rect x="76" y="56" width="1" height="1"/>
+		<rect x="137" y="57" width="1" height="1"/><rect x="170" y="56" width="1" height="1"/>
+		<rect x="228" y="56" width="1" height="1"/><rect x="296" y="56" width="1" height="1"/>
+		<rect x="350" y="56" width="1" height="1"/>
+	</g>
+	<g fill="#4a5f34">
+		<!-- Deeper shaded wild grass clumps across foreground floor -->
+		<rect x="2" y="59" width="1" height="4"/><rect x="4" y="60" width="1" height="3"/>
+		<rect x="20" y="59" width="1" height="4"/><rect x="25" y="59" width="1" height="4"/>
+		<rect x="27" y="60" width="1" height="3"/><rect x="44" y="60" width="1" height="3"/>
+		<rect x="50" y="59" width="1" height="4"/><rect x="72" y="59" width="1" height="4"/>
+		<rect x="78" y="59" width="1" height="4"/><rect x="102" y="60" width="1" height="3"/>
+		<rect x="106" y="59" width="1" height="4"/><rect x="134" y="59" width="1" height="4"/>
+		<rect x="139" y="60" width="1" height="3"/><rect x="166" y="60" width="1" height="3"/>
+		<rect x="172" y="59" width="1" height="4"/><rect x="200" y="59" width="1" height="4"/>
+		<rect x="205" y="60" width="1" height="3"/><rect x="226" y="59" width="1" height="4"/>
+		<rect x="230" y="59" width="1" height="4"/><rect x="272" y="59" width="1" height="4"/>
+		<rect x="277" y="60" width="1" height="3"/><rect x="294" y="59" width="1" height="4"/>
+		<rect x="298" y="59" width="1" height="4"/><rect x="326" y="59" width="1" height="4"/>
+		<rect x="331" y="60" width="1" height="3"/><rect x="348" y="59" width="1" height="4"/>
+		<rect x="352" y="59" width="1" height="4"/><rect x="379" y="59" width="1" height="4"/>
+		<rect x="381" y="60" width="1" height="3"/>
+	</g>
+	<g fill="#617741">
+		<!-- Quiet sparse grass texture in mid-meadow -->
+		<rect x="64" y="53" width="1" height="2"/><rect x="88" y="54" width="1" height="2"/>
+		<rect x="128" y="53" width="1" height="2"/><rect x="158" y="55" width="1" height="2"/>
+		<rect x="186" y="53" width="1" height="2"/><rect x="218" y="54" width="1" height="2"/>
+		<rect x="266" y="53" width="1" height="2"/><rect x="308" y="54" width="1" height="2"/>
+		<rect x="340" y="53" width="1" height="2"/>
+	</g>
+
+	<!-- Subtle warm dusk wildflower flecks in foreground margin -->
+	<g fill="#e7ca7e">
+		<rect x="32" y="60" width="1" height="1"/><rect x="84" y="61" width="1" height="1"/>
+		<rect x="184" y="60" width="1" height="1"/><rect x="284" y="61" width="1" height="1"/>
+		<rect x="342" y="60" width="1" height="1"/>
+	</g>
+	<g fill="#d6a562">
+		<rect x="148" y="61" width="1" height="1"/><rect x="240" y="60" width="1" height="1"/>
+	</g>
+</svg>

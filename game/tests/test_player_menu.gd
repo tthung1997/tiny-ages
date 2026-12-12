@@ -5,6 +5,11 @@ extends McpTestSuite
 const SETTINGS_PATH: String = "user://test_settings.cfg"
 
 
+class GatheringGame extends Game:
+	func _fit_window() -> void:
+		pass
+
+
 func suite_name() -> String:
 	return "player_menu"
 
@@ -363,6 +368,101 @@ func test_fishing_switches_from_cast_to_reel_and_pays_out_after_landing() -> voi
 	assert_true(landed.is_empty(), "Pay out after the fish reaches the creel")
 	board._process(0.7)
 	assert_eq(landed, [activity] as Array[GatheringRound])
+	panel.free()
+
+
+func test_the_food_icon_randomly_opens_an_unlocked_game_without_charging() -> void:
+	var game: GatheringGame = GatheringGame.new()
+	game.sim = SimFixture.new_sim()
+	game.sim.world.resources[&"wood"] = 6
+	game._gathering_rng.seed = 7
+	var panel: PanelHost = game.get("_panel")
+	var icons: StripIcons = game.get("_icons")
+	var tooltip: WorldTooltip = game.get("_tooltip")
+	game.add_child(panel)
+	game.add_child(icons)
+	game.add_child(tooltip)
+	icons.gathering_requested.connect(game._on_gathering_requested)
+	icons.gathering_requested.emit(&"food")
+	assert_true(panel.shows_gathering(&"food"), "Before hunting unlocks, only fishing opens")
+	panel.close_panel()
+
+	game.sim.world.flags[&"path_hunting"] = true
+	var opened: Dictionary[StringName, bool] = {}
+	for _click: int in 24:
+		icons.gathering_requested.emit(&"food")
+		assert_eq(panel.mode(), &"gathering", "Opens a game directly, with no picker")
+		var board: GatheringBoard = panel.get("_gathering_board")
+		if board == null:
+			break
+		opened[board.resource()] = true
+		icons.gathering_requested.emit(&"food")
+		assert_eq(panel.get("_gathering_board"), board, "Do not replace an open round")
+		panel.close_panel()
+		if opened.size() == 2:
+			break
+	assert_true(opened.has(&"food") and opened.has(&"hunt"), "Both games can come up")
+	assert_eq(game.sim.world.resource_amount(&"wood"), 6, "Opening is free")
+	game.sim.start_gathering_cooldown(&"food")
+	icons.gathering_requested.emit(&"food")
+	assert_false(panel.is_open(), "The shared cooldown still blocks the food icon")
+	game.free()
+
+
+func test_hunting_reports_one_completed_toss() -> void:
+	var sim: Simulation = SimFixture.new_sim()
+	sim.world.flags[&"path_hunting"] = true
+	sim.world.resources[&"wood"] = 6
+	var panel: PanelHost = PanelHost.new()
+	var activity: GatheringRound = GatheringRound.new(&"hunt", RandomNumberGenerator.new())
+	panel.show_gathering(activity, sim.config.gathering_entry_cost)
+	panel.gathering_start_requested.connect(func(resource: StringName) -> void:
+		if sim.pay_gathering_cost(resource):
+			panel.start_gathering()
+	)
+	var landed: Array[GatheringRound] = []
+	panel.gathering_completed.connect(func(result: GatheringRound) -> void: landed.append(result))
+	var begin: Button = _button(panel, "Begin −2")
+	assert_eq((begin.icon as AtlasTexture).region, panel.skin().icon_regions[&"wood"])
+	assert_eq(sim.world.resource_amount(&"wood"), 6, "Preview is free")
+	begin.pressed.emit()
+	assert_eq(sim.world.resource_amount(&"wood"), 4)
+	assert_false(begin.visible, "Begin is not a repeatable action")
+	begin.pressed.emit()
+	assert_eq(sim.world.resource_amount(&"wood"), 4, "Cannot charge again after starting")
+	var board: GatheringBoard = panel.get("_gathering_board")
+	var glade: HuntField = board.get("_hunt_field")
+	assert_false(glade.is_processing(), "No countdown once the hunt is open")
+	assert_true(glade._release(Vector2(HuntShot.MIN_PULL, 0)), "Valid toss that falls short")
+	glade._process(0.3)
+	assert_true(landed.is_empty(), "Wait for the animation")
+	glade._process(1.0)
+	assert_eq(landed, [activity] as Array[GatheringRound])
+	assert_false(glade._release(Vector2(20, 0)), "The round cannot start a second flight")
+	assert_false(glade.is_processing())
+	panel.finish_gathering(0)
+	assert_true(_texts(panel).has("The deer slipped away.\nNo food this time."))
+	panel.free()
+
+
+func test_a_hit_waits_for_the_spear_to_follow_through_to_the_ground() -> void:
+	var panel: PanelHost = PanelHost.new()
+	var activity: GatheringRound = GatheringRound.new(&"hunt", RandomNumberGenerator.new())
+	activity.hunt.target = Vector2(232, 43)
+	activity.hunt.wind = 0
+	panel.show_gathering(activity, 2)
+	panel.start_gathering()
+	var board: GatheringBoard = panel.get("_gathering_board")
+	var glade: HuntField = board.get("_hunt_field")
+	assert_true(glade._release(Vector2(30, -14)))
+	assert_true(activity.hunt.hit)
+	var contact: float = activity.hunt.contact_progress * HuntField.FLIGHT_SECONDS
+	glade._process(contact)
+	assert_false(activity.completed, "The spear still has to land after contact")
+	glade._process(HuntField.FLIGHT_SECONDS - contact)
+	assert_false(activity.completed, "Wait for ground impact feedback")
+	glade._process(HuntField.FLEE_SECONDS + 0.01)
+	assert_true(activity.completed)
 	panel.free()
 
 

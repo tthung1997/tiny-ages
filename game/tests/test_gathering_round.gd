@@ -152,6 +152,92 @@ func test_rounds_can_have_different_fish_and_log_marks() -> void:
 	assert_true(marks.size() > 1)
 
 
+func test_hunt_wind_requires_aiming_farther_left_wind_and_shorter_right_wind() -> void:
+	for target_x: int in [HuntShot.NEAR_TARGET_X, 205, HuntShot.FAR_TARGET_X]:
+		for loft: float in [-HuntShot.MAX_PULL.y, 0.0, HuntShot.MAX_PULL.y]:
+			var pull: Vector2 = Vector2(roundf((target_x - HuntShot.ORIGIN.x) / 6.0), loft)
+			for wind: int in [-64, -44, -24, 24, 44, 64]:
+				var shot: HuntShot = _new_round(GatheringRound.HUNT, 7).hunt
+				shot.target.x = target_x
+				shot.wind = wind
+				var guide: Vector2 = HuntShot.aim_position(pull, 1.0)
+				assert_eq(guide.y, HuntShot.GROUND_Y)
+				assert_true(shot.release(pull))
+				assert_false(shot.hit, "Following the ground marker misses in wind %d" % wind)
+				assert_eq(shot.ground_position().x, guide.x + wind)
+				var corrected: HuntShot = _new_round(GatheringRound.HUNT, 7).hunt
+				corrected.target = shot.target
+				corrected.wind = wind
+				var adjusted: Vector2 = pull - Vector2(roundf(wind / 6.0), 0)
+				assert_true(corrected.release(adjusted))
+				assert_true(corrected.hit, "Correcting the range hits in wind %d" % wind)
+
+
+func test_hunt_one_range_setting_cannot_hit_in_both_light_and_strong_winds() -> void:
+	for target_x: int in [HuntShot.NEAR_TARGET_X, 205, HuntShot.FAR_TARGET_X]:
+		for direction: int in [-1, 1]:
+			var light_hits: bool = false
+			var strong_hits: bool = false
+			for strength: int in range(6, int(HuntShot.MAX_PULL.x) + 1):
+				var light: HuntShot = _new_round(GatheringRound.HUNT, 7).hunt
+				var strong: HuntShot = _new_round(GatheringRound.HUNT, 7).hunt
+				light.target.x = target_x
+				strong.target = light.target
+				light.wind = direction * HuntShot.WIND_MIN
+				strong.wind = direction * HuntShot.WIND_MAX
+				assert_true(light.release(Vector2(strength, 0)))
+				assert_true(strong.release(Vector2(strength, 0)))
+				light_hits = light_hits or light.hit
+				strong_hits = strong_hits or strong.hit
+				assert_false(light.hit and strong.hit, "Power %d cannot hit in both winds" % strength)
+			assert_true(light_hits and strong_hits, "Each wind has a usable range")
+
+
+func test_hunt_touches_the_deer_then_follows_the_arc_to_the_ground() -> void:
+	var shot: HuntShot = _new_round(GatheringRound.HUNT, 7).hunt
+	shot.target = Vector2(232, 43)
+	shot.wind = 0
+	var pull: Vector2 = Vector2(30, -14)
+	var far_edge: float = shot.target.x + HuntShot.HIT_BOX.x * 0.5
+	assert_gt(HuntShot.aim_position(pull, 1.0).x, far_edge)
+	assert_true(shot.release(pull))
+	assert_true(shot.hit, "Crossing the deer counts even when the end of the arc misses")
+	assert_true(shot.contact_progress < 1.0, "The spear touches the deer before the ground")
+	var contact: Vector2 = shot.position_at(shot.contact_progress)
+	assert_true(contact.x <= far_edge and contact.y < HuntShot.GROUND_Y)
+	assert_gt(shot.ground_position().x, contact.x, "The spear keeps moving forward as it lands")
+	assert_eq(shot.ground_position().y, HuntShot.GROUND_Y)
+	var angle: float = shot.direction_at(1.0)
+	assert_true(angle > 0.0 and angle < 1.3, "The resting spear keeps a diagonal angle")
+	assert_true(absf(angle - shot.direction_at(0.99)) < 0.04, "No sudden rotation at landing")
+
+
+func test_hunt_waits_for_a_real_pull_and_cannot_be_played_twice() -> void:
+	var shot: HuntShot = _new_round(GatheringRound.HUNT, 7).hunt
+	shot.target = Vector2(200, 43)
+	assert_false(shot.release(Vector2(2, 14)), "A click or a short pull is not a toss")
+	assert_false(shot.released)
+	var pull: Vector2 = Vector2(40, 12)
+	shot.wind = -HuntShot.WIND_MAX
+	var landing: Vector2 = HuntShot.aim_position(pull, 1.0) + Vector2(shot.wind, 0)
+	assert_true(shot.release(pull))
+	assert_false(shot.hit, "An overshoot misses")
+	assert_false(shot.release(Vector2(30, 0)), "Only the first valid toss counts")
+	assert_eq(shot.position_at(1.0), landing)
+	assert_eq(shot.position_at(2.0), landing, "A late frame cannot send the tip underground")
+	for dot: int in range(1, 10):
+		assert_true(shot.position_at(dot / 10.0).y < HuntShot.GROUND_Y)
+
+
+func test_hunt_flying_over_the_deer_does_not_count_as_contact() -> void:
+	var shot: HuntShot = _new_round(GatheringRound.HUNT, 7).hunt
+	shot.target = Vector2(232, 43)
+	shot.wind = 0
+	assert_true(shot.release(Vector2(42, 0)))
+	assert_false(shot.hit)
+	assert_eq(shot.contact_progress, 1.0)
+
+
 func _new_round(resource: StringName, rng_seed: int) -> GatheringRound:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = rng_seed

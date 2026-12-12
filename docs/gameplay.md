@@ -24,8 +24,18 @@ placeholder and does not yet follow these decisions; see "What this changes".
     puts the bait upstream of the ripple. The fish hooks automatically when the float arrives;
     hold to reel while the line is slack. When the rod bends, tap Space or click repeatedly to
     fill the meter above the fish. If it empties, the line breaks and ends the round without a
-    reward. A small fish gives 4 food; a big fish gives 6. Each game rests for one settlement day
-    after a reward or a lost fish (20 real minutes at the default pace, including time away).
+    reward. A small fish gives 4 food; a big fish gives 6. The food icon opens Drift Fishing
+    until the hunting path is chosen, then randomly opens either Drift Fishing or **Spear Toss**.
+    In Spear Toss, begin for 2 wood, then pull back from the
+    spear and release (or aim with the arrow keys and press Space). The dotted guide shows
+    the path and ground marker in still air. A left wind shortens the toss, so aim farther;
+    a right wind carries it farther, so aim shorter. The stronger the wind, the more you
+    need to adjust. The spear follows its arc to the ground and comes to rest at that angle.
+    There's no countdown; you get one toss, and a hit brings home 4 food. A missed deer
+    runs off; no injury is shown.
+    Games rest for one settlement day after a reward, a lost fish or a missed toss
+    (20 real minutes at the default pace, including time away). Fishing and hunting share
+    that rest, so they don't give separate food bonuses.
     Opening a game is free, but leaving after starting forfeits the entry cost and any unclaimed
     reward. The wood and food icons brighten and bob when their game is off cooldown and affordable.
     The season glyph and the menu still open Stores.

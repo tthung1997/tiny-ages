@@ -23,7 +23,7 @@ extends Node2D
 ##   light) --tide=low|high (then run on to that tide, for the beach) --cam=<camp x> (start with
 ##   the viewport's left edge there: -384..384,
 ##   camp is 0) --panel=decision|journal|away|age|age_bulb|villager|villagers|achievements|menu|
-##   stores|settings|split_log|drift_fishing
+##   stores|settings|split_log|drift_fishing|spear_toss
 ##   (open that panel at
 ##   start) --season=spring|summer|autumn|winter --weather=rain|storm|drought|flood|snow|
 ##   tornado|debris --damaged (look at a season, the weather, broken buildings) --hover=<x>,<y>
@@ -135,7 +135,7 @@ func _ready() -> void:
 	_icons.journal_pressed.connect(_toggle_journal)
 	_icons.menu_pressed.connect(_on_menu_requested)
 	_icons.stores_pressed.connect(_toggle_stores)
-	_icons.gathering_requested.connect(_open_gathering)
+	_icons.gathering_requested.connect(_on_gathering_requested)
 	_world_view.villager_clicked.connect(_on_villager_clicked)
 	_world_view.menu_requested.connect(_on_menu_requested)
 	_world_view.hover_changed.connect(_on_hover_changed)
@@ -384,10 +384,24 @@ func _refresh_gathering_icons() -> void:
 	_panel.update_gathering_start(sim)
 
 
+func _on_gathering_requested(resource: StringName) -> void:
+	if resource != GatheringRound.FOOD:
+		_open_gathering(resource)
+		return
+	if not sim.can_start_gathering(resource) or _panel.shows_gathering(resource) \
+			or _panel.shows_gathering(GatheringRound.HUNT):
+		return
+	var kind: StringName = resource
+	if sim.hunting_unlocked() and _gathering_rng.randi_range(0, 1) == 1:
+		kind = GatheringRound.HUNT
+	_open_gathering(kind)
+
+
 func _open_gathering(resource: StringName) -> void:
 	if not sim.can_start_gathering(resource) or _panel.shows_gathering(resource):
 		return
 	_panel.show_gathering(GatheringRound.new(resource, _gathering_rng), sim.config.gathering_entry_cost)
+	_panel.update_gathering_start(sim)
 	_fit_window()
 
 
@@ -483,11 +497,22 @@ func _on_action(action: StringName) -> void:
 
 
 func _on_gathering_completed(activity: GatheringRound) -> void:
-	var score: int = activity.logs_split if activity.resource == GatheringRound.WOOD \
-		else sim.config.fishing_food_reward + (sim.config.fishing_big_bonus if activity.big_fish else 0)
+	var score: int = 0
+	match activity.resource:
+		GatheringRound.WOOD:
+			score = activity.logs_split
+		GatheringRound.FOOD:
+			score = sim.config.fishing_food_reward
+			if activity.big_fish:
+				score += sim.config.fishing_big_bonus
+		GatheringRound.HUNT:
+			if activity.hunt.hit:
+				score = sim.config.hunting_food_reward
+			else:
+				sim.start_gathering_cooldown(activity.resource)
 	var amount: int = sim.reward_gathering(activity.resource, score)
 	_panel.finish_gathering(amount)
-	if amount > 0:
+	if amount > 0 or activity.resource == GatheringRound.HUNT:
 		_refresh_gathering_icons()
 		_save()
 
@@ -581,7 +606,7 @@ func _fit_window() -> void:
 
 ## The "while you were away" summary on launch, or a panel chosen by the dev flag --panel=
 ## (decision, journal, away, age, age_bulb, villager, villagers, achievements, menu, stores or
-## settings, split_log or drift_fishing) so each can be looked at without waiting for it.
+## settings, split_log, drift_fishing or spear_toss).
 func _open_startup_panel(requested: String) -> void:
 	match requested:
 		"decision":
@@ -605,6 +630,8 @@ func _open_startup_panel(requested: String) -> void:
 			_open_gathering(GatheringRound.WOOD)
 		"drift_fishing":
 			_open_gathering(GatheringRound.FOOD)
+		"spear_toss":
+			_open_gathering(GatheringRound.HUNT)
 		_:
 			var summary: AwaySummary = AwaySummary.present(
 				last_catch_up, sim.world, AWAY_SUMMARY_MIN_SECONDS
