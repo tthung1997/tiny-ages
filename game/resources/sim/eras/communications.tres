@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EraDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/era_def.gd" id="1_xnid7"]
+
+[resource]
+script = ExtResource("1_xnid7")
+id = &"communications"
+display_name = "Communications Age"
+order = 10
+description = "A call between two rooms, and a way for others to do the same."
+intro_text = "The readers and makers kept their lamps. They gave the two rooms a separate line of their own."
+housing = 14
+max_villagers = 14
+food_need_scale = 1.7
+food_yield_scale = 1.7
+wood_yield_scale = 1.5
+required_achievements = Array[StringName]([&"first_steady_lamp", &"fitting_that_matches", &"one_room_many_hands", &"beyond_engine_wall", &"light_in_another_room", &"connection_others_can_use"])
+min_ticks_in_previous_era = 8640
+turn_event = &"what_shall_the_line_carry"

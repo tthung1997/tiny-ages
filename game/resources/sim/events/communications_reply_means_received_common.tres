@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_106w7"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_q0x1u"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_lbj5k"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_fkb2m"]
+
+[sub_resource type="Resource" id="Resource_rl5uu"]
+script = ExtResource("2_q0x1u")
+kind = 1
+key = &"communications_reply_means_received_common_1"
+
+[sub_resource type="Resource" id="Resource_6fdj2"]
+script = ExtResource("2_q0x1u")
+kind = 10
+key = &"reply_means_received"
+text = "A Reply Means Received"
+
+[sub_resource type="Resource" id="Resource_mulsq"]
+script = ExtResource("2_q0x1u")
+text = "Each call got an answer from the far end before anyone set a tool down."
+
+[sub_resource type="Resource" id="Resource_nfdce"]
+script = ExtResource("1_106w7")
+id = &"communications_reply_means_received_common_1"
+label = "Keep one reply for every call"
+effects = Array[ExtResource("2_q0x1u")]([SubResource("Resource_rl5uu"), SubResource("Resource_6fdj2"), SubResource("Resource_mulsq")])
+
+[sub_resource type="Resource" id="Resource_5664c"]
+script = ExtResource("2_q0x1u")
+kind = 1
+key = &"communications_reply_means_received_common_3"
+
+[sub_resource type="Resource" id="Resource_byeyi"]
+script = ExtResource("2_q0x1u")
+kind = 10
+key = &"reply_means_received"
+text = "A Reply Means Received"
+
+[sub_resource type="Resource" id="Resource_l4yvd"]
+script = ExtResource("2_q0x1u")
+text = "The reader repeated what they had understood. The maker could fill in what was missing."
+
+[sub_resource type="Resource" id="Resource_kuanv"]
+script = ExtResource("1_106w7")
+id = &"communications_reply_means_received_common_3"
+label = "Repeat what was understood"
+effects = Array[ExtResource("2_q0x1u")]([SubResource("Resource_5664c"), SubResource("Resource_byeyi"), SubResource("Resource_l4yvd")])
+
+[sub_resource type="Resource" id="Resource_2npsf"]
+script = ExtResource("3_lbj5k")
+kind = 8
+amount = 10
+
+[sub_resource type="Resource" id="Resource_rwv55"]
+script = ExtResource("3_lbj5k")
+kind = 11
+amount = 108
+
+[sub_resource type="Resource" id="Resource_t6lgk"]
+script = ExtResource("3_lbj5k")
+kind = 9
+key = &"reply_means_received"
+negate = true
+
+[sub_resource type="Resource" id="Resource_34sjh"]
+script = ExtResource("3_lbj5k")
+kind = 9
+key = &"first_reply"
+
+[resource]
+script = ExtResource("4_fkb2m")
+id = &"communications_reply_means_received_common"
+title = "A Reply Means Received"
+body = "Being heard is not the same as being understood. How shall someone acknowledge a call?"
+category = &"settlement"
+requires = Array[ExtResource("3_lbj5k")]([SubResource("Resource_2npsf"), SubResource("Resource_rwv55"), SubResource("Resource_t6lgk"), SubResource("Resource_34sjh")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_106w7")]([SubResource("Resource_nfdce"), SubResource("Resource_kuanv")])

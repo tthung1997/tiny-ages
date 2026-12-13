@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_83uhl"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_3u5tj"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_h3p2o"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_ns10d"]
+
+[sub_resource type="Resource" id="Resource_stjvu"]
+script = ExtResource("2_3u5tj")
+kind = 1
+key = &"communications_first_reply_path_speaking_line_1"
+
+[sub_resource type="Resource" id="Resource_h1bfo"]
+script = ExtResource("2_3u5tj")
+kind = 10
+key = &"first_reply"
+text = "A First Reply"
+
+[sub_resource type="Resource" id="Resource_osx7e"]
+script = ExtResource("2_3u5tj")
+text = "The reader spoke a line into the mouthpiece. The maker read the next one back."
+
+[sub_resource type="Resource" id="Resource_4hed8"]
+script = ExtResource("1_83uhl")
+id = &"communications_first_reply_path_speaking_line_1"
+label = "Read the first line of a story"
+effects = Array[ExtResource("2_3u5tj")]([SubResource("Resource_stjvu"), SubResource("Resource_h1bfo"), SubResource("Resource_osx7e")])
+
+[sub_resource type="Resource" id="Resource_oyndc"]
+script = ExtResource("2_3u5tj")
+kind = 1
+key = &"communications_first_reply_path_speaking_line_3"
+
+[sub_resource type="Resource" id="Resource_2n8l0"]
+script = ExtResource("2_3u5tj")
+kind = 10
+key = &"first_reply"
+text = "A First Reply"
+
+[sub_resource type="Resource" id="Resource_gqitf"]
+script = ExtResource("2_3u5tj")
+text = "The maker asked for the narrow file. The reader repeated its name before looking."
+
+[sub_resource type="Resource" id="Resource_wlw3c"]
+script = ExtResource("1_83uhl")
+id = &"communications_first_reply_path_speaking_line_3"
+label = "Ask for a tool by name"
+effects = Array[ExtResource("2_3u5tj")]([SubResource("Resource_oyndc"), SubResource("Resource_2n8l0"), SubResource("Resource_gqitf")])
+
+[sub_resource type="Resource" id="Resource_34u02"]
+script = ExtResource("3_h3p2o")
+kind = 8
+amount = 10
+
+[sub_resource type="Resource" id="Resource_gp258"]
+script = ExtResource("3_h3p2o")
+kind = 11
+amount = 24
+
+[sub_resource type="Resource" id="Resource_hifbr"]
+script = ExtResource("3_h3p2o")
+kind = 9
+key = &"first_reply"
+negate = true
+
+[sub_resource type="Resource" id="Resource_7fbcl"]
+script = ExtResource("3_h3p2o")
+key = &"path_speaking_line"
+
+[resource]
+script = ExtResource("4_ns10d")
+id = &"communications_first_reply_path_speaking_line"
+title = "A First Reply"
+body = "The Public Reading Room and Evening Workroom can reach each other without leaving. What shall the neighbours try first?"
+category = &"settlement"
+requires = Array[ExtResource("3_h3p2o")]([SubResource("Resource_34u02"), SubResource("Resource_gp258"), SubResource("Resource_hifbr"), SubResource("Resource_7fbcl")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_83uhl")]([SubResource("Resource_4hed8"), SubResource("Resource_wlw3c")])

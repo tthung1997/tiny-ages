@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_ugkwi"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_cvbab"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_xwhaa"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_neuig"]
+
+[sub_resource type="Resource" id="Resource_ppsm5"]
+script = ExtResource("2_cvbab")
+kind = 1
+key = &"communications_line_labels_match_path_speaking_line_1"
+
+[sub_resource type="Resource" id="Resource_0osa6"]
+script = ExtResource("2_cvbab")
+kind = 10
+key = &"line_labels_match"
+text = "Labels at Both Ends"
+
+[sub_resource type="Resource" id="Resource_c4mo6"]
+script = ExtResource("2_cvbab")
+text = "Both rooms put their names over the mouthpieces so a guest could give the right one."
+
+[sub_resource type="Resource" id="Resource_ylevl"]
+script = ExtResource("1_ugkwi")
+id = &"communications_line_labels_match_path_speaking_line_1"
+label = "Say the room name before speaking"
+effects = Array[ExtResource("2_cvbab")]([SubResource("Resource_ppsm5"), SubResource("Resource_0osa6"), SubResource("Resource_c4mo6")])
+
+[sub_resource type="Resource" id="Resource_fk0bo"]
+script = ExtResource("2_cvbab")
+kind = 1
+key = &"communications_line_labels_match_path_speaking_line_3"
+
+[sub_resource type="Resource" id="Resource_0wdxk"]
+script = ExtResource("2_cvbab")
+kind = 10
+key = &"line_labels_match"
+text = "Labels at Both Ends"
+
+[sub_resource type="Resource" id="Resource_8l3um"]
+script = ExtResource("2_cvbab")
+text = "A new listener matched the name they heard to the card beside the receiver."
+
+[sub_resource type="Resource" id="Resource_mx8t0"]
+script = ExtResource("1_ugkwi")
+id = &"communications_line_labels_match_path_speaking_line_3"
+label = "Keep the room names beside the listening end"
+effects = Array[ExtResource("2_cvbab")]([SubResource("Resource_fk0bo"), SubResource("Resource_0wdxk"), SubResource("Resource_8l3um")])
+
+[sub_resource type="Resource" id="Resource_8bs16"]
+script = ExtResource("3_xwhaa")
+kind = 8
+amount = 10
+
+[sub_resource type="Resource" id="Resource_a5emd"]
+script = ExtResource("3_xwhaa")
+kind = 11
+amount = 126
+
+[sub_resource type="Resource" id="Resource_06ccs"]
+script = ExtResource("3_xwhaa")
+kind = 9
+key = &"line_labels_match"
+negate = true
+
+[sub_resource type="Resource" id="Resource_ymnpx"]
+script = ExtResource("3_xwhaa")
+kind = 9
+key = &"reply_means_received"
+
+[sub_resource type="Resource" id="Resource_ohwn1"]
+script = ExtResource("3_xwhaa")
+key = &"path_speaking_line"
+
+[resource]
+script = ExtResource("4_neuig")
+id = &"communications_line_labels_match_path_speaking_line"
+title = "Labels at Both Ends"
+body = "At a shared Signal Bench, a guest should know where a line leads without asking its maker."
+category = &"settlement"
+requires = Array[ExtResource("3_xwhaa")]([SubResource("Resource_8bs16"), SubResource("Resource_a5emd"), SubResource("Resource_06ccs"), SubResource("Resource_ymnpx"), SubResource("Resource_ohwn1")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_ugkwi")]([SubResource("Resource_ylevl"), SubResource("Resource_mx8t0")])

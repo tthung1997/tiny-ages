@@ -16,6 +16,7 @@ const RENAISSANCE: int = 6
 const ENLIGHTENMENT: int = 7
 const INDUSTRIAL: int = 8
 const ELECTRICAL: int = 9
+const COMMUNICATIONS: int = 10
 ## Game days (72 per real day, see SimConfig) before each Cave Age milestone can happen, so the
 ## five-day age is spread out instead of finished in an afternoon. Fire is not staged: it is the
 ## opening. This is one table so the pace can be retuned in one place.
@@ -312,9 +313,19 @@ func _eras() -> Array[EraDef]:
 	))
 	electrical.min_ticks_in_previous_era = 8640
 	electrical.turn_event = &"where_shall_the_first_lamp_go"
+	var communications: EraDef = _era(&"communications", "Communications Age", COMMUNICATIONS)
+	communications.description = "A call between two rooms, and a way for others to do the same."
+	communications.intro_text = "The readers and makers kept their lamps. They gave the " \
+			+ "two rooms a separate line of their own."
+	communications.housing = electrical.housing
+	communications.required_achievements.assign(ELECTRICAL_MILESTONES.map(func(spec: Array):
+		return spec[0]
+	))
+	communications.min_ticks_in_previous_era = 8640
+	communications.turn_event = &"what_shall_the_line_carry"
 	var eras: Array[EraDef] = [
 		cave, settled, bronze, iron, classical, medieval, renaissance, enlightenment, industrial,
-		electrical,
+		electrical, communications,
 	]
 	_set_profiles(eras)
 	return eras
@@ -336,6 +347,7 @@ const PROFILES: Array[Dictionary] = [
 	{"id": &"enlightenment", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
 	{"id": &"industrial", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
 	{"id": &"electrical", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
+	{"id": &"communications", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
 ]
 
 
@@ -475,6 +487,7 @@ func _events() -> Array[EventDef]:
 	events.append_array(_enlightenment_events())
 	events.append_array(_industrial_events())
 	events.append_array(_electrical_events())
+	events.append_array(_communications_events())
 	return events
 
 
@@ -9550,6 +9563,107 @@ func _electrical_lines() -> Array[EventDef]:
 		event.once = true
 		lines.append(event)
 	return lines
+
+
+const COMMUNICATIONS_MILESTONES: Array[Array] = [
+	[&"first_reply", "A First Reply", 24, 60, [],
+		"The Public Reading Room and Evening Workroom can reach each other without leaving. " \
+			+ "What shall the neighbours try first?", [
+		[&"path_call_bell", "Ring when the table is ready",
+			"The makers rang once. A reader slid the ready flag over and rang back.",
+			"Ring to ask for a pair of hands",
+			"A reader rang once and waited for a reply. A maker came to help with the table."],
+		[&"path_speaking_line", "Read the first line of a story",
+			"The reader spoke a line into the mouthpiece. The maker read the next one back.",
+			"Ask for a tool by name",
+			"The maker asked for the narrow file. The reader repeated its name before looking."],
+		[&"", "Send a greeting from the reading table",
+			"The makers answered from the workroom. A neighbour marked where the reply began.",
+			"Let the maker make the first call",
+			"The reader answered from the far end and put the first reply in the room book."],
+	]],
+	[&"reply_means_received", "A Reply Means Received", 72, 108, [&"first_reply"],
+		"Being heard is not the same as being understood. How shall someone acknowledge a call?", [
+		[&"path_call_bell", "Ring back once, then move the flag",
+			"The returning ring meant heard. The flag meant someone was ready to help.",
+			"Keep a separate pattern for the reply",
+			"One ring asked, two answered. Nobody had to guess which room had called first."],
+		[&"", "Keep one reply for every call",
+			"Each call got an answer from the far end before anyone set a tool down.",
+			"Repeat what was understood",
+			"The reader repeated what they had understood. The maker could fill in what was missing."],
+	]],
+	[&"line_labels_match", "Labels at Both Ends", 126, 162, [&"reply_means_received"],
+		"At a shared Signal Bench, a guest should know where a line leads without asking its maker.", [
+		[&"path_speaking_line", "Say the room name before speaking",
+			"Both rooms put their names over the mouthpieces so a guest could give the right one.",
+			"Keep the room names beside the listening end",
+			"A new listener matched the name they heard to the card beside the receiver."],
+		[&"", "Write both room names beside each fitting",
+			"Each plate named its own room and the room at the other end.",
+			"Put matching marks on the plates and sketch",
+			"The two marks agreed with the little drawing even when the maker was out."],
+	]],
+	[&"message_set_right", "A Message Set Right", 180, 216, [&"line_labels_match"],
+		"A message in the room book is wrong. How shall the next reader know what changed?", [
+		[&"path_call_bell", "Keep the wrong mark beside the right one",
+			"The keeper drew the right reply beside the mistaken bell mark and dated the change.",
+			"Add a note beside the original entry",
+			"A note told the next keeper which ring had been mistaken and what it should mean."],
+		[&"", "Leave the first entry legible",
+			"The keeper crossed it through once and wrote the corrected message below.",
+			"Pin a dated correction beside the entry",
+			"The correction stayed beside the first entry so a later reader could see both."],
+	]],
+	[&"visitors_try_the_line", "The Visitors Try the Line", 234, 270, [&"message_set_right"],
+		"The Visitors' Line Room could have a short practice run of its own. " \
+			+ "How shall the guests try it without the makers?", [
+		[&"path_speaking_line", "Have them read back a borrowed sentence",
+			"The guests read the same sentence both ways, then traded places at the receivers.",
+			"Have them name the two rooms in turn",
+			"The guests named each end and wrote down which names reached them clearly."],
+		[&"", "Give them the sketch and let them trade ends",
+			"The guests followed the sketch and each took a turn sending and answering.",
+			"Let them bring their own practice message",
+			"The guests checked it together and left a copy for the next people to try."],
+	]],
+	[&"record_others_can_read", "A Record Others Can Read", 288, 324, [&"visitors_try_the_line"],
+		"The guests can make the line work. Could someone who wasn't there understand " \
+			+ "what went over it, and what was set right?", [
+		[&"path_call_bell", "File a bell key beside a worked example",
+			"The key left with an example showing the call, its reply and the corrected entry.",
+			"Have the guests mark up a copy",
+			"The visitors made their own copy with the rooms, reply and correction all marked."],
+		[&"", "Send a checked copy with the two-end sketch",
+			"The visitors took a record that named both rooms and kept the reply and correction.",
+			"Leave copies to compare at the two ends",
+			"The room books agreed. A guest who had heard neither end could follow what changed."],
+	]],
+]
+
+
+func _communications_events() -> Array[EventDef]:
+	var turn: EventDef = _event(
+		&"what_shall_the_line_carry", "What shall the line carry?", &"settlement"
+	)
+	turn.body = "The Public Reading Room and Evening Workroom have matching fittings and a " \
+			+ "checked route. Leave the lamps on their own circuit. What should a separate " \
+			+ "signal line carry first?"
+	turn.choices = _choices([
+		_answer(&"path_call_bell", "Fit a call bell and a ready flag",
+			"The little bell could ask for a hand without stopping a story. " \
+				+ "A flag stayed up when the table was ready.",
+			[_set_flag(&"path_call_bell"), _eff(SimEffect.Kind.ADVANCE_ERA, &"communications")]),
+		_answer(&"path_speaking_line", "Fit a speaking line",
+			"A maker could ask for a tool by name, and hear the reader ask which size.",
+			[_set_flag(&"path_speaking_line"), _eff(SimEffect.Kind.ADVANCE_ERA, &"communications")]),
+	])
+	var events: Array[EventDef] = [turn]
+	for spec: Array in COMMUNICATIONS_MILESTONES:
+		var handoff: StringName = &"records_shared" if spec[0] == &"record_others_can_read" else &""
+		for road: Array in spec[6]:
+			events.append(_chapter_road("communications", COMMUNICATIONS, spec, road, handoff))
+	return events
 
 
 func _build_choice(

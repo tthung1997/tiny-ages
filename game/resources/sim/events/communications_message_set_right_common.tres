@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_cwo4d"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_6i8jj"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_08hmq"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_gt4fl"]
+
+[sub_resource type="Resource" id="Resource_ev5ul"]
+script = ExtResource("2_6i8jj")
+kind = 1
+key = &"communications_message_set_right_common_1"
+
+[sub_resource type="Resource" id="Resource_gtdli"]
+script = ExtResource("2_6i8jj")
+kind = 10
+key = &"message_set_right"
+text = "A Message Set Right"
+
+[sub_resource type="Resource" id="Resource_mvecl"]
+script = ExtResource("2_6i8jj")
+text = "The keeper crossed it through once and wrote the corrected message below."
+
+[sub_resource type="Resource" id="Resource_mhhn0"]
+script = ExtResource("1_cwo4d")
+id = &"communications_message_set_right_common_1"
+label = "Leave the first entry legible"
+effects = Array[ExtResource("2_6i8jj")]([SubResource("Resource_ev5ul"), SubResource("Resource_gtdli"), SubResource("Resource_mvecl")])
+
+[sub_resource type="Resource" id="Resource_p0hav"]
+script = ExtResource("2_6i8jj")
+kind = 1
+key = &"communications_message_set_right_common_3"
+
+[sub_resource type="Resource" id="Resource_rb233"]
+script = ExtResource("2_6i8jj")
+kind = 10
+key = &"message_set_right"
+text = "A Message Set Right"
+
+[sub_resource type="Resource" id="Resource_mujqy"]
+script = ExtResource("2_6i8jj")
+text = "The correction stayed beside the first entry so a later reader could see both."
+
+[sub_resource type="Resource" id="Resource_5uch3"]
+script = ExtResource("1_cwo4d")
+id = &"communications_message_set_right_common_3"
+label = "Pin a dated correction beside the entry"
+effects = Array[ExtResource("2_6i8jj")]([SubResource("Resource_p0hav"), SubResource("Resource_rb233"), SubResource("Resource_mujqy")])
+
+[sub_resource type="Resource" id="Resource_adeow"]
+script = ExtResource("3_08hmq")
+kind = 8
+amount = 10
+
+[sub_resource type="Resource" id="Resource_owqpr"]
+script = ExtResource("3_08hmq")
+kind = 11
+amount = 216
+
+[sub_resource type="Resource" id="Resource_ikxql"]
+script = ExtResource("3_08hmq")
+kind = 9
+key = &"message_set_right"
+negate = true
+
+[sub_resource type="Resource" id="Resource_kqvd2"]
+script = ExtResource("3_08hmq")
+kind = 9
+key = &"line_labels_match"
+
+[resource]
+script = ExtResource("4_gt4fl")
+id = &"communications_message_set_right_common"
+title = "A Message Set Right"
+body = "A message in the room book is wrong. How shall the next reader know what changed?"
+category = &"settlement"
+requires = Array[ExtResource("3_08hmq")]([SubResource("Resource_adeow"), SubResource("Resource_owqpr"), SubResource("Resource_ikxql"), SubResource("Resource_kqvd2")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_cwo4d")]([SubResource("Resource_mhhn0"), SubResource("Resource_5uch3")])

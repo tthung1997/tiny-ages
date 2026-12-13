@@ -83,7 +83,7 @@ func test_common_roads_work_without_earlier_choices_and_wait_through_time_away()
 		assert_false(_eligible(sim, event), "A milestone is earned only once")
 	assert_true(sim.world.buildings.is_empty())
 	assert_true(sim.world.has_flag(&"connection_shared"))
-	assert_true(sim.content.next_era(sim.world.era_order) == null)
+	assert_eq(sim.content.next_era(sim.world.era_order).id, &"communications")
 
 
 func test_both_answers_on_every_road_earn_the_milestone_without_spending() -> void:

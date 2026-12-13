@@ -204,6 +204,7 @@ function vil(o) {
     var show = ofit == 'show_coat', doublet = ofit == 'doublet' || show;
     var jacket = ofit == 'work_jacket' || ofit == 'rolled_jacket';
     var apron = ofit == 'bench_apron', vest = ofit == 'work_vest' || apron;
+    var townCoat = ofit == 'town_coat', collared = ofit == 'collared_shirt' || townCoat;
     var rolled = ofit == 'work_coat' || ofit == 'rolled_jacket' || apron;
     var coat = ofit == 'waistcoat' || ofit == 'work_coat';
     var sole = o.fur ? '#5a4636' : '#4a3224';
@@ -248,6 +249,10 @@ function vil(o) {
         var cw = Math.round((x0 + x1) / 2), ch = Math.round((y0 + y1) / 2);
         b.line(cw, ch, x1, y1, SK, 2); b.rect(cw, ch, 2, 2, cl.trim);
       }
+      if (townCoat) {
+        var cuffX = Math.round((x0 + 2 * x1) / 3), cuffY = Math.round((y0 + 2 * y1) / 3);
+        b.rect(cuffX, cuffY, 2, 1, cl.trim);
+      }
       if (brz) { var qx = Math.round(x0 + (x1 - x0) * 0.8), qy = Math.round(y0 + (y1 - y0) * 0.8); b.rect(qx, qy, 2, 2, BRONZE); b.px(qx, qy, BRONZE_L); }
     }
     if (o.role == 'explorer') { b.rect(bx - 3, bodyTop, 3, 5, WOOD); b.rect(bx - 3, bodyTop, 3, 1, WOODL); b.px(bx - 2, bodyTop + 2, '#e8c46a'); }
@@ -272,6 +277,22 @@ function vil(o) {
         b.rect(bx + 2, bodyTop + 2, 3, bh - 2, cl.trim);
         b.rect(bx + 1, bodyTop + bh - 1, 5, 1, cl.shirtD);
         b.px(bx + 3, bodyTop + bh - 2, cl.shirtD);
+      }
+      if (collared) {
+        b.rect(bx, bodyTop + 2, bw - 1, 2, cl.shirt);
+        b.rect(bx + 1, bodyTop + 3, 4, 1, '#f4e1b7');
+        b.rect(bx + 2, bodyTop + 4, 1, 2, cl.shirtD);
+        if (townCoat) {
+          b.rect(bx - 1, bodyTop + 3, bw + 1, 3, cl.shirtD);
+          b.rect(bx, bodyTop + 4, bw, 2, cl.shirt);
+          b.rect(bx - 1, bodyTop + 6, 3, 1, cl.shirtD);
+          b.rect(bx + 3, bodyTop + 6, 3, 1, cl.shirtD);
+          b.rect(bx, bodyTop + 5, 5, 1, cl.trim);
+          b.px(bx + 1, bodyTop + 3, cl.trim);
+          b.px(bx + 4, bodyTop + 3, cl.trim);
+          b.px(bx + 2, bodyTop + 4, cl.trim);
+          b.px(bx + 4, bodyTop + 5, cl.trim);
+        }
       }
     }
     if (o.fur) {
@@ -364,6 +385,7 @@ function vil(o) {
       b.rect(bx + bw - 1, bodyTop + 1, 2, fa, cl.shirt); b.rect(bx + bw - 1, bodyTop + 1 + fa, 2, 1, SK);
       if (field) { b.rect(bx + bw - 1, bodyTop + 2, 2, 1, '#ece0b8'); b.rect(bx + bw - 1, bodyTop + 3, 2, fa - 2, SK); }
       if (brz) b.rect(bx + bw - 1, bodyTop + fa, 2, 1, BRONZE);
+      if (townCoat) b.rect(bx + bw - 1, bodyTop + fa, 2, 1, cl.trim);
     }
     b.ell(hx - 2, hcy + 1, rx, ry, cl.hairD); // back hair
     if (o.hair == 'long') { b.rect(hx - rx - 2, hcy - 1, 4, ry + 4, cl.hairD); b.rect(hx - rx - 2, hcy - 1, 1, ry + 4, cl.hair); b.rect(hx - rx - 2, hcy + ry + 2, 4, 1, cl.hair); }

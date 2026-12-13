@@ -595,32 +595,77 @@ const PROPS: Dictionary = {
 	},
 	&"tested_fitting": {
 		"name": "The first tested fitting", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"first_steady_lamp", "from_era": 9,
+		"kind": Kind.ACHIEVEMENT, "key": &"first_steady_lamp", "from_era": 9, "until_era": 10,
 		"replaced_by": &"matched_fittings",
 	},
 	&"matched_fittings": {
 		"name": "Two matching fittings", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"fitting_that_matches", "from_era": 9,
+		"kind": Kind.ACHIEVEMENT, "key": &"fitting_that_matches", "from_era": 9, "until_era": 10,
 		"replaced_by": &"shared_room_model",
 	},
 	&"shared_room_model": {
 		"name": "Model of the shared room", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"one_room_many_hands", "from_era": 9,
+		"kind": Kind.ACHIEVEMENT, "key": &"one_room_many_hands", "from_era": 9, "until_era": 10,
 		"replaced_by": &"paired_room_lamps",
 	},
 	&"paired_room_lamps": {
 		"name": "Proof of light in two rooms", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"beyond_engine_wall", "from_era": 9,
+		"kind": Kind.ACHIEVEMENT, "key": &"beyond_engine_wall", "from_era": 9, "until_era": 10,
 		"replaced_by": &"reading_room_model",
 	},
 	&"reading_room_model": {
 		"name": "Model of the new reading room", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"light_in_another_room", "from_era": 9,
+		"kind": Kind.ACHIEVEMENT, "key": &"light_in_another_room", "from_era": 9, "until_era": 10,
 		"replaced_by": &"two_end_plan",
 	},
 	&"two_end_plan": {
 		"name": "The two ends of the line", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"connection_others_can_use", "from_era": 9,
+		"kind": Kind.ACHIEVEMENT, "key": &"connection_others_can_use", "from_era": 9, "until_era": 10,
+	},
+	&"signal_bench": {
+		"name": "Signal Bench", "at_x": -384.0, "z": 66, "place": &"west_village",
+		"kind": Kind.ACHIEVEMENT, "key": &"line_labels_match", "from_era": 10,
+	},
+	&"visitors_line_room": {
+		"name": "Visitors' Line Room", "at_x": -384.0, "z": 66, "place": &"west_village",
+		"kind": Kind.ACHIEVEMENT, "key": &"visitors_try_the_line", "from_era": 10,
+	},
+	&"call_bell_plate": {
+		"name": "Call bell and ready flag", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.FLAG, "key": &"path_call_bell", "from_era": 10,
+	},
+	&"speaking_line_plate": {
+		"name": "Speaking line mouthpiece", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.FLAG, "key": &"path_speaking_line", "from_era": 10, "alt_of": &"call_bell_plate",
+	},
+	&"reply_card": {
+		"name": "The first reply card", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.ACHIEVEMENT, "key": &"first_reply", "from_era": 10,
+		"replaced_by": &"acknowledgement_cards",
+	},
+	&"acknowledgement_cards": {
+		"name": "Call and acknowledgement cards", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.ACHIEVEMENT, "key": &"reply_means_received", "from_era": 10,
+		"replaced_by": &"named_ends",
+	},
+	&"named_ends": {
+		"name": "Matching labels for both rooms", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.ACHIEVEMENT, "key": &"line_labels_match", "from_era": 10,
+		"replaced_by": &"corrected_entry",
+	},
+	&"corrected_entry": {
+		"name": "The original and corrected entry", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.ACHIEVEMENT, "key": &"message_set_right", "from_era": 10,
+		"replaced_by": &"practice_line_model",
+	},
+	&"practice_line_model": {
+		"name": "Model of the visitors' practice line", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.ACHIEVEMENT, "key": &"visitors_try_the_line", "from_era": 10,
+		"replaced_by": &"shared_record",
+	},
+	&"shared_record": {
+		"name": "Checked copies of the room record", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.ACHIEVEMENT, "key": &"record_others_can_read", "from_era": 10,
 	},
 }
 

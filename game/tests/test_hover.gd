@@ -211,10 +211,35 @@ func test_electrical_props_name_each_visible_building_and_keep_inherited_names()
 	view.free()
 
 
+func test_communications_names_the_signal_house_and_its_new_and_redrawn_pieces() -> void:
+	var sim: Simulation = SimFixture.new_sim()
+	sim.advance_era(&"communications")
+	sim.world.flags[&"path_call_bell"] = true
+	sim.world.achievements.append_array([&"part_from_another_bench", &"crate_that_finds_its_way"])
+	var view: WorldView = _view(sim)
+	var landmark: Sprite2D = view._landmark_sources[&"static_back"]
+	var roof: Vector2 = _solid_spot(landmark, Rect2(20, 12, 28, 34))
+	_expect_hit(view.thing_at(roof), &"landmark:cave", "Signal House")
+	_assert_sprite_name(view, view._props[&"pattern_shop"], &"prop:pattern_shop", "Fittings Shop")
+	_assert_sprite_name(view, view._props[&"dispatch_shed"], &"prop:dispatch_shed",
+			"Copy Dispatch Shed")
+	_assert_sprite_name(view, view._props[&"call_bell_plate"], &"prop:call_bell_plate",
+			"Call bell and ready flag")
+	sim.world.achievements.append_array([&"line_labels_match", &"visitors_try_the_line"])
+	view._refresh_props()
+	_assert_sprite_name(view, view._props[&"signal_bench"], &"prop:signal_bench", "Signal Bench")
+	_assert_sprite_name(view, view._props[&"visitors_line_room"], &"prop:visitors_line_room",
+			"Visitors' Line Room")
+	view.free()
+
+
 func _assert_sprite_name(view: WorldView, sprite: Sprite2D, key: StringName, name: String) -> void:
 	var spot: Vector2 = _solid_spot(sprite)
 	assert_true(sprite.visible and spot.is_finite(), String(key))
-	var hit: HoverHit = view.thing_at(_look_at(view, sprite, spot))
+	_expect_hit(view.thing_at(_look_at(view, sprite, spot)), key, name)
+
+
+func _expect_hit(hit: HoverHit, key: StringName, name: String) -> void:
 	assert_true(hit != null, String(key))
 	if hit != null:
 		assert_eq(hit.key, key, name)

@@ -827,11 +827,9 @@ Decisions wait indefinitely.
 | Light in Another Room | 234 / 270 | The Public Reading Room has lights where its readers sit. |
 | A Connection Others Can Use | 288 / 324 | A checked example and a two-end plan that visiting makers can reproduce. |
 
-The **Communications Age** is a proposed successor, not a gate or a playable age. The Electrical
-finale records `connection_shared` and leaves two shared rooms, a documented route, matching
-parts, and a way to check both ends. A later chapter could send a call or a voice between them
-on a separate line. There are no messages, system to manage, bills, output boosts, or penalties
-in Electrical, and town life continues after the sixth milestone.
+The Electrical finale records `connection_shared` and leaves two shared rooms, a documented
+route, matching parts, and a way to check both ends. This is the premise of the
+[Communications Age](#communications-age), not a requirement in addition to the six milestones.
 
 The Light House's wide roof monitor, low public wing and yard brazier replace the Steam
 Workshop in its own footprint. The Lamp Works and Public Reading Room are rank-3 home-bank
@@ -854,6 +852,50 @@ $earned = 'fired_clay,first_steady_lamp,fitting_that_matches,one_room_many_hands
 godot_console --path game -- --new --nosave --manual --era=electrical --fire --mode=window --scale=1 --hour=22 --build=trading_post --flag=path_light_reading "--earn=$earned"
 ```
 
+## Communications Age
+
+In *What shall the line carry?*, the Public Reading Room and Evening Workroom keep their
+lighting circuit and fit a **separate signal line**. A **call bell and ready flag** can ask for
+help or leave a quiet indication that the table is ready. A **speaking line** can ask for a
+particular tool or repeat a phrase for clarity. Either answer turns the age after the six
+Electrical milestones and **8,640 ticks** in Electrical (five real days). Older saves need
+neither `connection_shared` nor any particular building, flag, or crossing.
+
+The opener can bring some forks forward. Every milestone also has a common road available
+without either opener's flag, a building, a payment, or a crossing. A fork waits for the player;
+there are no missed calls, deadlines, simulated bills, line upkeep, notification sounds, or
+town-wide exchange. Conversations and decisions belong in the journal; the strip shows the
+apparatus, the newest proof on the shelf, and buildings as neighbours learn to use the line.
+
+| Milestone | Early / common day | What the proposed Information Age inherits |
+|---|---:|---|
+| A First Reply | 24 / 60 | A first exchange with a known sender and recipient. |
+| A Reply Means Received | 72 / 108 | Acknowledgement distinct from the original message. |
+| Labels at Both Ends | 126 / 162 | Matching names that let a guest identify the source. |
+| A Message Set Right | 180 / 216 | An original and dated correction that can be compared. |
+| The Visitors Try the Line | 234 / 270 | A sketch and a practice run someone else can reproduce. |
+| A Record Others Can Read | 288 / 324 | Checked copies with the two room names, reply, and correction intact. |
+
+Both finales leave `records_shared`. A future **Information Age** could begin by asking
+whether to compare two copies at a public table or index the room books so visitors can find
+the same entry. The shift is from reaching someone to preserving information someone can
+find and verify later. There is no gate out of Communications and no Information Age gameplay yet.
+
+The **Signal House** puts a two-insulator mast, visible test dial, and public counter where
+the Light House stood, keeping its doorway, pine, and Electrical lights. The bell/flag and
+mouthpiece plates have a steady, contained night highlight. Two new home-bank buildings appear
+as space allows: the open-air **Signal Bench** has a brass test bell and a large meter joined
+by a single cable, while the **Visitors' Line Room** has two lit booths on a short overhead
+line. The **Fittings Shop** has a vise bench and a rack of ceramic insulators under its
+braced side bay. Where the Dispatch Shed loaded crates, the **Copy Dispatch Shed** sorts
+paper copies at a striped counter with cubbies and outgoing mailbags. The Lamp Works, Public
+Reading Room, Trading Gallery, Bottle Kiln, and panel art are
+inherited. A teal-and-brass brazier and six new medals round out the new art.
+
+Villagers change into collared shirts at the turn. *Labels at Both Ends* adds a longer town
+coat with contrasting lapels and cuffs. The same three faces and eleven poses carry over;
+aprons, packs, and other profession details remain separate overlays.
+
 ## Candidate ages (for reference)
 
 | Age | Life | Visible change |
@@ -868,7 +910,8 @@ godot_console --path game -- --new --nosave --manual --era=electrical --fire --m
 | 8. Enlightenment | Shared questions, fair trials and proven patterns ([Enlightenment Age](#enlightenment-age)) | Observatory, Instrument Shop, Trial House, measured Field and Water Court |
 | 9. Industrial | Small powered workshops, matching parts and sending them between towns ([Industrial Age](#industrial-age)) | Steam Workshop, Pattern Shop, Dispatch Shed, redrawn Smithy and Granary |
 | 10. Electrical | One shared lamp grows into a connection others can copy ([Electrical Age](#electrical-age)) | Light House, Lamp Works, Public Reading Room, redrawn Trading Post and Potters' Yard |
-| 11. Communications (proposed) | Passing a signal or a voice between shared rooms | Not implemented |
+| 11. Communications | A reply, a correction, and a record another group can use ([Communications Age](#communications-age)) | Signal House, Signal Bench, Visitors' Line Room, redrawn Fittings Shop and Copy Dispatch Shed |
+| 12. Information (proposed) | Finding, comparing, and trusting a shared record | Not implemented |
 
 Recommended MVP scope: Age 1 in full, Age 2 as the first transition, Age 3 as a horizon only. Not yet confirmed.
 
