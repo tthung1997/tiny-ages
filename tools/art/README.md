@@ -74,6 +74,14 @@ with Enlightenment at 1× by day and night and at 3× beside a villager.
 To regenerate the Electrical world pieces and light masks, brazier, outfits, panel skin and medals:
 
 ```powershell
+
+For the Communications landmark, scenery, instrument plates, proof shelf, brazier, clothes, and
+medals:
+
+```powershell
+python tools/art/bundle.py --run communications_buildings communications_villagers signature_landmarks ui_achievements
+godot_console --headless --path game --import
+```powershell
 python tools/art/bundle.py --run electrical_buildings signature_landmarks electrical_villagers ui_skin_classical ui_achievements
 godot_console --headless --path game --import
 ```

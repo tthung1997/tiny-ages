@@ -3,7 +3,7 @@ extends McpTestSuite
 ## piece goes in the free space nearest the hall and keeps it, restricted ground takes only what
 ## belongs there, a full lane hides the lowest rank, and none of it touches the simulation.
 
-const LAST_ERA: int = VillagerOutfit.ELECTRICAL_ERA
+const LAST_ERA: int = VillagerOutfit.COMMUNICATIONS_ERA
 const SAVE_PATH: String = "user://test_lane_save.tres"
 ## The first age each building can stand in (the sim gates them by milestone; the view does not).
 const BUILDING_ERA: Dictionary = {
@@ -163,6 +163,7 @@ func test_industrial_scenery_uses_home_slots_and_redraws_preserve_existing_slots
 
 
 func test_electrical_scenery_cannot_displace_essential_slots_or_cross_the_river() -> void:
+	var electrical: int = VillagerOutfit.ELECTRICAL_ERA
 	var new_pieces: Array[StringName] = [&"lamp_works", &"public_reading_room"]
 	for crowded: bool in [false, true]:
 		var world: WorldState = _full_world(8, false) if crowded else _world(8, false)
@@ -170,7 +171,7 @@ func test_electrical_scenery_cannot_displace_essential_slots_or_cross_the_river(
 		if not world.has_achievement(&"fired_clay"):
 			world.achievements.append(&"fired_clay")
 		var before: LaneLayout = LanePlacer.place(world)
-		world.era_order = LAST_ERA
+		world.era_order = electrical
 		var at_turn: LaneLayout = LanePlacer.place(world)
 		for id: StringName in new_pieces:
 			assert_false(at_turn.is_placed(id), String(id))
@@ -186,9 +187,41 @@ func test_electrical_scenery_cannot_displace_essential_slots_or_cross_the_river(
 			if earned.is_placed(id):
 				assert_true(earned.center_x(id) < float(LaneSpaces.RIVER_FROM), String(id))
 	for id: StringName in [&"building_trading_post", &"potters_yard"]:
-		assert_true(WorldLayout.piece_path(id, LAST_ERA).contains("/electrical/"), String(id))
+		assert_true(WorldLayout.piece_path(id, electrical).contains("/electrical/"), String(id))
 	for id: StringName in [&"pattern_shop", &"dispatch_shed", &"building_smithy", &"building_granary"]:
-		assert_eq(WorldLayout.piece_path(id, LAST_ERA), WorldLayout.piece_path(id, 8), String(id))
+		assert_eq(WorldLayout.piece_path(id, electrical), WorldLayout.piece_path(id, 8), String(id))
+
+
+func test_communications_keeps_old_slots_and_new_scenery_stays_on_the_home_bank() -> void:
+	var electrical: int = VillagerOutfit.ELECTRICAL_ERA
+	var new_pieces: Array[StringName] = [&"signal_bench", &"visitors_line_room"]
+	for crowded: bool in [false, true]:
+		var world: WorldState = _full_world(electrical, false) if crowded else _world(electrical, false)
+		for milestone: StringName in [&"part_from_another_bench", &"crate_that_finds_its_way"]:
+			if not world.has_achievement(milestone):
+				world.achievements.append(milestone)
+		var before: LaneLayout = LanePlacer.place(world)
+		world.era_order = LAST_ERA
+		var after: LaneLayout = LanePlacer.place(world)
+		assert_eq(before.starts, after.starts, "Redrawing must not move a piece")
+		for id: StringName in new_pieces:
+			assert_false(after.is_placed(id), String(id))
+		world.achievements.append_array([&"line_labels_match", &"visitors_try_the_line"])
+		after = LanePlacer.place(world)
+		for key: StringName in before.starts:
+			if LanePieces.is_essential(key):
+				assert_eq(after.starts.get(key), before.starts[key], String(key))
+		for id: StringName in new_pieces:
+			if not crowded:
+				assert_true(after.is_placed(id), String(id))
+			if after.is_placed(id):
+				assert_true(after.center_x(id) < float(LaneSpaces.RIVER_FROM), String(id))
+	for id: StringName in [&"pattern_shop", &"dispatch_shed"]:
+		assert_true(WorldLayout.piece_path(id, LAST_ERA).contains("/communications/"), String(id))
+	for id: StringName in [
+		&"public_reading_room", &"lamp_works", &"building_trading_post", &"potters_yard",
+	]:
+		assert_eq(WorldLayout.piece_path(id, LAST_ERA), WorldLayout.piece_path(id, electrical))
 
 
 func teardown() -> void:

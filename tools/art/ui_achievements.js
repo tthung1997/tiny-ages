@@ -1,5 +1,5 @@
-// @open tools/art/dist/ui_achievements_1280_canvas.png
-// @canvas 1280x20
+// @open tools/art/dist/ui_achievements_1400_canvas.png
+// @canvas 1400x20
 // The achievement icons, one sheet of round medals (20x20 each, in the order of
 // AchievementPresenter.ICON_ORDER, then a plain rosette for any achievement without its own)
 // -> art/reference/ui_achievements.png and game/assets/ui/achievements.png. The cell order is
@@ -366,6 +366,39 @@ function connectionPlan(g) {
   g.rect(8, 3, 3, 3, '#a96851');
 }
 
+function firstReply(g) {
+  g.rect(1, 2, 10, 7, '#38606a');
+  g.rect(3, 4, 6, 1, '#f1c878'); g.rect(3, 6, 4, 1, '#f1c878');
+  g.rect(3, 9, 2, 2, '#38606a');
+}
+function replyCards(g) {
+  g.rect(0, 2, 7, 6, '#38606a'); g.rect(2, 4, 3, 1, '#f1c878');
+  g.rect(5, 6, 7, 6, '#8b5f39'); g.rect(7, 8, 3, 1, '#f1c878');
+}
+function lineLabels(g) {
+  g.line(1, 6, 10, 6, '#38606a');
+  g.rect(0, 2, 4, 9, '#ba8647'); g.rect(8, 2, 4, 9, '#ba8647');
+  g.rect(1, 4, 2, 4, CREAM); g.rect(9, 4, 2, 4, CREAM);
+}
+function correctedEntry(g) {
+  g.rect(2, 0, 8, 12, '#dfc79c');
+  g.rect(3, 3, 6, 1, '#8b5f39'); g.line(2, 5, 10, 2, '#a66250');
+  g.rect(3, 7, 6, 1, '#38606a'); g.rect(3, 9, 4, 1, '#38606a');
+}
+function practiceLine(g) {
+  g.line(2, 3, 6, 5, '#38606a'); g.line(6, 5, 10, 3, '#38606a');
+  for (var x = 1; x <= 9; x += 8) {
+    g.rect(x, 2, 2, 8, '#38606a'); g.rect(x - 1, 2, 4, 2, '#ba8647');
+    g.rect(x - 1, 10, 4, 1, '#8b5f39');
+  }
+}
+function sharedRecord(g) {
+  g.rect(0, 2, 12, 9, '#38606a');
+  g.rect(1, 2, 4, 7, CREAM); g.rect(7, 2, 4, 7, CREAM);
+  g.rect(2, 4, 2, 1, '#a66250'); g.rect(8, 4, 2, 1, '#a66250');
+  g.rect(2, 6, 2, 1, '#ba8647'); g.rect(8, 6, 2, 1, '#ba8647');
+}
+
 var GLYPHS = [fire, stoneTools, food, stories, group, garden, roof, harvest, clay, cloth, village,
   greenStone, field, pen, butterfly, crucible, alloy, brickWall, wheel, town, sail,
   bloom, shareSheaf, hillFort, weighedCoin, tablet, longship,
@@ -374,7 +407,8 @@ var GLYPHS = [fire, stoneTools, food, stories, group, garden, roof, harvest, cla
   printingPress, townRule, wayfinder, tryAgain, pagesAtFair, observations,
   reports, checkedRules, method, trial, correction, travellingPattern,
   flywheel, pairedCollars, workbench, sampleRack, partsCrate, roomPlan,
-  steadyLamp, matchedFittings, sharedTable, pairedLamps, readingBay, connectionPlan, rosette];
+  steadyLamp, matchedFittings, sharedTable, pairedLamps, readingBay, connectionPlan,
+  firstReply, replyCards, lineLabels, correctedEntry, practiceLine, sharedRecord, rosette];
 var SHEET = new Buf(GLYPHS.length * 20, 20);
 for (var i = 0; i < GLYPHS.length; i++) {
   var medal = new Buf(18, 18);

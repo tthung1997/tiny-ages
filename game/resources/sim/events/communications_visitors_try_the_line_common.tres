@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_ujan5"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_n32vr"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_tcg38"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_4oc3e"]
+
+[sub_resource type="Resource" id="Resource_vnoda"]
+script = ExtResource("2_n32vr")
+kind = 1
+key = &"communications_visitors_try_the_line_common_1"
+
+[sub_resource type="Resource" id="Resource_yeia3"]
+script = ExtResource("2_n32vr")
+kind = 10
+key = &"visitors_try_the_line"
+text = "The Visitors Try the Line"
+
+[sub_resource type="Resource" id="Resource_3lcjv"]
+script = ExtResource("2_n32vr")
+text = "The guests followed the sketch and each took a turn sending and answering."
+
+[sub_resource type="Resource" id="Resource_3imo4"]
+script = ExtResource("1_ujan5")
+id = &"communications_visitors_try_the_line_common_1"
+label = "Give them the sketch and let them trade ends"
+effects = Array[ExtResource("2_n32vr")]([SubResource("Resource_vnoda"), SubResource("Resource_yeia3"), SubResource("Resource_3lcjv")])
+
+[sub_resource type="Resource" id="Resource_685bk"]
+script = ExtResource("2_n32vr")
+kind = 1
+key = &"communications_visitors_try_the_line_common_3"
+
+[sub_resource type="Resource" id="Resource_wnfhr"]
+script = ExtResource("2_n32vr")
+kind = 10
+key = &"visitors_try_the_line"
+text = "The Visitors Try the Line"
+
+[sub_resource type="Resource" id="Resource_liov8"]
+script = ExtResource("2_n32vr")
+text = "The guests checked it together and left a copy for the next people to try."
+
+[sub_resource type="Resource" id="Resource_btm07"]
+script = ExtResource("1_ujan5")
+id = &"communications_visitors_try_the_line_common_3"
+label = "Let them bring their own practice message"
+effects = Array[ExtResource("2_n32vr")]([SubResource("Resource_685bk"), SubResource("Resource_wnfhr"), SubResource("Resource_liov8")])
+
+[sub_resource type="Resource" id="Resource_jgjce"]
+script = ExtResource("3_tcg38")
+kind = 8
+amount = 10
+
+[sub_resource type="Resource" id="Resource_2n75v"]
+script = ExtResource("3_tcg38")
+kind = 11
+amount = 270
+
+[sub_resource type="Resource" id="Resource_qq28s"]
+script = ExtResource("3_tcg38")
+kind = 9
+key = &"visitors_try_the_line"
+negate = true
+
+[sub_resource type="Resource" id="Resource_7lpl0"]
+script = ExtResource("3_tcg38")
+kind = 9
+key = &"message_set_right"
+
+[resource]
+script = ExtResource("4_4oc3e")
+id = &"communications_visitors_try_the_line_common"
+title = "The Visitors Try the Line"
+body = "The Visitors' Line Room could have a short practice run of its own. How shall the guests try it without the makers?"
+category = &"settlement"
+requires = Array[ExtResource("3_tcg38")]([SubResource("Resource_jgjce"), SubResource("Resource_2n75v"), SubResource("Resource_qq28s"), SubResource("Resource_7lpl0")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_ujan5")]([SubResource("Resource_3imo4"), SubResource("Resource_btm07")])

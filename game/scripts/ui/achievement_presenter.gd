@@ -24,11 +24,13 @@ const ICON_ORDER: Array[StringName] = [
 	&"crate_that_finds_its_way", &"power_beyond_the_bench",
 	&"first_steady_lamp", &"fitting_that_matches", &"one_room_many_hands", &"beyond_engine_wall",
 	&"light_in_another_room", &"connection_others_can_use",
+	&"first_reply", &"reply_means_received", &"line_labels_match", &"message_set_right",
+	&"visitors_try_the_line", &"record_others_can_read",
 ]
 const ICONS_PATH: String = "res://assets/ui/achievements.png"
 const CELL: Vector2i = Vector2i(20, 20)
 ## Shown for an achievement with no icon of its own: the cell after the last one in `ICON_ORDER`.
-const GENERIC_ICON: int = 63
+const GENERIC_ICON: int = 69
 
 
 class Badge:

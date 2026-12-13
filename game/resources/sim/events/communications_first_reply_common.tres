@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_54o7e"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_rlkcl"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_11ekm"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_6kdf3"]
+
+[sub_resource type="Resource" id="Resource_1a1u5"]
+script = ExtResource("2_rlkcl")
+kind = 1
+key = &"communications_first_reply_common_1"
+
+[sub_resource type="Resource" id="Resource_i1dai"]
+script = ExtResource("2_rlkcl")
+kind = 10
+key = &"first_reply"
+text = "A First Reply"
+
+[sub_resource type="Resource" id="Resource_qxvim"]
+script = ExtResource("2_rlkcl")
+text = "The makers answered from the workroom. A neighbour marked where the reply began."
+
+[sub_resource type="Resource" id="Resource_vo2um"]
+script = ExtResource("1_54o7e")
+id = &"communications_first_reply_common_1"
+label = "Send a greeting from the reading table"
+effects = Array[ExtResource("2_rlkcl")]([SubResource("Resource_1a1u5"), SubResource("Resource_i1dai"), SubResource("Resource_qxvim")])
+
+[sub_resource type="Resource" id="Resource_kjfu4"]
+script = ExtResource("2_rlkcl")
+kind = 1
+key = &"communications_first_reply_common_3"
+
+[sub_resource type="Resource" id="Resource_eh4le"]
+script = ExtResource("2_rlkcl")
+kind = 10
+key = &"first_reply"
+text = "A First Reply"
+
+[sub_resource type="Resource" id="Resource_wpvfy"]
+script = ExtResource("2_rlkcl")
+text = "The reader answered from the far end and put the first reply in the room book."
+
+[sub_resource type="Resource" id="Resource_0vjwo"]
+script = ExtResource("1_54o7e")
+id = &"communications_first_reply_common_3"
+label = "Let the maker make the first call"
+effects = Array[ExtResource("2_rlkcl")]([SubResource("Resource_kjfu4"), SubResource("Resource_eh4le"), SubResource("Resource_wpvfy")])
+
+[sub_resource type="Resource" id="Resource_xssdo"]
+script = ExtResource("3_11ekm")
+kind = 8
+amount = 10
+
+[sub_resource type="Resource" id="Resource_f416n"]
+script = ExtResource("3_11ekm")
+kind = 11
+amount = 60
+
+[sub_resource type="Resource" id="Resource_mq26k"]
+script = ExtResource("3_11ekm")
+kind = 9
+key = &"first_reply"
+negate = true
+
+[resource]
+script = ExtResource("4_6kdf3")
+id = &"communications_first_reply_common"
+title = "A First Reply"
+body = "The Public Reading Room and Evening Workroom can reach each other without leaving. What shall the neighbours try first?"
+category = &"settlement"
+requires = Array[ExtResource("3_11ekm")]([SubResource("Resource_xssdo"), SubResource("Resource_f416n"), SubResource("Resource_mq26k")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_54o7e")]([SubResource("Resource_vo2um"), SubResource("Resource_0vjwo")])

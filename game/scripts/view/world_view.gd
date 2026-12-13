@@ -29,8 +29,9 @@ const HOVER_STALE_MSEC: int = 150
 ## How far the real mouse may be from the last known pointer before the pointer has left, in art
 ## pixels.
 const HOVER_LEFT_DISTANCE: float = 6.0
-const LAMP_CARRIERS: Array[StringName] = [
+const STEADY_GLOW_CARRIERS: Array[StringName] = [
 	&"reading_lamp", &"workbench_lamp", &"remote_lamp", &"public_reading_room",
+	&"call_bell_plate", &"speaking_line_plate", &"visitors_line_room",
 ]
 
 var _sim: Simulation
@@ -208,10 +209,10 @@ func setup(sim: Simulation, window: DesktopWindow) -> void:
 	)
 	_beacon_glow.material = additive
 	_beacon_glow.use_parent_material = false
-	for id: StringName in LAMP_CARRIERS:
+	for id: StringName in STEADY_GLOW_CARRIERS:
 		var lamp: Sprite2D = Sprite2D.new()
 		lamp.centered = false
-		lamp.texture = _load_piece(StringName("%s_glow" % id), VillagerOutfit.ELECTRICAL_ERA)
+		lamp.texture = _load_piece(StringName("%s_glow" % id), WorldLayout.ERA_DIRS.size() - 1)
 		lamp.material = additive
 		lamp.hide()
 		var carrier: Sprite2D = _props[id]

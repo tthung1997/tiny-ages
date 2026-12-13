@@ -12,8 +12,9 @@ const PAGE_BUDGET: Dictionary = {-1: 14, 0: 9, 1: 8}
 ## buildings can raise the west page's eligible count by one; lane priorities still govern room.
 const PAGE_BUDGET_BY_ERA: Dictionary = {
 	4: {1: 9}, 5: {1: 9}, 6: {1: 9}, 7: {1: 9}, 8: {1: 9}, 9: {-1: 15, 1: 9},
+	10: {-1: 17, 1: 9},
 }
-const LAST_ERA: int = VillagerOutfit.ELECTRICAL_ERA
+const LAST_ERA: int = VillagerOutfit.COMMUNICATIONS_ERA
 ## The cave's own dressing shown at once (the pennant).
 const MAX_CAVE_DRESSING: int = 1
 
@@ -375,7 +376,7 @@ func test_industrial_bench_shows_the_turn_choice_and_only_the_latest_proof() -> 
 
 
 func test_electrical_displays_replace_the_industrial_bays_and_keep_the_first_light() -> void:
-	var world: WorldState = _empty_world(LAST_ERA)
+	var world: WorldState = _empty_world(VillagerOutfit.ELECTRICAL_ERA)
 	world.flags[&"path_turn_patterns"] = true
 	world.flags[&"path_light_workbench"] = true
 	world.achievements.append_array([&"part_from_another_bench", &"power_beyond_the_bench"])
@@ -401,21 +402,57 @@ func test_electrical_displays_replace_the_industrial_bays_and_keep_the_first_lig
 		assert_true(SceneProps.is_shown(&"workbench_lamp", world))
 
 
-func test_electrical_light_fits_inside_the_skyline_of_the_art_that_carries_it() -> void:
-	for id: StringName in WorldView.LAMP_CARRIERS:
-		var silhouette: StringName = id if id == &"public_reading_room" else &"static_back"
-		var body: Texture2D = load(WorldLayout.piece_path(silhouette, LAST_ERA)) as Texture2D
-		var path: String = WorldLayout.piece_path(StringName("%s_glow" % id), LAST_ERA)
-		var light: Texture2D = load(path) as Texture2D
-		var skyline: Skyline = Skyline.new(384, WorldLayout.VIEW_SIZE.y)
-		skyline.add(body, 0)
-		var image: Image = light.get_image()
-		var rect: Rect2i = image.get_used_rect()
-		assert_true(rect.has_area(), "%s has visible light" % id)
-		for y: int in range(rect.position.y, rect.end.y):
-			for x: int in range(rect.position.x, rect.end.x):
-				if image.get_pixel(x, y).a > 0.0:
-					assert_true(y >= skyline.tops[x], "%s light at %s" % [id, Vector2i(x, y)])
+func test_communications_adds_one_signal_instrument_and_updates_the_proof_shelf() -> void:
+	var world: WorldState = _empty_world(LAST_ERA)
+	world.flags[&"path_light_reading"] = true
+	world.flags[&"path_call_bell"] = true
+	world.achievements.append_array([&"beyond_engine_wall", &"connection_others_can_use"])
+	assert_true(SceneProps.is_shown(&"reading_lamp", world))
+	assert_true(SceneProps.is_shown(&"remote_lamp", world))
+	assert_false(SceneProps.is_shown(&"two_end_plan", world))
+	assert_true(SceneProps.is_shown(&"call_bell_plate", world))
+	assert_false(SceneProps.is_shown(&"speaking_line_plate", world))
+	world.flags.erase(&"path_call_bell")
+	world.flags[&"path_speaking_line"] = true
+	assert_false(SceneProps.is_shown(&"call_bell_plate", world))
+	assert_true(SceneProps.is_shown(&"speaking_line_plate", world))
+	var milestones: Array[StringName] = [
+		&"first_reply", &"reply_means_received", &"line_labels_match", &"message_set_right",
+		&"visitors_try_the_line", &"record_others_can_read",
+	]
+	var proofs: Array[StringName] = [
+		&"reply_card", &"acknowledgement_cards", &"named_ends", &"corrected_entry",
+		&"practice_line_model", &"shared_record",
+	]
+	for i: int in milestones.size():
+		world.achievements.append(milestones[i])
+		for j: int in proofs.size():
+			assert_eq(SceneProps.is_shown(proofs[j], world), i == j, String(proofs[j]))
+		assert_true(SceneProps.is_shown(&"speaking_line_plate", world))
+
+
+func test_steady_lights_fit_inside_the_skyline_of_the_art_that_carries_them() -> void:
+	for era: int in [VillagerOutfit.ELECTRICAL_ERA, LAST_ERA]:
+		for id: StringName in WorldView.STEADY_GLOW_CARRIERS:
+			var path: String = WorldLayout.piece_path(StringName("%s_glow" % id), era)
+			if era < SceneProps.PROPS[id]["from_era"]:
+				assert_true(path.is_empty(), String(id))
+				continue
+			assert_false(path.is_empty(), String(id))
+			if path.is_empty():
+				continue
+			var silhouette: StringName = id if LanePieces.has(id) else &"static_back"
+			var body: Texture2D = load(WorldLayout.piece_path(silhouette, era)) as Texture2D
+			var light: Texture2D = load(path) as Texture2D
+			var skyline: Skyline = Skyline.new(384, WorldLayout.VIEW_SIZE.y)
+			skyline.add(body, 0)
+			var image: Image = light.get_image()
+			var rect: Rect2i = image.get_used_rect()
+			assert_true(rect.has_area(), String(id))
+			for y: int in range(rect.position.y, rect.end.y):
+				for x: int in range(rect.position.x, rect.end.x):
+					if image.get_pixel(x, y).a > 0.0:
+						assert_true(y >= skyline.tops[x], "%s light at %s" % [id, Vector2i(x, y)])
 
 
 func test_every_age_after_the_cave_draws_its_own_signature_building() -> void:
