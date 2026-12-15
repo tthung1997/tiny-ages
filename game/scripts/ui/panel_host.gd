@@ -33,6 +33,7 @@ const UNROLL_STEPS: int = 6
 const UNROLL_SECONDS: float = 0.2
 const NEED_ICON_SIZE: Vector2 = Vector2(10, 10)
 const PORTRAIT_SIZE: Vector2 = Vector2(28, 30)
+const ACHIEVEMENT_ICONS: Texture2D = preload(AchievementPresenter.ICONS_PATH)
 
 ## True in the running game: the panel unrolls and rolls up. Off by default so it is instant.
 var animated: bool = false
@@ -47,6 +48,7 @@ var _content: VBoxContainer = VBoxContainer.new()
 var _footer_label: Label = Label.new()
 var _secondary: Button = Button.new()
 var _primary: Button = Button.new()
+var _back: Button = Button.new()
 var _mode: StringName = &""
 var _height: int = HEIGHT
 var _villager_id: StringName = &""
@@ -88,6 +90,7 @@ func _init() -> void:
 	footer.add_child(_footer_label)
 	footer.add_child(_secondary)
 	footer.add_child(_primary)
+	footer.add_child(_back)
 	root.add_child(footer)
 	set_skin(PanelSkin.cave())
 	_set_reveal(_height)
@@ -179,10 +182,7 @@ func show_journal(sim: Simulation, page: int = 0) -> void:
 	if last_page == 0:
 		return
 	_footer_label.text = "%d of %d" % [page + 1, last_page + 1]
-	if page > 0:
-		_show_button(_secondary, "< Newer", func() -> void: show_journal(sim, page - 1))
-	if page < last_page:
-		_show_button(_primary, "Older >", func() -> void: show_journal(sim, page + 1))
+	_show_page_buttons(page, last_page, func(index: int) -> void: show_journal(sim, index))
 
 
 ## Shows one villager: their picture, traits and what they are thinking. "Next" walks through
@@ -320,25 +320,30 @@ func show_villagers(sim: Simulation) -> void:
 	_footer_label.text = ""
 
 
-## Everything the group has earned, oldest first, two to a row. Only what is earned is shown: no
-## empty slots, no count (the age gate stays hidden). Nothing here can be picked.
-func show_achievements(sim: Simulation) -> void:
+## One age of earned badges at a time, two to a row, starting with the newest age on record.
+func show_achievements(sim: Simulation, page: int = 0) -> void:
+	var pages: Array[AchievementPresenter.Page] = AchievementPresenter.pages(sim.world, sim.content)
 	_begin(&"achievements", "Achievements")
-	var earned: Array[AchievementPresenter.Badge] = AchievementPresenter.badges(
-		sim.world, sim.content
-	)
-	if earned.is_empty():
-		_content.add_child(_text("Nothing here yet.", true))
-	else:
-		var grid: GridContainer = GridContainer.new()
-		grid.columns = 2
-		grid.add_theme_constant_override("h_separation", 8)
-		grid.add_theme_constant_override("v_separation", 3)
-		for badge: AchievementPresenter.Badge in earned:
-			grid.add_child(_badge_row(badge))
-		_content.add_child(grid)
-	_show_button(_primary, "Back", func() -> void: action_picked.emit(&"menu"))
+	_show_button(_back, "Back", func() -> void: action_picked.emit(&"menu"))
 	_footer_label.text = ""
+	if pages.is_empty():
+		_content.add_child(_text("Nothing here yet.", true))
+		return
+	var last_page: int = pages.size() - 1
+	page = clampi(page, 0, last_page)
+	var current: AchievementPresenter.Page = pages[page]
+	_footer_label.text = current.label
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 3)
+	var earned: Array[AchievementPresenter.Badge] = AchievementPresenter.badges(
+		sim.world, sim.content, current.keys
+	)
+	for badge: AchievementPresenter.Badge in earned:
+		grid.add_child(_badge_row(badge))
+	_content.add_child(grid)
+	_show_page_buttons(page, last_page, func(index: int) -> void: show_achievements(sim, index))
 
 
 func _badge_row(badge: AchievementPresenter.Badge) -> Control:
@@ -346,14 +351,12 @@ func _badge_row(badge: AchievementPresenter.Badge) -> Control:
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 5)
 	var picture: TextureRect = TextureRect.new()
-	var sheet: Texture2D = load(AchievementPresenter.ICONS_PATH) as Texture2D
-	if sheet != null:
-		var cell: AtlasTexture = AtlasTexture.new()
-		cell.atlas = sheet
-		cell.region = Rect2(
-			Vector2(AchievementPresenter.CELL.x * badge.icon, 0), Vector2(AchievementPresenter.CELL)
-		)
-		picture.texture = cell
+	var cell: AtlasTexture = AtlasTexture.new()
+	cell.atlas = ACHIEVEMENT_ICONS
+	cell.region = Rect2(
+		Vector2(AchievementPresenter.CELL.x * badge.icon, 0), Vector2(AchievementPresenter.CELL)
+	)
+	picture.texture = cell
 	picture.custom_minimum_size = Vector2(AchievementPresenter.CELL)
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	row.add_child(picture)
@@ -470,6 +473,7 @@ func _begin(new_mode: StringName, title_text: String) -> void:
 		child.queue_free()
 	_secondary.visible = false
 	_primary.visible = false
+	_back.visible = false
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	_scroll.scroll_vertical = 0
 	var was_visible: bool = visible
@@ -604,6 +608,13 @@ func _journal_row(day: int, text: String, day_width: float = DAY_WIDTH) -> Contr
 	body.custom_minimum_size = Vector2(TEXT_WIDTH - day_width - 4.0, 0)
 	row.add_child(body)
 	return row
+
+
+func _show_page_buttons(page: int, last_page: int, show_page: Callable) -> void:
+	if page > 0:
+		_show_button(_secondary, "< Newer", show_page.bind(page - 1))
+	if page < last_page:
+		_show_button(_primary, "Older >", show_page.bind(page + 1))
 
 
 ## Reconnects the button each time, so an old action never survives into new content.

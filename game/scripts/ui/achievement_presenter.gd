@@ -1,8 +1,7 @@
 class_name AchievementPresenter
 extends RefCounted
-## What the achievements panel shows: only what the group has earned, in the order it was earned,
-## each with its title and an icon. No empty slots, no count, no progress: the age gate is hidden
-## on purpose (docs/gameplay.md P2, P12). Pure logic, no nodes.
+## Only what the group has earned, grouped by the age the badge belongs to and oldest first
+## within each age. No empty slots, counts or progress (docs/gameplay.md P2, P12).
 
 ## The icon cell in `ICONS_PATH` for each achievement, left to right. Mirrored by
 ## `tools/art/ui_achievements.js`; append new ones at the end.
@@ -31,22 +30,53 @@ const ICONS_PATH: String = "res://assets/ui/achievements.png"
 const CELL: Vector2i = Vector2i(20, 20)
 ## Shown for an achievement with no icon of its own: the cell after the last one in `ICON_ORDER`.
 const GENERIC_ICON: int = 69
+## One-offs and the newest milestones, which are not listed in a later age's gate.
+const EXTRA_AGES: Dictionary[StringName, StringName] = {
+	&"rare_visitor": &"cave",
+	&"the_first_field": &"settled",
+	&"a_place_to_stay": &"settled",
+	&"first_reply": &"communications",
+	&"reply_means_received": &"communications",
+	&"line_labels_match": &"communications",
+	&"message_set_right": &"communications",
+	&"visitors_try_the_line": &"communications",
+	&"record_others_can_read": &"communications",
+}
 
 
-class Badge:
-	extends RefCounted
-	var key: StringName = &""
-	var title: String = ""
-	## The cell in the icon sheet.
-	var icon: int = GENERIC_ICON
-
-
-## Everything earned, oldest first.
-static func badges(world: WorldState, content: ContentLibrary) -> Array[Badge]:
-	var result: Array[Badge] = []
+## Only ages with earned badges, newest first. Collect keys without building badges for other pages.
+static func pages(world: WorldState, content: ContentLibrary) -> Array[Page]:
+	var ages: Array[EraDef] = content.eras.duplicate()
+	ages.sort_custom(func(a: EraDef, b: EraDef) -> bool: return a.order > b.order)
+	var age_by_badge: Dictionary[StringName, StringName] = EXTRA_AGES.duplicate()
+	var by_age: Dictionary[StringName, Page] = {}
+	for index: int in ages.size():
+		var age: EraDef = ages[index]
+		by_age[age.id] = Page.new(age.display_name)
+		if index + 1 < ages.size():
+			for key: StringName in age.required_achievements:
+				age_by_badge[key] = ages[index + 1].id
+	var other: Page = Page.new("Other achievements")
 	for key: StringName in world.achievements:
+		var age_id: StringName = age_by_badge.get(key, &"")
+		var page: Page = by_age.get(age_id, other)
+		page.keys.append(key)
+	var result: Array[Page] = []
+	for age: EraDef in ages:
+		var page: Page = by_age[age.id]
+		if not page.keys.is_empty():
+			result.append(page)
+	if not other.keys.is_empty():
+		result.append(other)
+	return result
+
+
+static func badges(
+	world: WorldState, content: ContentLibrary, keys: Array[StringName]
+) -> Array[Badge]:
+	var result: Array[Badge] = []
+	for key: StringName in keys:
 		var badge: Badge = Badge.new()
-		badge.key = key
 		badge.title = title_for(key, world, content)
 		badge.icon = icon_for(key)
 		result.append(badge)
@@ -67,3 +97,19 @@ static func title_for(key: StringName, world: WorldState, content: ContentLibrar
 static func icon_for(key: StringName) -> int:
 	var index: int = ICON_ORDER.find(key)
 	return index if index >= 0 else GENERIC_ICON
+
+
+class Page:
+	extends RefCounted
+	var label: String
+	var keys: Array[StringName] = []
+
+	func _init(page_label: String) -> void:
+		label = page_label
+
+
+class Badge:
+	extends RefCounted
+	var title: String = ""
+	## The cell in the icon sheet.
+	var icon: int = GENERIC_ICON
