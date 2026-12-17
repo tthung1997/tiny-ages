@@ -23,7 +23,7 @@ extends Node2D
 ##   light) --tide=low|high (then run on to that tide, for the beach) --cam=<camp x> (start with
 ##   the viewport's left edge there: -384..384,
 ##   camp is 0) --panel=decision|journal|away|age|age_bulb|villager|villagers|achievements|menu|
-##   stores|settings|split_log|drift_fishing|spear_toss
+##   stores|settings|split_log|flood_debris|drift_fishing|spear_toss
 ##   (open that panel at
 ##   start) --season=spring|summer|autumn|winter --weather=rain|storm|drought|flood|snow|
 ##   tornado|debris --damaged (look at a season, the weather, broken buildings) --hover=<x>,<y>
@@ -134,7 +134,7 @@ func _ready() -> void:
 	_icons.bulb_pressed.connect(_open_decisions)
 	_icons.journal_pressed.connect(_toggle_journal)
 	_icons.menu_pressed.connect(_on_menu_requested)
-	_icons.stores_pressed.connect(_toggle_stores)
+	_icons.season_pressed.connect(_on_season_pressed)
 	_icons.gathering_requested.connect(_on_gathering_requested)
 	_world_view.villager_clicked.connect(_on_villager_clicked)
 	_world_view.menu_requested.connect(_on_menu_requested)
@@ -145,6 +145,7 @@ func _ready() -> void:
 	_panel.gathering_completed.connect(_on_gathering_completed)
 	_panel.gathering_start_requested.connect(_on_gathering_start_requested)
 	_panel.gathering_fish_lost.connect(_on_gathering_fish_lost)
+	_panel.gathering_wood_rescued.connect(_credit_flood_debris)
 	_panel.decisions_requested.connect(_open_decisions)
 	_panel.closed.connect(_fit_window)
 	_panel.height_changed.connect(_fit_window)
@@ -368,8 +369,12 @@ func _toggle_journal() -> void:
 	_fit_window()
 
 
-## The season glyph opens Stores, where the numbers are; clicking again puts it away.
-func _toggle_stores() -> void:
+func _on_season_pressed() -> void:
+	if _panel.shows_gathering(GatheringRound.FLOOD_DEBRIS):
+		return
+	if sim.can_start_gathering(GatheringRound.FLOOD_DEBRIS):
+		_open_gathering(GatheringRound.FLOOD_DEBRIS)
+		return
 	if _panel.mode() == &"stores":
 		_panel.close_panel()
 		return
@@ -379,7 +384,9 @@ func _toggle_stores() -> void:
 
 func _refresh_gathering_icons() -> void:
 	_icons.set_gathering_available(
-		sim.can_start_gathering(GatheringRound.WOOD), sim.can_start_gathering(GatheringRound.FOOD)
+		sim.can_start_gathering(GatheringRound.WOOD),
+		sim.can_start_gathering(GatheringRound.FOOD),
+		sim.can_start_gathering(GatheringRound.FLOOD_DEBRIS)
 	)
 	_panel.update_gathering_start(sim)
 
@@ -406,12 +413,20 @@ func _open_gathering(resource: StringName) -> void:
 
 
 func _on_gathering_start_requested(resource: StringName) -> void:
-	if sim.pay_gathering_cost(resource):
-		_panel.start_gathering()
-		_refresh_gathering_icons()
-		_save()
-	else:
+	if not sim.can_start_gathering(resource):
 		_panel.update_gathering_start(sim)
+		return
+	var rescue: bool = resource == GatheringRound.FLOOD_DEBRIS and _gathering_rng.randf() < 0.5
+	if sim.pay_gathering_cost(resource, rescue):
+		_save()
+		_panel.start_gathering(rescue)
+		_refresh_gathering_icons()
+
+
+func _credit_flood_debris(amount: int) -> void:
+	sim.collect_flood_debris_wood(amount)
+	_refresh_gathering_icons()
+	_save()
 
 
 func _on_gathering_fish_lost() -> void:
@@ -501,6 +516,13 @@ func _on_gathering_completed(activity: GatheringRound) -> void:
 	match activity.resource:
 		GatheringRound.WOOD:
 			score = activity.logs_split
+		GatheringRound.FLOOD_DEBRIS:
+			if not activity.flood_debris.rescue:
+				score = activity.flood_debris.caught
+				if score > 0:
+					_credit_flood_debris(score)
+			_panel.finish_gathering(score)
+			return
 		GatheringRound.FOOD:
 			score = sim.config.fishing_food_reward
 			if activity.big_fish:
@@ -628,6 +650,8 @@ func _open_startup_panel(requested: String) -> void:
 			_on_action(StringName(requested))
 		"split_log":
 			_open_gathering(GatheringRound.WOOD)
+		"flood_debris":
+			_open_gathering(GatheringRound.FLOOD_DEBRIS)
 		"drift_fishing":
 			_open_gathering(GatheringRound.FOOD)
 		"spear_toss":

@@ -33,12 +33,22 @@ placeholder and does not yet follow these decisions; see "What this changes".
     need to adjust. The spear follows its arc to the ground and comes to rest at that angle.
     There's no countdown; you get one toss, and a hit brings home 4 food. A missed deer
     runs off; no injury is shown.
+    **Flood Debris** is an additional wood game whenever rain is falling (including storms
+    and floods). Open it from the season glyph, which blinks and bobs while the game is ready.
+    Drag the basket's tether or steer with the arrow keys. The current pushes
+    the basket downstream and sideways, especially midstream during a surge. Branches rush
+    in two overlapping groups and bend around river rocks. Read their wakes and pick which branch
+    to lead. **Begin** needs 5 wood in stock and reveals the roll: salvage earns 1 wood per catch,
+    or rescue loses 1 wood per miss. Rescue takes the whole bundle at the start and returns each
+    caught piece, so leaving early loses the uncaught wood. Looking costs nothing. Both modes
+    start Split the Log's shared cooldown on Begin, and can finish even if the rain clears.
+    Try it with `--weather=rain --give=wood:5 --panel=flood_debris`.
     Games rest for one settlement day after a reward, a lost fish or a missed toss
     (20 real minutes at the default pace, including time away). Fishing and hunting share
     that rest, so they don't give separate food bonuses.
     Opening a game is free, but leaving after starting forfeits the entry cost and any unclaimed
     reward. The wood and food icons brighten and bob when their game is off cooldown and affordable.
-    The season glyph and the menu still open Stores.
+    The menu always offers Stores; the season glyph opens Stores when its game isn't ready.
 - **P3 Two rhythms of activity.** Something small every 10-20 real minutes (a speech bubble, a journal
   line, a visitor or an animal) and something meaningful every few hours (a decision). Away or not,
   there is always something to see when the player glances at the strip.
@@ -82,9 +92,9 @@ placeholder and does not yet follow these decisions; see "What this changes".
   figure, name, traits and profession; picking a row opens that villager's panel.
 - **P12 The strip shows almost nothing, always.** Permanently on screen there are only the wood and
   food gauges (P2), the bulb (when a decision waits), the journal book (with an unread dot), a
-  small, quiet **gear** and a small **season glyph** (a sprout, a sun, a leaf or a snowflake: no
-  number, no timer, no flashing; picking it opens Stores, which says "Late spring, rain" in
-  words). Everything
+  small, quiet **gear** and a small **season glyph** (a sprout, a sun, a leaf or a snowflake).
+  It blinks and opens Flood Debris when ready, or stays quiet and opens Stores, which says
+  "Late spring, rain" in words. Everything
   else is on demand: the gear (or a **right click on the strip**, as a shortcut) opens a short
   menu with the journal, **Villagers** (P11), **Achievements** (everything the group has earned, oldest
   first, each with an icon and the title it was earned under: only what is earned, no empty slots, no

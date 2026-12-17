@@ -21,6 +21,8 @@ signal weather_changed(weather_id: StringName)
 signal building_damaged(building: BuildingState)
 signal building_repaired(building: BuildingState)
 
+const FLOOD_DEBRIS_WOOD: int = 5
+
 var world: WorldState
 var config: SimConfig
 var content: ContentLibrary
@@ -88,6 +90,8 @@ static func gathering_cost_resource(resource: StringName) -> StringName:
 			return &"food"
 		&"food", &"hunt":
 			return &"wood"
+		&"flood_debris":
+			return &""
 	push_error("Unknown gathering game: %s" % resource)
 	return &""
 
@@ -95,6 +99,9 @@ static func gathering_cost_resource(resource: StringName) -> StringName:
 func can_start_gathering(resource: StringName) -> bool:
 	if resource == &"hunt" and not hunting_unlocked():
 		return false
+	if resource == &"flood_debris":
+		return world.weather in [&"rain", &"storm", &"flood"] and gathering_available(resource) \
+			and world.resource_amount(&"wood") >= FLOOD_DEBRIS_WOOD
 	var cost_resource: StringName = gathering_cost_resource(resource)
 	return cost_resource != &"" and gathering_available(resource) \
 		and world.resource_amount(cost_resource) >= config.gathering_entry_cost
@@ -104,11 +111,24 @@ func hunting_unlocked() -> bool:
 	return world.has_flag(&"path_hunting")
 
 
-func pay_gathering_cost(resource: StringName) -> bool:
+func pay_gathering_cost(resource: StringName, rescue: bool = false) -> bool:
 	if not can_start_gathering(resource):
 		return false
+	if resource == &"flood_debris":
+		# Put the whole bundle in the river now. Only caught wood comes back, even on exit.
+		if rescue:
+			world.add_resource(&"wood", -FLOOD_DEBRIS_WOOD)
+		start_gathering_cooldown(resource)
+		return true
 	world.add_resource(gathering_cost_resource(resource), -config.gathering_entry_cost)
 	return true
+
+
+func collect_flood_debris_wood(amount: int) -> void:
+	if amount <= 0 or amount > FLOOD_DEBRIS_WOOD:
+		push_error("Invalid Flood Debris catch: %d" % amount)
+		return
+	world.add_resource(&"wood", amount)
 
 
 func start_gathering_cooldown(resource: StringName) -> void:
@@ -134,7 +154,12 @@ func reward_gathering(resource: StringName, amount: int) -> int:
 
 
 static func _gathering_stock(resource: StringName) -> StringName:
-	return &"food" if resource == &"hunt" else resource
+	match resource:
+		&"hunt":
+			return &"food"
+		&"flood_debris":
+			return &"wood"
+	return resource
 
 
 ## Fires an event now: applies its effects and, if it has choices, opens a decision.

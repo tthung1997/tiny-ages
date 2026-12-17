@@ -13,6 +13,7 @@ signal action_picked(action: StringName)
 signal gathering_completed(activity: GatheringRound)
 signal gathering_start_requested(resource: StringName)
 signal gathering_fish_lost
+signal gathering_wood_rescued(count: int)
 signal closed
 ## The open panel switched to content with a different height (the window must follow).
 signal height_changed
@@ -258,13 +259,15 @@ func show_gathering(activity: GatheringRound, entry_cost: int) -> void:
 	_gathering_board.completed.connect(_on_gathering_completed)
 	_gathering_board.start_requested.connect(_on_gathering_start_requested)
 	_gathering_board.fish_lost.connect(_on_gathering_fish_lost)
+	_gathering_board.wood_rescued.connect(gathering_wood_rescued.emit)
 	_content.add_child(_gathering_board)
 	_show_button(_primary, "Back to Stores", func() -> void: action_picked.emit(&"stores"))
 	_footer_label.text = "1 wood per log." if activity.resource == GatheringRound.WOOD else ""
 
 
 func _gathering_entry_icon() -> Texture2D:
-	return _skin.icon_for(Simulation.gathering_cost_resource(_gathering_board.resource()))
+	var stock: StringName = Simulation.gathering_cost_resource(_gathering_board.resource())
+	return _skin.icon_for(stock) if stock != &"" else null
 
 
 func shows_gathering(resource: StringName) -> bool:
@@ -276,8 +279,8 @@ func update_gathering_start(sim: Simulation) -> void:
 		_gathering_board.set_start_available(sim.can_start_gathering(_gathering_board.resource()))
 
 
-func start_gathering() -> void:
-	_gathering_board.start_round()
+func start_gathering(rescue: bool = false) -> void:
+	_gathering_board.start_round(rescue)
 
 
 func finish_gathering(amount: int) -> void:
@@ -304,9 +307,14 @@ func _on_gathering_fish_lost() -> void:
 
 
 static func _gathering_title(resource: StringName) -> String:
-	if resource == GatheringRound.HUNT:
-		return "Spear Toss"
-	return "Split the Log" if resource == GatheringRound.WOOD else "Drift Fishing"
+	match resource:
+		GatheringRound.HUNT:
+			return "Spear Toss"
+		GatheringRound.WOOD:
+			return "Split the Log"
+		GatheringRound.FLOOD_DEBRIS:
+			return "Flood Debris"
+	return "Drift Fishing"
 
 
 ## Everyone in the group: a full-body figure, name, traits and profession. Picking a row opens

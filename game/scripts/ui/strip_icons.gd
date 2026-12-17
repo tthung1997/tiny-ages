@@ -9,8 +9,7 @@ extends Control
 signal bulb_pressed
 signal journal_pressed
 signal menu_pressed
-## The season glyph was picked: open Stores.
-signal stores_pressed
+signal season_pressed
 signal gathering_requested(resource: StringName)
 ## The pointer has rested on the season glyph (`text` is its name) or moved off it (`text` is
 ## empty). `at` is the pointer in viewport pixels. The name is drawn by `WorldTooltip` inside the
@@ -35,6 +34,7 @@ const FOOD_POSITION: Vector2 = Vector2(307.0, 3.0)
 const GLYPH_SHEET_PATH: String = "res://assets/ui/season_glyphs.png"
 const GLYPH_SIZE: Vector2i = Vector2i(12, 12)
 const GLYPH_POSITION: Vector2 = Vector2(264.0, 3.0)
+const GLYPH_HIT_SIZE: Vector2i = GLYPH_SIZE + Vector2i(0, 1)
 const GLYPH_QUIET: Color = Color(1.0, 1.0, 1.0, 0.85)
 const BULB_POSITION: Vector2 = Vector2(331.0, 3.0)
 const JOURNAL_POSITION: Vector2 = Vector2(349.0, 3.0)
@@ -50,6 +50,8 @@ var _wood: StockIcon
 var _food: StockIcon
 var _badge: Label = Label.new()
 var _glyph: TextureButton = TextureButton.new()
+var _glyph_picture: TextureRect = TextureRect.new()
+var _season_game_ready: bool = false
 var _glyph_cell: int = -1
 var _glyph_frames: Array[AtlasTexture] = []
 var _glyph_text: String = ""
@@ -72,10 +74,14 @@ func _init() -> void:
 		frame.region = Rect2(Vector2(cell * GLYPH_SIZE.x, 0), Vector2(GLYPH_SIZE))
 		_glyph_frames.append(frame)
 	_glyph.position = GLYPH_POSITION
-	_glyph.self_modulate = GLYPH_QUIET
+	_glyph.size = Vector2(GLYPH_HIT_SIZE)
+	_glyph.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_glyph_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_glyph_picture.self_modulate = GLYPH_QUIET
+	_glyph.add_child(_glyph_picture)
 	_glyph.pressed.connect(func() -> void:
 		_stop_glyph_hover()
-		stores_pressed.emit()
+		season_pressed.emit()
 	)
 	_glyph.mouse_entered.connect(func() -> void: _dwell.point_at(&"season"))
 	_glyph.mouse_exited.connect(_stop_glyph_hover)
@@ -113,9 +119,14 @@ func update_stock(world: WorldState, config: SimConfig) -> void:
 	_food.update_from(world, config)
 
 
-func set_gathering_available(wood: bool, food: bool) -> void:
+func set_gathering_available(wood: bool, food: bool, seasonal: bool = false) -> void:
 	_wood.set_gathering_available(wood)
 	_food.set_gathering_available(food)
+	if _season_game_ready != seasonal:
+		_season_game_ready = seasonal
+		_glyph_picture.self_modulate = StockIcon.READY_DIM if seasonal else GLYPH_QUIET
+		_glyph_picture.position.y = 0.0
+		_update_glyph_hover(0.0)
 
 
 ## The wood gauge, and the food one, for looking at what they show.
@@ -132,13 +143,11 @@ func update_season(world: WorldState, config: SimConfig) -> void:
 	var cell: int = WeatherLook.glyph_cell(world, config)
 	if cell != _glyph_cell:
 		_glyph_cell = cell
-		_glyph.texture_normal = _glyph_frames[cell]
+		_glyph_picture.texture = _glyph_frames[cell]
 	var text: String = WeatherLook.describe(world, config)
 	if _glyph_text != text:
 		_glyph_text = text
-		if not _glyph_tip.is_empty():
-			_glyph_tip = text
-			hover_changed.emit(text, get_local_mouse_position())
+		_update_glyph_hover(0.0)
 
 
 ## Which glyph cell is showing, for looking at what the strip says.
@@ -164,7 +173,7 @@ func badge_text() -> String:
 ## The areas that must stay clickable in strip mode, in viewport art pixels.
 func clickable_regions() -> Array[Rect2i]:
 	var regions: Array[Rect2i] = [
-		Rect2i(Vector2i(_glyph.position), GLYPH_SIZE),
+		Rect2i(Vector2i(_glyph.position), GLYPH_HIT_SIZE),
 		Rect2i(Vector2i(_wood.position), Vector2i(StockIcon.SIZE)),
 		Rect2i(Vector2i(_food.position), Vector2i(StockIcon.SIZE)),
 		Rect2i(Vector2i(_journal.position), JOURNAL_REGION.size),
@@ -177,7 +186,7 @@ func clickable_regions() -> Array[Rect2i]:
 
 func _process(delta: float) -> void:
 	_update_glyph_hover(delta)
-	if not _bulb.visible and _wood.disabled and _food.disabled:
+	if not _bulb.visible and _wood.disabled and _food.disabled and not _season_game_ready:
 		return
 	_time += delta
 	var frame: int = int(_time / BLINK_SECONDS) % 2
@@ -187,12 +196,17 @@ func _process(delta: float) -> void:
 		_bulb.position.y = BULB_POSITION.y + bob
 	_wood.show_ready_frame(frame == 1, bob)
 	_food.show_ready_frame(frame == 1, bob)
+	if _season_game_ready:
+		_glyph_picture.self_modulate = StockIcon.READY_BRIGHT if frame == 1 else StockIcon.READY_DIM
+		_glyph_picture.position.y = bob
 
 
 ## The season's name shows once the pointer has rested on the glyph, like the world's names.
 func _update_glyph_hover(delta: float) -> void:
 	_dwell.advance(delta)
 	var tip: String = _glyph_text if _dwell.is_ready() else ""
+	if not tip.is_empty() and _season_game_ready:
+		tip += " - Flood Debris"
 	if tip == _glyph_tip:
 		return
 	_glyph_tip = tip

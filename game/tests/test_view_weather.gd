@@ -108,6 +108,30 @@ func test_the_season_glyph_names_itself_in_the_viewport_after_resting() -> void:
 	icons.free()
 
 
+func test_the_ready_season_game_blinks_without_moving_the_click_region() -> void:
+	var sim: Simulation = SimFixture.new_sim()
+	sim.set_weather(&"rain")
+	var icons: StripIcons = StripIcons.new()
+	icons.update_season(sim.world, sim.config)
+	var picture: TextureRect = icons.get("_glyph_picture")
+	var regions: Array[Rect2i] = icons.clickable_regions()
+	var tips: Array[String] = []
+	icons.hover_changed.connect(func(text: String, _at: Vector2) -> void: tips.append(text))
+	icons.set_gathering_available(false, false, true)
+	var dim: Color = picture.self_modulate
+	icons._glyph.mouse_entered.emit()
+	icons._process(0.8)
+	assert_gt(picture.self_modulate.r, dim.r, "The season glyph blinks even if both gauges rest")
+	assert_eq(picture.position.y, 1.0, "The ready glyph bobs")
+	assert_eq(icons.clickable_regions(), regions, "The glyph's hit region stays put")
+	assert_true(tips.back().ends_with("Flood Debris"))
+	icons.set_gathering_available(false, false)
+	assert_eq(picture.self_modulate, StripIcons.GLYPH_QUIET)
+	assert_eq(picture.position.y, 0.0)
+	assert_false(tips.back().ends_with("Flood Debris"), "Cooldown clears the hovered game name")
+	icons.free()
+
+
 func test_villagers_think_about_the_weather() -> void:
 	var sim: Simulation = SimFixture.new_sim()
 	var villager: VillagerState = sim.world.villagers[0]
