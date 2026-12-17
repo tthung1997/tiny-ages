@@ -409,6 +409,110 @@ func test_the_food_icon_randomly_opens_an_unlocked_game_without_charging() -> vo
 	game.free()
 
 
+func test_the_season_icon_opens_flood_debris_in_rain_and_stores_when_unavailable() -> void:
+	var game: GatheringGame = GatheringGame.new()
+	game._autosave = false
+	game.sim = SimFixture.new_sim()
+	game.sim.world.resources[&"food"] = game.sim.config.gathering_entry_cost
+	game.sim.world.resources[&"wood"] = Simulation.FLOOD_DEBRIS_WOOD
+	var panel: PanelHost = game.get("_panel")
+	var icons: StripIcons = game.get("_icons")
+	game.add_child(panel)
+	game.add_child(icons)
+	game.add_child(game.get("_tooltip"))
+	icons.season_pressed.connect(game._on_season_pressed)
+	icons.gathering_requested.connect(game._on_gathering_requested)
+	panel.gathering_start_requested.connect(game._on_gathering_start_requested)
+	panel.gathering_completed.connect(game._on_gathering_completed)
+
+	icons._glyph.pressed.emit()
+	assert_eq(panel.mode(), &"stores", "With no rain, the season icon opens Stores")
+	game.sim.set_weather(&"rain")
+	game._refresh_gathering_icons()
+	icons.wood_gauge().pressed.emit()
+	assert_true(panel.shows_gathering(GatheringRound.WOOD), "Wood still opens chopping")
+	assert_eq(_button(panel, "Flood Debris"), null, "Chopping does not link to Flood Debris")
+	game.sim.world.resources[&"food"] = 0
+	game._refresh_gathering_icons()
+	assert_true(icons.wood_gauge().disabled, "Rain does not activate the wood icon")
+	icons._glyph.pressed.emit()
+	assert_true(panel.shows_gathering(GatheringRound.FLOOD_DEBRIS), "Ordinary rain is enough")
+	var begin: Button = _button(panel, "Begin")
+	game.sim.clear_weather()
+	game._refresh_gathering_icons()
+	assert_true(begin.disabled, "A preview cannot start once the rain stops")
+	game.sim.set_weather(&"rain")
+	game._refresh_gathering_icons()
+	_begin_debris_as(game, begin, false)
+	game.sim.clear_weather()
+	var board: GatheringBoard = panel.get("_gathering_board")
+	var field: FloodDebrisField = board.get("_debris_field")
+	var wave: FloodDebrisRound = field.get("_wave")
+	assert_false(wave.rescue)
+	wave.branches.assign([FloodDebrisRound.Branch.new(
+		wave.basket.x - 1.0, Vector2(wave.basket.y, wave.basket.y), 64.0, 0.0, 36.0)])
+	var before: int = game.sim.world.resource_amount(&"wood")
+	for _step: int in 20:
+		if not field.is_physics_processing():
+			break
+		field._physics_process(1.0 / 60.0)
+	assert_eq(game.sim.world.resource_amount(&"wood"), before + 1)
+	assert_false(game.sim.gathering_available(GatheringRound.WOOD))
+	panel.close_panel()
+	game.sim.set_weather(&"rain")
+	game._refresh_gathering_icons()
+	icons._glyph.pressed.emit()
+	assert_eq(panel.mode(), &"stores", "The season icon returns to Stores during cooldown")
+	game.free()
+
+
+func test_a_hidden_rescue_commits_wood_at_begin_and_leaving_keeps_only_the_catch() -> void:
+	var game: GatheringGame = GatheringGame.new()
+	game._autosave = false
+	game.sim = SimFixture.new_sim()
+	game.sim.world.resources[&"wood"] = Simulation.FLOOD_DEBRIS_WOOD
+	game.sim.set_weather(&"rain")
+	var panel: PanelHost = game.get("_panel")
+	game.add_child(panel)
+	game.add_child(game.get("_icons"))
+	game.add_child(game.get("_tooltip"))
+	panel.gathering_start_requested.connect(game._on_gathering_start_requested)
+	panel.gathering_wood_rescued.connect(game._credit_flood_debris)
+
+	game._open_gathering(GatheringRound.FLOOD_DEBRIS)
+	assert_true("Play to gain or lose up to 5 wood.\nDrag the tether or use the arrow keys." \
+		in _texts(panel), "The preview warns of the stakes without revealing the mode")
+	panel.close_panel()
+	assert_eq(game.sim.world.resource_amount(&"wood"), 5, "Not starting costs nothing")
+	assert_true(game.sim.gathering_available(GatheringRound.WOOD))
+
+	game._open_gathering(GatheringRound.FLOOD_DEBRIS)
+	_begin_debris_as(game, _button(panel, "Begin"), true)
+	assert_true("Rescue: Each miss costs 1 wood.\nWood saved: 0" in _texts(panel))
+	assert_eq(game.sim.world.resource_amount(&"wood"), 0, "Begin commits the entire bundle")
+	var board: GatheringBoard = panel.get("_gathering_board")
+	var field: FloodDebrisField = board.get("_debris_field")
+	var wave: FloodDebrisRound = field.get("_wave")
+	wave.branches[0].position = wave.basket + Vector2(-1, 0)
+	wave.branches[0].flow = Vector2(wave.basket.y, wave.basket.y)
+	field._physics_process(1.0 / 60.0)
+	panel.close_panel()
+	assert_eq(game.sim.world.resource_amount(&"wood"), 1, "The uncaught wood stays lost")
+	assert_false(game.sim.gathering_available(GatheringRound.WOOD), "Leaving cannot clear the rest")
+	game.free()
+
+
+func _begin_debris_as(game: GatheringGame, begin: Button, rescue: bool) -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	for rng_seed: int in 32:
+		rng.seed = rng_seed
+		if (rng.randf() < 0.5) == rescue:
+			game._gathering_rng.seed = rng_seed
+			begin.pressed.emit()
+			return
+	assert_true(false, "Did not find a seed for the requested Flood Debris mode")
+
+
 func test_hunting_reports_one_completed_toss() -> void:
 	var sim: Simulation = SimFixture.new_sim()
 	sim.world.flags[&"path_hunting"] = true

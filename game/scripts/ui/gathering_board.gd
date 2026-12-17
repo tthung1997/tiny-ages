@@ -5,6 +5,7 @@ extends VBoxContainer
 signal completed(activity: GatheringRound)
 signal start_requested
 signal fish_lost
+signal wood_rescued(count: int)
 
 enum Fishing { AIM, CAST, DRIFT, FIGHT, ESCAPE, LAND, DONE }
 
@@ -30,6 +31,7 @@ var _surface: Control = Control.new()
 var _hint: Label = Label.new()
 var _action: Button = Button.new()
 var _hunt_field: HuntField
+var _debris_field: FloodDebrisField
 var _bobber: Vector2
 var _cast_target: Vector2
 var _fishing: Fishing = Fishing.AIM
@@ -57,15 +59,17 @@ func _init(activity: GatheringRound, entry_cost: int) -> void:
 	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	controls.add_child(_hint)
 	var verb: String = "Start" if _is_wood() else "Cast"
-	if _is_hunt():
+	if _is_hunt() or _is_flood_debris():
 		verb = "Begin"
-	_action.text = "%s −%d" % [verb, entry_cost]
-	_action.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_action.text = verb if _is_flood_debris() else "%s −%d" % [verb, entry_cost]
+	_action.alignment = HORIZONTAL_ALIGNMENT_CENTER if _is_flood_debris() \
+		else HORIZONTAL_ALIGNMENT_RIGHT
 	_action.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_action.add_theme_constant_override("h_separation", 3)
-	_action.tooltip_text = "Costs %d %s" % [
-		entry_cost, Simulation.gathering_cost_resource(resource()),
-	]
+	if not _is_flood_debris():
+		_action.tooltip_text = "Costs %d %s" % [
+			entry_cost, Simulation.gathering_cost_resource(resource()),
+		]
 	_action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_action.custom_minimum_size.x = 95.0
 	var focus_box: StyleBoxFlat = StyleBoxFlat.new()
@@ -76,8 +80,8 @@ func _init(activity: GatheringRound, entry_cost: int) -> void:
 	if _is_wood():
 		_action.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 		_action.pressed.connect(_play_wood)
-	elif _is_hunt():
-		_action.pressed.connect(_play_hunt)
+	elif _is_hunt() or _is_flood_debris():
+		_action.pressed.connect(_request_begin)
 	else:
 		_action.button_down.connect(_fish_action_down)
 		_action.button_up.connect(_stop_reeling)
@@ -90,7 +94,14 @@ func _init(activity: GatheringRound, entry_cost: int) -> void:
 		_hunt_field = HuntField.new(_round.hunt)
 		_surface.add_child(_hunt_field)
 		_hunt_field.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_hunt_field.shot_landed.connect(_on_hunt_landed)
+		_hunt_field.shot_landed.connect(_on_round_landed)
+		return
+	if _is_flood_debris():
+		_debris_field = FloodDebrisField.new(_round.flood_debris)
+		_surface.add_child(_debris_field)
+		_debris_field.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_debris_field.branch_caught.connect(_on_branch_caught)
+		_debris_field.wave_finished.connect(_on_round_landed)
 		return
 	var backdrop: Control = Control.new()
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -124,13 +135,22 @@ func _notification(what: int) -> void:
 
 
 func show_reward(amount: int) -> void:
-	if amount > 0:
-		var stock: StringName = GatheringRound.FOOD if _is_hunt() else resource()
+	if _is_flood_debris() and _round.flood_debris.rescue:
+		var saved: int = _round.flood_debris.caught
+		_hint.text = "Rescue: %d wood saved, %d lost." % [saved, Simulation.FLOOD_DEBRIS_WOOD - saved]
+	elif amount > 0:
+		var stock: StringName = resource()
+		if _is_hunt():
+			stock = GatheringRound.FOOD
+		elif _is_flood_debris():
+			stock = GatheringRound.WOOD
 		_hint.text = "Brought home %d %s." % [amount, stock]
 	elif _is_hunt() and not _round.hunt.hit:
 		_hint.text = "The deer slipped away.\nNo food this time."
 	elif _is_wood() and _round.logs_split == 0:
 		_hint.text = "Time's up. No logs split.\nReopen the game to try again."
+	elif _is_flood_debris() and _round.flood_debris.caught == 0:
+		_hint.text = "The branches washed past.\nNo wood this time."
 	else:
 		_hint.text = "Finished! The bonus is still resting."
 
@@ -140,20 +160,23 @@ func resource() -> StringName:
 
 
 func set_start_available(available: bool) -> void:
-	if _awaiting_start():
+	if awaiting_start():
 		_action.disabled = not available
-		if not available:
+		if not available and _is_flood_debris():
+			_hint.text = "Needs rain and %d wood.\nThe wood bonus must be ready." \
+				% Simulation.FLOOD_DEBRIS_WOOD
+		elif not available:
 			_hint.text = "Not enough %s to start." % Simulation.gathering_cost_resource(resource())
 		else:
 			_hint.text = _start_hint()
 
 
 func set_entry_icon(icon: Texture2D) -> void:
-	if _awaiting_start():
+	if awaiting_start():
 		_action.icon = icon
 
 
-func start_round() -> void:
+func start_round(rescue: bool = false) -> void:
 	_action.icon = null
 	_action.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_action.tooltip_text = ""
@@ -166,13 +189,18 @@ func start_round() -> void:
 		_action.hide()
 		_hint.text = "Drag back from the spear, then release.\nOr aim with arrows and press Space."
 		_hunt_field.arm()
+	elif _is_flood_debris():
+		_round.flood_debris.rescue = rescue
+		_action.hide()
+		_show_catch_count(0)
+		_debris_field.start()
 	else:
 		_action.text = "Hold to reel"
 		_cast_line()
 
 
-func _awaiting_start() -> bool:
-	if _is_hunt():
+func awaiting_start() -> bool:
+	if _is_hunt() or _is_flood_debris():
 		return _action.visible
 	return not _round.wood_started if _is_wood() else _fishing == Fishing.AIM
 
@@ -180,6 +208,9 @@ func _awaiting_start() -> bool:
 func _start_hint() -> String:
 	if _is_hunt():
 		return "The marker shows where it lands in still air.\nStronger wind means a bigger change in range."
+	if _is_flood_debris():
+		return "Play to gain or lose up to %d wood.\nDrag the tether or use the arrow keys." \
+			% Simulation.FLOOD_DEBRIS_WOOD
 	return "%ds to split as many logs as you can.\nStrike over the crack." \
 		% GatheringRound.WOOD_ROUND_SECONDS \
 		if _is_wood() else "Press Cast to throw the bait.\nHold to reel once a fish bites."
@@ -193,12 +224,29 @@ func _is_hunt() -> bool:
 	return _round.resource == GatheringRound.HUNT
 
 
-func _play_hunt() -> void:
-	if _awaiting_start():
+func _is_flood_debris() -> bool:
+	return _round.resource == GatheringRound.FLOOD_DEBRIS
+
+
+func _request_begin() -> void:
+	if awaiting_start():
 		start_requested.emit()
 
 
-func _on_hunt_landed() -> void:
+func _show_catch_count(count: int) -> void:
+	if _round.flood_debris.rescue:
+		_hint.text = "Rescue: Each miss costs 1 wood.\nWood saved: %d" % count
+	else:
+		_hint.text = "Salvage: Each catch earns 1 wood.\nBranches caught: %d" % count
+
+
+func _on_branch_caught(count: int, newly_caught: int) -> void:
+	_show_catch_count(count)
+	if _round.flood_debris.rescue:
+		wood_rescued.emit(newly_caught)
+
+
+func _on_round_landed() -> void:
 	_round.completed = true
 	_finish()
 

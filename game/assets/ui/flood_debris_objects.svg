@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original source drawn by Gemini 4 Neon for Tiny Ages; guided by local Tiny Ages draft flood-debris-gameplay.png; no external art. -->
+<!-- Tiny Ages 1x pixel-art Flood Debris sprite atlas (120x24, transparent alpha): five 24x24 cells centered on local (12,12) — branch, submerged river rock, empty basket, loaded basket, tether handle. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="24" viewBox="0 0 120 24" shape-rendering="crispEdges">
+	<!-- Cell 0 (0..23): driftwood branch (16x8 body + 1px outline = 18x10, centered on 12,12) -->
+	<g id="branch">
+		<path fill="#2b2d42" d="M11 7h2v1h-2ZM5 8h3v1h-3ZM10 8h1v1h-1ZM13 8h1v1h-1ZM4 9h1v1h-1ZM8 9h2v1h-2ZM12 9h4v1h-4ZM3 10h1v2h-1ZM16 10h1v1h-1ZM17 11h2v1h-2ZM4 12h1v1h-1ZM19 12h1v1h-1ZM5 13h3v1h-3ZM20 13h1v2h-1ZM8 14h3v1h-3ZM11 15h3v1h-3ZM19 15h1v1h-1ZM14 16h5v1h-5Z"/>
+		<path fill="#ca894a" d="M11 8h1v1h-1ZM5 9h2v1h-2ZM10 9h1v1h-1ZM4 10h1v1h-1ZM7 10h6v1h-6ZM15 11h1v1h-1Z"/>
+		<path fill="#9b5d31" d="M12 8h1v1h-1ZM7 9h1v1h-1ZM11 9h1v1h-1ZM5 10h2v1h-2ZM13 10h3v1h-3ZM5 11h3v1h-3ZM9 11h6v1h-6ZM16 11h1v1h-1ZM7 12h5v1h-5ZM13 12h3v1h-3ZM10 13h6v1h-6ZM14 14h2v1h-2Z"/>
+		<path fill="#6c3d1f" d="M4 11h1v1h-1ZM8 11h1v1h-1ZM5 12h2v1h-2ZM12 12h1v1h-1ZM16 12h1v3h-1ZM8 13h2v1h-2ZM11 14h3v1h-3ZM14 15h3v1h-3Z"/>
+		<path fill="#f3d89c" d="M17 12h2v1h-2ZM17 13h1v2h-1Z"/>
+		<path fill="#dfb068" d="M19 13h1v1h-1ZM18 14h2v1h-2ZM17 15h2v1h-2Z"/>
+		<path fill="#b9813f" d="M18 13h1v1h-1Z"/>
+	</g>
+	<!-- Cell 1 (24..47): partly submerged river rock (12x9 with 1px outline, centered on local 12,12) -->
+	<g id="rock">
+		<path fill="#2b2d42" d="M33 7h3v1h-3ZM32 8h1v1h-1ZM36 8h2v1h-2ZM31 9h1v1h-1ZM38 9h2v1h-2ZM30 10h1v4h-1ZM40 10h1v1h-1ZM41 11h1v4h-1ZM31 14h1v1h-1ZM32 15h9v1h-9Z"/>
+		<path fill="#cec5d0" d="M33 8h2v1h-2ZM32 9h2v1h-2ZM31 10h1v1h-1Z"/>
+		<path fill="#b4acb8" d="M35 8h1v1h-1ZM34 9h2v1h-2ZM32 10h2v1h-2ZM36 10h2v1h-2ZM31 11h2v1h-2Z"/>
+		<path fill="#8d8a96" d="M36 9h2v1h-2ZM34 10h2v1h-2ZM38 10h1v1h-1ZM33 11h2v1h-2ZM36 11h1v1h-1ZM31 12h3v1h-3ZM31 13h1v1h-1Z"/>
+		<path fill="#6e6c7b" d="M39 10h1v1h-1ZM35 11h1v1h-1ZM37 11h4v1h-4ZM34 12h4v1h-4ZM40 12h1v1h-1Z"/>
+		<path fill="#4d4f62" d="M38 12h2v1h-2ZM32 13h6v1h-6ZM40 13h1v1h-1ZM32 14h1v1h-1Z"/>
+		<path fill="#3c3f52" d="M38 13h2v1h-2ZM33 14h8v1h-8Z"/>
+	</g>
+	<!-- Cell 2 (48..71): empty woven top-down basket (18x18 body, radius 9, + 1px outline = 20x20, centered on local 12,12) -->
+	<g id="basket-empty">
+		<path fill="#2b2d42" d="M57 2h6v1h-6ZM55 3h2v1h-2ZM63 3h2v1h-2ZM54 4h1v1h-1ZM65 4h1v1h-1ZM53 5h1v1h-1ZM66 5h1v1h-1ZM52 6h1v1h-1ZM67 6h1v1h-1ZM51 7h1v2h-1ZM68 7h1v2h-1ZM50 9h1v6h-1ZM69 9h1v6h-1ZM51 15h1v2h-1ZM68 15h1v2h-1ZM52 17h1v1h-1ZM67 17h1v1h-1ZM53 18h1v1h-1ZM66 18h1v1h-1ZM54 19h1v1h-1ZM65 19h1v1h-1ZM55 20h2v1h-2ZM63 20h2v1h-2ZM57 21h6v1h-6Z"/>
+		<path fill="#fae29e" d="M57 3h2v1h-2ZM61 4h4v1h-4ZM55 5h2v1h-2ZM62 5h1v1h-1ZM65 5h1v2h-1ZM53 6h3v1h-3ZM52 7h1v2h-1ZM65 7h2v1h-2ZM66 8h1v1h-1ZM52 9h2v1h-2ZM52 10h1v1h-1ZM66 10h1v1h-1ZM51 13h1v2h-1ZM66 13h1v1h-1ZM53 15h1v1h-1ZM65 15h1v1h-1ZM53 16h2v1h-2ZM64 16h1v1h-1ZM54 17h1v2h-1ZM63 17h1v1h-1ZM57 18h2v1h-2ZM61 18h1v1h-1ZM55 19h3v1h-3Z"/>
+		<path fill="#e5be6e" d="M61 3h2v1h-2ZM55 4h4v1h-4ZM54 5h1v1h-1ZM57 5h1v1h-1ZM63 5h2v1h-2ZM64 6h1v2h-1ZM66 6h1v1h-1ZM53 7h2v1h-2ZM53 8h1v1h-1ZM65 8h1v1h-1ZM51 9h1v2h-1ZM68 9h1v2h-1ZM52 13h1v1h-1ZM67 13h1v1h-1ZM52 14h2v1h-2ZM66 14h2v1h-2ZM52 15h1v2h-1ZM67 15h1v2h-1ZM55 16h1v1h-1ZM53 17h1v1h-1ZM55 17h2v1h-2ZM64 17h3v1h-3ZM55 18h1v1h-1ZM63 18h2v1h-2ZM58 19h1v1h-1ZM61 20h2v1h-2Z"/>
+		<path fill="#c49249" d="M59 3h2v2h-2ZM58 5h4v1h-4ZM56 6h1v1h-1ZM63 6h1v1h-1ZM55 7h1v1h-1ZM67 7h1v2h-1ZM54 8h1v1h-1ZM66 9h2v1h-2ZM53 10h1v1h-1ZM67 10h1v1h-1ZM51 11h3v2h-3ZM65 11h1v1h-1ZM53 13h1v1h-1ZM65 13h1v1h-1ZM68 13h1v2h-1ZM54 15h1v1h-1ZM66 15h1v1h-1ZM65 16h2v1h-2ZM59 17h1v1h-1ZM61 17h1v1h-1ZM56 18h1v1h-1ZM62 18h1v1h-1ZM65 18h1v1h-1ZM61 19h4v1h-4ZM57 20h2v1h-2Z"/>
+		<path fill="#996930" d="M62 9h2v1h-2ZM60 10h2v2h-2ZM64 10h2v1h-2ZM64 11h1v1h-1ZM66 11h3v1h-3ZM58 12h2v2h-2ZM62 12h2v2h-2ZM65 12h4v1h-4ZM57 14h1v2h-1ZM60 14h2v2h-2ZM64 14h2v1h-2ZM64 15h1v1h-1ZM58 16h2v1h-2ZM62 16h2v1h-2ZM58 17h1v1h-1ZM60 17h1v1h-1ZM62 17h1v1h-1ZM59 18h2v3h-2Z"/>
+		<path fill="#7a5024" d="M58 9h2v1h-2ZM61 9h1v1h-1ZM64 9h2v1h-2ZM57 10h1v2h-1ZM62 10h2v2h-2ZM59 11h1v1h-1ZM60 12h2v2h-2ZM64 12h1v2h-1ZM57 13h1v1h-1ZM58 14h2v2h-2ZM62 14h2v2h-2ZM57 16h1v2h-1ZM60 16h2v1h-2Z"/>
+		<path fill="#5c391a" d="M59 6h2v1h-2ZM57 7h7v1h-7ZM56 8h9v1h-9ZM55 9h3v1h-3ZM60 9h1v1h-1ZM55 10h2v1h-2ZM58 10h2v1h-2ZM54 11h3v1h-3ZM58 11h1v1h-1ZM54 12h4v1h-4ZM55 13h2v3h-2ZM56 16h1v1h-1Z"/>
+		<path fill="#462a15" d="M57 6h2v1h-2ZM61 6h2v1h-2ZM56 7h1v1h-1ZM55 8h1v1h-1ZM54 9h1v2h-1ZM54 13h1v2h-1Z"/>
+	</g>
+	<!-- Cell 3 (72..95): basket loaded with caught driftwood (identical silhouette and rim to cell 2, centered on local 12,12) -->
+	<g id="basket-loaded">
+		<path fill="#2b2d42" d="M81 2h6v1h-6ZM79 3h2v1h-2ZM87 3h2v1h-2ZM78 4h1v1h-1ZM89 4h1v1h-1ZM77 5h1v1h-1ZM90 5h1v1h-1ZM76 6h1v1h-1ZM91 6h1v1h-1ZM75 7h1v2h-1ZM92 7h1v2h-1ZM74 9h1v6h-1ZM93 9h1v6h-1ZM75 15h1v2h-1ZM92 15h1v2h-1ZM76 17h1v1h-1ZM91 17h1v1h-1ZM77 18h1v1h-1ZM90 18h1v1h-1ZM78 19h1v1h-1ZM89 19h1v1h-1ZM79 20h2v1h-2ZM87 20h2v1h-2ZM81 21h6v1h-6Z"/>
+		<path fill="#fae29e" d="M81 3h2v1h-2ZM85 4h4v1h-4ZM79 5h2v1h-2ZM86 5h1v1h-1ZM89 5h1v2h-1ZM77 6h3v1h-3ZM76 7h1v2h-1ZM89 7h2v1h-2ZM90 8h1v1h-1ZM76 9h2v1h-2ZM76 10h1v1h-1ZM90 10h1v1h-1ZM75 13h1v2h-1ZM90 13h1v1h-1ZM77 15h1v1h-1ZM89 15h1v1h-1ZM77 16h2v1h-2ZM88 16h1v1h-1ZM78 17h1v2h-1ZM87 17h1v1h-1ZM81 18h2v1h-2ZM85 18h1v1h-1ZM79 19h3v1h-3Z"/>
+		<path fill="#e5be6e" d="M85 3h2v1h-2ZM79 4h4v1h-4ZM78 5h1v1h-1ZM81 5h1v1h-1ZM87 5h2v1h-2ZM88 6h1v2h-1ZM90 6h1v1h-1ZM77 7h2v1h-2ZM77 8h1v1h-1ZM89 8h1v1h-1ZM75 9h1v2h-1ZM92 9h1v2h-1ZM76 13h1v1h-1ZM91 13h1v1h-1ZM76 14h2v1h-2ZM90 14h2v1h-2ZM76 15h1v2h-1ZM91 15h1v2h-1ZM79 16h1v1h-1ZM77 17h1v1h-1ZM79 17h2v1h-2ZM88 17h3v1h-3ZM79 18h1v1h-1ZM87 18h2v1h-2ZM82 19h1v1h-1ZM85 20h2v1h-2Z"/>
+		<path fill="#c49249" d="M83 3h2v2h-2ZM82 5h4v1h-4ZM80 6h1v1h-1ZM87 6h1v1h-1ZM79 7h1v1h-1ZM91 7h1v2h-1ZM78 8h1v1h-1ZM90 9h2v1h-2ZM77 10h1v1h-1ZM91 10h1v1h-1ZM75 11h3v2h-3ZM89 11h1v1h-1ZM77 13h1v1h-1ZM89 13h1v1h-1ZM92 13h1v2h-1ZM78 15h1v1h-1ZM90 15h1v1h-1ZM89 16h2v1h-2ZM83 17h1v1h-1ZM85 17h1v1h-1ZM80 18h1v1h-1ZM86 18h1v1h-1ZM89 18h1v1h-1ZM85 19h4v1h-4ZM81 20h2v1h-2Z"/>
+		<path fill="#996930" d="M87 9h1v1h-1ZM88 10h2v1h-2ZM90 11h3v2h-3ZM88 14h2v1h-2ZM88 15h1v1h-1ZM82 16h2v1h-2ZM86 16h2v1h-2ZM82 17h1v1h-1ZM84 17h1v1h-1ZM86 17h1v1h-1ZM83 18h2v3h-2Z"/>
+		<path fill="#7a5024" d="M88 9h2v1h-2ZM87 14h1v2h-1ZM81 16h1v2h-1ZM84 16h2v1h-2Z"/>
+		<path fill="#5c391a" d="M83 6h2v1h-2ZM81 7h7v1h-7ZM80 8h1v1h-1ZM85 8h4v1h-4ZM79 9h1v1h-1ZM78 11h1v2h-1ZM79 15h1v1h-1ZM80 16h1v1h-1Z"/>
+		<path fill="#462a15" d="M81 6h2v1h-2ZM85 6h2v1h-2ZM80 7h1v1h-1ZM79 8h1v1h-1ZM78 9h1v2h-1ZM79 12h4v1h-4ZM78 13h1v2h-1Z"/>
+		<path fill="#ca894a" d="M81 8h2v1h-2ZM80 9h2v1h-2ZM86 9h1v1h-1Z"/>
+		<path fill="#9b5d31" d="M83 8h2v1h-2ZM82 9h4v1h-4ZM80 10h6v1h-6ZM81 11h5v1h-5ZM85 12h1v1h-1ZM82 13h3v1h-3ZM83 14h3v1h-3Z"/>
+		<path fill="#6c3d1f" d="M79 10h1v1h-1ZM86 10h1v3h-1ZM79 11h2v1h-2ZM83 12h2v1h-2ZM81 13h1v1h-1ZM85 13h2v1h-2ZM81 14h2v1h-2ZM86 14h1v1h-1ZM81 15h6v1h-6Z"/>
+		<path fill="#f3d89c" d="M87 10h1v3h-1ZM79 13h1v1h-1Z"/>
+		<path fill="#dfb068" d="M88 11h1v1h-1ZM89 12h1v1h-1ZM80 13h1v1h-1ZM87 13h2v1h-2ZM79 14h2v1h-2ZM80 15h1v1h-1Z"/>
+		<path fill="#b9813f" d="M88 12h1v1h-1Z"/>
+	</g>
+	<!-- Cell 4 (96..119): round tether handle knot (8x8 with 1px outline, centered on local 12,12) -->
+	<g id="handle">
+		<path fill="#2b2d42" d="M106 8h4v1h-4ZM105 9h1v1h-1ZM110 9h1v1h-1ZM104 10h1v4h-1ZM111 10h1v4h-1ZM105 14h1v1h-1ZM110 14h1v1h-1ZM106 15h4v1h-4Z"/>
+		<path fill="#fff4cc" d="M106 9h1v1h-1ZM105 10h1v1h-1Z"/>
+		<path fill="#f5dc93" d="M107 9h2v1h-2ZM106 10h2v1h-2ZM105 11h2v1h-2ZM105 12h1v1h-1Z"/>
+		<path fill="#e7c88d" d="M109 9h1v1h-1ZM108 10h1v1h-1ZM110 10h1v1h-1ZM107 11h1v1h-1ZM109 11h1v1h-1ZM106 12h1v1h-1ZM108 12h2v1h-2ZM105 13h3v1h-3Z"/>
+		<path fill="#be8f4a" d="M109 10h1v1h-1ZM108 11h1v1h-1ZM110 11h1v1h-1ZM107 12h1v1h-1ZM108 13h1v1h-1ZM106 14h1v1h-1Z"/>
+		<path fill="#8a5e2b" d="M110 12h1v1h-1ZM109 13h2v1h-2ZM107 14h3v1h-3Z"/>
+	</g>
+</svg>

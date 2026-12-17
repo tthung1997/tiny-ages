@@ -151,6 +151,40 @@ func test_hunting_unlocks_by_choice_and_shares_the_saved_fishing_cooldown() -> v
 	assert_false(resumed.can_start_gathering(&"hunt"), "Fishing also rests the hunt")
 
 
+func test_flood_debris_requires_rain_and_five_wood_but_salvage_does_not_spend_it() -> void:
+	var sim: Simulation = SimFixture.new_sim()
+	var debris: StringName = GatheringRound.FLOOD_DEBRIS
+	sim.world.resources[&"food"] = 0
+	sim.world.resources[&"wood"] = Simulation.FLOOD_DEBRIS_WOOD
+	for dry_weather: StringName in [&"", &"snow", &"drought", &"debris"]:
+		sim.world.weather = dry_weather
+		assert_false(sim.can_start_gathering(debris))
+	for wet_weather: StringName in [&"rain", &"storm", &"flood"]:
+		sim.world.weather = wet_weather
+		assert_true(sim.can_start_gathering(debris))
+	sim.world.resources[&"wood"] -= 1
+	assert_false(sim.can_start_gathering(debris))
+	sim.world.resources[&"wood"] += 1
+	assert_true(sim.pay_gathering_cost(debris))
+	assert_eq(sim.world.resource_amount(&"wood"), 5)
+	assert_eq(sim.world.resource_amount(&"food"), 0)
+	assert_false(sim.pay_gathering_cost(debris), "Even salvage cannot be rerolled after Begin")
+	assert_false(sim.gathering_available(GatheringRound.WOOD), "Both wood games share the rest")
+
+
+func test_a_rescue_saves_only_recovered_wood_even_if_the_game_exits_early() -> void:
+	var sim: Simulation = SimFixture.new_sim()
+	sim.world.resources[&"wood"] = 8
+	sim.set_weather(&"rain")
+	assert_true(sim.pay_gathering_cost(GatheringRound.FLOOD_DEBRIS, true))
+	sim.collect_flood_debris_wood(2)
+	assert_eq(SaveStore.save_world(sim.world, SAVE_PATH), OK)
+	var world: WorldState = SaveStore.load_world(SAVE_PATH)
+	assert_eq(world.resource_amount(&"wood"), 5, "Two caught, three lost")
+	var resumed: Simulation = Simulation.new(world, sim.config, sim.content)
+	assert_false(resumed.can_start_gathering(GatheringRound.FLOOD_DEBRIS))
+
+
 ## A world with history: a finished building, a pending decision and a trip in progress.
 func _lived_in_sim() -> Simulation:
 	var sim: Simulation = SimFixture.new_sim(21)

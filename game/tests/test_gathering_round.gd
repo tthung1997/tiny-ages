@@ -238,6 +238,113 @@ func test_hunt_flying_over_the_deer_does_not_count_as_contact() -> void:
 	assert_eq(shot.contact_progress, 1.0)
 
 
+func test_a_basket_leads_a_branch_deflected_by_a_rock() -> void:
+	var wave: FloodDebrisRound = _debris_near_rock()
+	wave.steer(Vector2(95, 33))
+	wave.advance(1.0 / 60.0)
+	assert_gt(wave.basket.distance_to(wave.handle), 50.0, "The basket does not snap to the tether")
+	for _step: int in 70:
+		wave.advance(1.0 / 60.0)
+	assert_eq(wave.caught, 1, "Leading into the deflected path catches the branch")
+	assert_true(wave.branches.is_empty())
+
+
+func test_the_uncaught_wave_washes_past_without_awarding_wood() -> void:
+	var wave: FloodDebrisRound = _debris_near_rock()
+	wave.steer(Vector2(102, 13))
+	for _step: int in 300:
+		wave.advance(1.0 / 60.0)
+	assert_true(wave.branches.is_empty(), "An uncaught branch leaves the channel")
+	assert_eq(wave.caught, 0)
+
+
+func test_a_stationary_basket_cannot_catch_more_than_three_branches() -> void:
+	for rng_seed: int in range(1, 7):
+		var wave: FloodDebrisRound = _new_round(GatheringRound.FLOOD_DEBRIS, rng_seed).flood_debris
+		var bands: Array[Vector2] = []
+		for branch: FloodDebrisRound.Branch in wave.branches:
+			var band: Vector2 = Vector2(branch.position.y, branch.position.y)
+			for _step: int in 240:
+				if branch.position.x > FloodDebrisRound.SIZE.x + 10.0:
+					break
+				branch.advance(1.0 / 60.0)
+				band = Vector2(minf(band.x, branch.position.y), maxf(band.y, branch.position.y))
+			bands.append(band)
+		# The overlap of reachable Y ranges bounds the catch at any fixed X, even fractional ones.
+		var radius: float = FloodDebrisRound.CATCH_RADIUS
+		for band: Vector2 in bands:
+			var basket_y: float = band.x - radius
+			var reachable: int = 0
+			for other: Vector2 in bands:
+				if basket_y >= other.x - radius and basket_y <= other.y + radius:
+					reachable += 1
+			assert_true(reachable <= 3, "Seed %d: fixed basket can reach %d branches" % [
+				rng_seed, reachable,
+			])
+
+
+func test_a_fast_surge_brings_branches_down_both_banks_at_once() -> void:
+	for rng_seed: int in range(1, 7):
+		var wave: FloodDebrisRound = _new_round(GatheringRound.FLOOD_DEBRIS, rng_seed).flood_debris
+		for _step: int in 50:
+			wave.advance(1.0 / 60.0)
+		var up: bool = false
+		var down: bool = false
+		for branch: FloodDebrisRound.Branch in wave.branches:
+			if branch.position.x >= 40.0:
+				up = up or branch.position.y < 24.0
+				down = down or branch.position.y > 40.0
+		assert_true(up and down, "Seed %d: both banks are already in play" % rng_seed)
+
+
+func test_the_surge_pushes_a_held_basket_downstream_and_sideways() -> void:
+	var middle: FloodDebrisRound = _new_round(GatheringRound.FLOOD_DEBRIS, 7).flood_debris
+	var bank: FloodDebrisRound = _new_round(GatheringRound.FLOOD_DEBRIS, 7).flood_debris
+	middle.steer(Vector2(90, 32))
+	bank.steer(Vector2(90, 13))
+	middle.basket = middle.handle
+	bank.basket = bank.handle
+	for _step: int in 49:
+		middle.advance(1.0 / 60.0)
+		bank.advance(1.0 / 60.0)
+	var before_surge: float = middle.basket.x
+	for _step: int in 36:
+		middle.advance(1.0 / 60.0)
+		bank.advance(1.0 / 60.0)
+	assert_gt(middle.basket.x, before_surge + 4.0, "A surge carries the held basket farther")
+	assert_gt(middle.basket.x, bank.basket.x + 4.0, "The bank current pulls less strongly")
+	assert_gt(absf(middle.basket.y - middle.handle.y), 2.5, "The surge also pushes sideways")
+
+
+func test_chasing_one_branch_at_a_time_loses_wood_but_anticipating_still_works() -> void:
+	assert_true(_chase_debris(12) <= 3, "Steering again only after each glance misses branches")
+	assert_eq(_chase_debris(1), 5, "Reading and leading branches can still catch them all")
+
+
+func _chase_debris(reaction_steps: int) -> int:
+	var wave: FloodDebrisRound = _new_round(GatheringRound.FLOOD_DEBRIS, 7).flood_debris
+	for step: int in 240:
+		if wave.branches.is_empty():
+			break
+		if step % reaction_steps == 0:
+			var lead: FloodDebrisRound.Branch = wave.branches[0]
+			for branch: FloodDebrisRound.Branch in wave.branches:
+				if branch.position.x > lead.position.x:
+					lead = branch
+			var interception: Vector2 = lead.position + lead.velocity * 0.22
+			wave.steer(interception - Vector2(24, 0))
+		wave.advance(1.0 / 60.0)
+	return wave.caught
+
+
+func _debris_near_rock() -> FloodDebrisRound:
+	var wave: FloodDebrisRound = _new_round(GatheringRound.FLOOD_DEBRIS, 7).flood_debris
+	var branch: FloodDebrisRound.Branch = FloodDebrisRound.Branch.new(
+		75.0, Vector2(25, 36), 64.0, -PI * 0.5 - 0.94, 100.0)
+	wave.branches.assign([branch])
+	return wave
+
+
 func _new_round(resource: StringName, rng_seed: int) -> GatheringRound:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = rng_seed
