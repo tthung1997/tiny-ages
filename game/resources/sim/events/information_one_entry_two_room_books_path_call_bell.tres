@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_2otfe"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_v5tf6"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_chhjl"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_pt7ah"]
+
+[sub_resource type="Resource" id="Resource_wvex8"]
+script = ExtResource("2_v5tf6")
+kind = 1
+key = &"information_one_entry_two_room_books_path_call_bell_1"
+
+[sub_resource type="Resource" id="Resource_jjbs7"]
+script = ExtResource("2_v5tf6")
+kind = 10
+key = &"one_entry_two_room_books"
+text = "One Entry, Two Room Books"
+
+[sub_resource type="Resource" id="Resource_ptmfi"]
+script = ExtResource("2_v5tf6")
+text = "Both indexes used the date and the reply pattern together. Each gave the two page numbers, so a bell mark on its own could not point to the wrong call."
+
+[sub_resource type="Resource" id="Resource_j8pe5"]
+script = ExtResource("1_2otfe")
+id = &"information_one_entry_two_room_books_path_call_bell_1"
+label = "Index the date and the answering ring"
+effects = Array[ExtResource("2_v5tf6")]([SubResource("Resource_wvex8"), SubResource("Resource_jjbs7"), SubResource("Resource_ptmfi")])
+
+[sub_resource type="Resource" id="Resource_c8v01"]
+script = ExtResource("2_v5tf6")
+kind = 1
+key = &"information_one_entry_two_room_books_path_call_bell_3"
+
+[sub_resource type="Resource" id="Resource_nnhp8"]
+script = ExtResource("2_v5tf6")
+kind = 10
+key = &"one_entry_two_room_books"
+text = "One Entry, Two Room Books"
+
+[sub_resource type="Resource" id="Resource_qcabp"]
+script = ExtResource("2_v5tf6")
+text = "The keepers marked both pages with matching named tabs. A returning ring confirmed the second tab was in place, and both indexes listed the tab."
+
+[sub_resource type="Resource" id="Resource_qlphh"]
+script = ExtResource("1_2otfe")
+id = &"information_one_entry_two_room_books_path_call_bell_3"
+label = "Match the paper tabs, then ring back"
+effects = Array[ExtResource("2_v5tf6")]([SubResource("Resource_c8v01"), SubResource("Resource_nnhp8"), SubResource("Resource_qcabp")])
+
+[sub_resource type="Resource" id="Resource_vq3ny"]
+script = ExtResource("3_chhjl")
+kind = 8
+amount = 11
+
+[sub_resource type="Resource" id="Resource_pjsyo"]
+script = ExtResource("3_chhjl")
+kind = 11
+amount = 126
+
+[sub_resource type="Resource" id="Resource_8orlo"]
+script = ExtResource("3_chhjl")
+kind = 9
+key = &"one_entry_two_room_books"
+negate = true
+
+[sub_resource type="Resource" id="Resource_sw2cf"]
+script = ExtResource("3_chhjl")
+kind = 9
+key = &"source_with_a_name"
+
+[sub_resource type="Resource" id="Resource_c1qvx"]
+script = ExtResource("3_chhjl")
+key = &"path_call_bell"
+
+[resource]
+script = ExtResource("4_pt7ah")
+id = &"information_one_entry_two_room_books_path_call_bell"
+title = "One Entry, Two Room Books"
+body = "A reader can find a named reply in one book. What will point them to the same entry at the other end?"
+category = &"settlement"
+requires = Array[ExtResource("3_chhjl")]([SubResource("Resource_vq3ny"), SubResource("Resource_pjsyo"), SubResource("Resource_8orlo"), SubResource("Resource_sw2cf"), SubResource("Resource_c1qvx")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_2otfe")]([SubResource("Resource_j8pe5"), SubResource("Resource_qlphh")])

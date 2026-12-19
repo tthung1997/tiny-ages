@@ -12,9 +12,9 @@ const PAGE_BUDGET: Dictionary = {-1: 14, 0: 9, 1: 8}
 ## buildings can raise the west page's eligible count by one; lane priorities still govern room.
 const PAGE_BUDGET_BY_ERA: Dictionary = {
 	4: {1: 9}, 5: {1: 9}, 6: {1: 9}, 7: {1: 9}, 8: {1: 9}, 9: {-1: 15, 1: 9},
-	10: {-1: 17, 1: 9},
+	10: {-1: 17, 1: 9}, 11: {-1: 19, 1: 9},
 }
-const LAST_ERA: int = VillagerOutfit.COMMUNICATIONS_ERA
+const LAST_ERA: int = VillagerOutfit.INFORMATION_ERA
 ## The cave's own dressing shown at once (the pennant).
 const MAX_CAVE_DRESSING: int = 1
 
@@ -403,7 +403,7 @@ func test_electrical_displays_replace_the_industrial_bays_and_keep_the_first_lig
 
 
 func test_communications_adds_one_signal_instrument_and_updates_the_proof_shelf() -> void:
-	var world: WorldState = _empty_world(LAST_ERA)
+	var world: WorldState = _empty_world(VillagerOutfit.COMMUNICATIONS_ERA)
 	world.flags[&"path_light_reading"] = true
 	world.flags[&"path_call_bell"] = true
 	world.achievements.append_array([&"beyond_engine_wall", &"connection_others_can_use"])
@@ -431,28 +431,53 @@ func test_communications_adds_one_signal_instrument_and_updates_the_proof_shelf(
 		assert_true(SceneProps.is_shown(&"speaking_line_plate", world))
 
 
+func test_information_displays_an_opening_choice_until_the_visitor_copy() -> void:
+	var world: WorldState = _empty_world(LAST_ERA)
+	world.flags[&"path_call_bell"] = true
+	world.achievements.append(&"record_others_can_read")
+	assert_false(SceneProps.is_shown(&"call_bell_plate", world))
+	assert_false(SceneProps.is_shown(&"shared_record", world))
+	world.flags[&"path_compare_copies"] = true
+	assert_true(SceneProps.is_shown(&"comparison_books", world))
+	assert_false(SceneProps.is_shown(&"room_books_index", world))
+	world.flags.erase(&"path_compare_copies")
+	world.flags[&"path_index_books"] = true
+	assert_false(SceneProps.is_shown(&"comparison_books", world))
+	assert_true(SceneProps.is_shown(&"room_books_index", world))
+	world.achievements.append(&"copy_that_can_travel")
+	assert_false(SceneProps.is_shown(&"room_books_index", world))
+	assert_true(SceneProps.is_shown(&"visitor_copy", world))
+
+
 func test_steady_lights_fit_inside_the_skyline_of_the_art_that_carries_them() -> void:
-	for era: int in [VillagerOutfit.ELECTRICAL_ERA, LAST_ERA]:
+	for era: int in range(VillagerOutfit.ELECTRICAL_ERA, LAST_ERA + 1):
 		for id: StringName in WorldView.STEADY_GLOW_CARRIERS:
-			var path: String = WorldLayout.piece_path(StringName("%s_glow" % id), era)
 			if era < SceneProps.PROPS[id]["from_era"]:
-				assert_true(path.is_empty(), String(id))
 				continue
-			assert_false(path.is_empty(), String(id))
-			if path.is_empty():
+			if SceneProps.PROPS[id].has("until_era") and era >= SceneProps.PROPS[id]["until_era"]:
 				continue
 			var silhouette: StringName = id if LanePieces.has(id) else &"static_back"
-			var body: Texture2D = load(WorldLayout.piece_path(silhouette, era)) as Texture2D
-			var light: Texture2D = load(path) as Texture2D
-			var skyline: Skyline = Skyline.new(384, WorldLayout.VIEW_SIZE.y)
-			skyline.add(body, 0)
-			var image: Image = light.get_image()
-			var rect: Rect2i = image.get_used_rect()
-			assert_true(rect.has_area(), String(id))
-			for y: int in range(rect.position.y, rect.end.y):
-				for x: int in range(rect.position.x, rect.end.x):
-					if image.get_pixel(x, y).a > 0.0:
-						assert_true(y >= skyline.tops[x], "%s light at %s" % [id, Vector2i(x, y)])
+			_assert_light_fits(id, silhouette, era)
+	for id: StringName in [&"static_back", &"building_trading_post"]:
+		_assert_light_fits(id, id, LAST_ERA)
+
+
+func _assert_light_fits(id: StringName, silhouette: StringName, era: int) -> void:
+	var path: String = WorldLayout.piece_path(StringName("%s_glow" % id), era)
+	assert_false(path.is_empty(), String(id))
+	if path.is_empty():
+		return
+	var body: Texture2D = load(WorldLayout.piece_path(silhouette, era)) as Texture2D
+	var light: Texture2D = load(path) as Texture2D
+	var skyline: Skyline = Skyline.new(384, WorldLayout.VIEW_SIZE.y)
+	skyline.add(body, 0)
+	var image: Image = light.get_image()
+	var rect: Rect2i = image.get_used_rect()
+	assert_true(rect.has_area(), String(id))
+	for y: int in range(rect.position.y, rect.end.y):
+		for x: int in range(rect.position.x, rect.end.x):
+			if image.get_pixel(x, y).a > 0.0:
+				assert_true(y >= skyline.tops[x], "%s light at %s" % [id, Vector2i(x, y)])
 
 
 func test_every_age_after_the_cave_draws_its_own_signature_building() -> void:

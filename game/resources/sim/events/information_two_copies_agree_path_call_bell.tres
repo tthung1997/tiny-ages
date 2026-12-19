@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_jrcha"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_sdhbo"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_4v3ob"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_21nc0"]
+
+[sub_resource type="Resource" id="Resource_8yoch"]
+script = ExtResource("2_sdhbo")
+kind = 1
+key = &"information_two_copies_agree_path_call_bell_1"
+
+[sub_resource type="Resource" id="Resource_kx8j7"]
+script = ExtResource("2_sdhbo")
+kind = 10
+key = &"two_copies_agree"
+text = "Two Copies Agree"
+
+[sub_resource type="Resource" id="Resource_oeh0r"]
+script = ExtResource("2_sdhbo")
+text = "Both books showed the same call and answering ring. Using the bell key, the neighbours checked that each copy kept the same reply and dated correction."
+
+[sub_resource type="Resource" id="Resource_qd6xk"]
+script = ExtResource("1_jrcha")
+id = &"information_two_copies_agree_path_call_bell_1"
+label = "Compare the old bell marks"
+effects = Array[ExtResource("2_sdhbo")]([SubResource("Resource_8yoch"), SubResource("Resource_kx8j7"), SubResource("Resource_oeh0r")])
+
+[sub_resource type="Resource" id="Resource_ttbik"]
+script = ExtResource("2_sdhbo")
+kind = 1
+key = &"information_two_copies_agree_path_call_bell_3"
+
+[sub_resource type="Resource" id="Resource_s0riu"]
+script = ExtResource("2_sdhbo")
+kind = 10
+key = &"two_copies_agree"
+text = "Two Copies Agree"
+
+[sub_resource type="Resource" id="Resource_3mwwq"]
+script = ExtResource("2_sdhbo")
+text = "The neighbours took turns with the books. Rung from either copy, the call and reply sounded the same, and both keepers read the same dated correction."
+
+[sub_resource type="Resource" id="Resource_40fvp"]
+script = ExtResource("1_jrcha")
+id = &"information_two_copies_agree_path_call_bell_3"
+label = "Ring the exchange from each book"
+effects = Array[ExtResource("2_sdhbo")]([SubResource("Resource_ttbik"), SubResource("Resource_s0riu"), SubResource("Resource_3mwwq")])
+
+[sub_resource type="Resource" id="Resource_mlkdo"]
+script = ExtResource("3_4v3ob")
+kind = 8
+amount = 11
+
+[sub_resource type="Resource" id="Resource_yg1d0"]
+script = ExtResource("3_4v3ob")
+kind = 11
+amount = 24
+
+[sub_resource type="Resource" id="Resource_xxbwp"]
+script = ExtResource("3_4v3ob")
+kind = 9
+key = &"two_copies_agree"
+negate = true
+
+[sub_resource type="Resource" id="Resource_c0pvf"]
+script = ExtResource("3_4v3ob")
+key = &"path_call_bell"
+
+[resource]
+script = ExtResource("4_21nc0")
+id = &"information_two_copies_agree_path_call_bell"
+title = "Two Copies Agree"
+body = "The same exchange is in both room books. How shall the neighbours check that the copies really agree?"
+category = &"settlement"
+requires = Array[ExtResource("3_4v3ob")]([SubResource("Resource_mlkdo"), SubResource("Resource_yg1d0"), SubResource("Resource_xxbwp"), SubResource("Resource_c0pvf")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_jrcha")]([SubResource("Resource_qd6xk"), SubResource("Resource_40fvp")])

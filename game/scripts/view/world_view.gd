@@ -32,6 +32,7 @@ const HOVER_LEFT_DISTANCE: float = 6.0
 const STEADY_GLOW_CARRIERS: Array[StringName] = [
 	&"reading_lamp", &"workbench_lamp", &"remote_lamp", &"public_reading_room",
 	&"call_bell_plate", &"speaking_line_plate", &"visitors_line_room",
+	&"comparison_shelter", &"copy_pavilion",
 ]
 
 var _sim: Simulation
@@ -57,7 +58,7 @@ var _flower_bloom: Sprite2D
 var _fire_pit: Sprite2D
 var _fire_glow: Sprite2D
 var _beacon_glow: Sprite2D
-var _lamp_glows: Array[Sprite2D] = []
+var _lamp_glows: Dictionary[StringName, Sprite2D] = {}
 var _glow_key: String = ""
 var _skyline_tops: PackedInt32Array = PackedInt32Array()
 var _skyline_stamp: int = 0
@@ -210,14 +211,9 @@ func setup(sim: Simulation, window: DesktopWindow) -> void:
 	_beacon_glow.material = additive
 	_beacon_glow.use_parent_material = false
 	for id: StringName in STEADY_GLOW_CARRIERS:
-		var lamp: Sprite2D = Sprite2D.new()
-		lamp.centered = false
-		lamp.texture = _load_piece(StringName("%s_glow" % id), WorldLayout.ERA_DIRS.size() - 1)
-		lamp.material = additive
-		lamp.hide()
-		var carrier: Sprite2D = _props[id]
-		carrier.add_child(lamp)
-		_lamp_glows.append(lamp)
+		_add_steady_glow(_props[id], additive)
+	_add_steady_glow(_landmark_sources[&"static_back"], additive)
+	_add_steady_glow(_buildings[&"trading_post"], additive)
 	for frame: int in WorldLayout.BEACON_FRAMES:
 		_beacon_frames.append(_load_piece(WorldLayout.beacon_frame_name(frame), WorldLayout.ERA_DIRS.size() - 1))
 	_ui.layout(float(WorldLayout.VIEW_SIZE.x))
@@ -315,8 +311,8 @@ func update_light() -> void:
 		night * WorldLayout.FIRE_GLOW_FLICKER[_beacon_frame]
 	)
 	# Each steady glow is inside its carrier's skyline and follows its placement and visibility.
-	for lamp: Sprite2D in _lamp_glows:
-		lamp.visible = night > 0.0
+	for lamp: Sprite2D in _lamp_glows.values():
+		lamp.visible = night > 0.0 and lamp.texture != null
 		if lamp.is_visible_in_tree():
 			lamp.modulate = Color(1.0 / tint.r, 1.0 / tint.g, 1.0 / tint.b, night)
 	_update_sky(hour, tint)
@@ -985,6 +981,16 @@ func _load_piece(layer: StringName, era_order: int) -> Texture2D:
 	return load(path) as Texture2D
 
 
+func _add_steady_glow(carrier: Sprite2D, additive: CanvasItemMaterial) -> void:
+	var lamp: Sprite2D = Sprite2D.new()
+	lamp.centered = false
+	lamp.material = additive
+	lamp.hide()
+	carrier.add_child(lamp)
+	var layer: StringName = carrier.get_meta(&"layer")
+	_lamp_glows[StringName("%s_glow" % layer)] = lamp
+
+
 ## A piece with no art yet in the current age (a Settled prop while still in the Cave Age) keeps
 ## the texture it has: it is not shown until its age.
 func _retexture_pieces() -> void:
@@ -993,6 +999,9 @@ func _retexture_pieces() -> void:
 			_retexture(group[key])
 	for sprite: Sprite2D in _static_layers:
 		_retexture(sprite)
+	for layer: StringName in _lamp_glows:
+		var path: String = WorldLayout.piece_path(layer, _art_era)
+		_lamp_glows[layer].texture = null if path.is_empty() else load(path) as Texture2D
 	# The east light's glow is chosen by `_seat_light`, which knows what carries it.
 	# The camp's signature building comes with its own fire pit: the Cave Age's has the firelight
 	# in the cave's mouth, which would show through a wall.

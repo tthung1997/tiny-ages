@@ -53,7 +53,7 @@ static func skins() -> Dictionary:
 		&"cave": cave, &"settled": clay, &"bronze": bronze, &"iron": iron,
 		&"classical": classical, &"medieval": medieval, &"renaissance": renaissance,
 		&"enlightenment": enlightenment, &"industrial": industrial, &"electrical": electrical,
-		&"communications": communications,
+		&"communications": communications, &"information": information,
 	}
 
 
@@ -211,6 +211,12 @@ static func electrical() -> PanelSkin:
 static func communications() -> PanelSkin:
 	var skin: PanelSkin = electrical()
 	skin.era_id = &"communications"
+	return skin
+
+
+static func information() -> PanelSkin:
+	var skin: PanelSkin = electrical()
+	skin.era_id = &"information"
 	return skin
 
 

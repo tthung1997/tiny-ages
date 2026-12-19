@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_r3e6s"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_8lfxe"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_wdpa8"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_ahqm1"]
+
+[sub_resource type="Resource" id="Resource_8ia8b"]
+script = ExtResource("2_8lfxe")
+kind = 1
+key = &"information_copy_that_can_travel_common_1"
+
+[sub_resource type="Resource" id="Resource_gp8t2"]
+script = ExtResource("2_8lfxe")
+kind = 10
+key = &"copy_that_can_travel"
+text = "A Copy That Can Travel"
+
+[sub_resource type="Resource" id="Resource_rvk3u"]
+script = ExtResource("2_8lfxe")
+kind = 1
+key = &"records_portable"
+
+[sub_resource type="Resource" id="Resource_54xr2"]
+script = ExtResource("2_8lfxe")
+text = "The visitor followed the steps on the back without a keeper. Their new copy carried the same names, reply and dated correction, and the same steps."
+
+[sub_resource type="Resource" id="Resource_myttx"]
+script = ExtResource("1_r3e6s")
+id = &"information_copy_that_can_travel_common_1"
+label = "Put the copying steps on the back"
+effects = Array[ExtResource("2_8lfxe")]([SubResource("Resource_8ia8b"), SubResource("Resource_gp8t2"), SubResource("Resource_rvk3u"), SubResource("Resource_54xr2")])
+
+[sub_resource type="Resource" id="Resource_3ldrw"]
+script = ExtResource("2_8lfxe")
+kind = 1
+key = &"information_copy_that_can_travel_common_3"
+
+[sub_resource type="Resource" id="Resource_bayhh"]
+script = ExtResource("2_8lfxe")
+kind = 10
+key = &"copy_that_can_travel"
+text = "A Copy That Can Travel"
+
+[sub_resource type="Resource" id="Resource_vw2kv"]
+script = ExtResource("2_8lfxe")
+kind = 1
+key = &"records_portable"
+
+[sub_resource type="Resource" id="Resource_5h8pk"]
+script = ExtResource("2_8lfxe")
+text = "The visitor used the paired example to make and check a new copy. They kept the names, reply and dated correction, and copied the example along with them."
+
+[sub_resource type="Resource" id="Resource_6o4yd"]
+script = ExtResource("1_r3e6s")
+id = &"information_copy_that_can_travel_common_3"
+label = "Put a worked example beside the entry"
+effects = Array[ExtResource("2_8lfxe")]([SubResource("Resource_3ldrw"), SubResource("Resource_bayhh"), SubResource("Resource_vw2kv"), SubResource("Resource_5h8pk")])
+
+[sub_resource type="Resource" id="Resource_s4nuo"]
+script = ExtResource("3_wdpa8")
+kind = 8
+amount = 11
+
+[sub_resource type="Resource" id="Resource_dg84g"]
+script = ExtResource("3_wdpa8")
+kind = 11
+amount = 324
+
+[sub_resource type="Resource" id="Resource_xq4bb"]
+script = ExtResource("3_wdpa8")
+kind = 9
+key = &"copy_that_can_travel"
+negate = true
+
+[sub_resource type="Resource" id="Resource_d37cf"]
+script = ExtResource("3_wdpa8")
+kind = 9
+key = &"visitor_finds_it"
+
+[resource]
+script = ExtResource("4_ahqm1")
+id = &"information_copy_that_can_travel_common"
+title = "A Copy That Can Travel"
+body = "A visitor wants to take a copy home. It must name both people and rooms, keep the reply and dated correction, and explain how to make and check another copy."
+category = &"settlement"
+requires = Array[ExtResource("3_wdpa8")]([SubResource("Resource_s4nuo"), SubResource("Resource_dg84g"), SubResource("Resource_xq4bb"), SubResource("Resource_d37cf")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_r3e6s")]([SubResource("Resource_myttx"), SubResource("Resource_6o4yd")])

@@ -3,7 +3,7 @@ extends McpTestSuite
 ## piece goes in the free space nearest the hall and keeps it, restricted ground takes only what
 ## belongs there, a full lane hides the lowest rank, and none of it touches the simulation.
 
-const LAST_ERA: int = VillagerOutfit.COMMUNICATIONS_ERA
+const LAST_ERA: int = VillagerOutfit.INFORMATION_ERA
 const SAVE_PATH: String = "user://test_lane_save.tres"
 ## The first age each building can stand in (the sim gates them by milestone; the view does not).
 const BUILDING_ERA: Dictionary = {
@@ -194,6 +194,7 @@ func test_electrical_scenery_cannot_displace_essential_slots_or_cross_the_river(
 
 func test_communications_keeps_old_slots_and_new_scenery_stays_on_the_home_bank() -> void:
 	var electrical: int = VillagerOutfit.ELECTRICAL_ERA
+	var communications: int = VillagerOutfit.COMMUNICATIONS_ERA
 	var new_pieces: Array[StringName] = [&"signal_bench", &"visitors_line_room"]
 	for crowded: bool in [false, true]:
 		var world: WorldState = _full_world(electrical, false) if crowded else _world(electrical, false)
@@ -201,7 +202,7 @@ func test_communications_keeps_old_slots_and_new_scenery_stays_on_the_home_bank(
 			if not world.has_achievement(milestone):
 				world.achievements.append(milestone)
 		var before: LaneLayout = LanePlacer.place(world)
-		world.era_order = LAST_ERA
+		world.era_order = communications
 		var after: LaneLayout = LanePlacer.place(world)
 		assert_eq(before.starts, after.starts, "Redrawing must not move a piece")
 		for id: StringName in new_pieces:
@@ -217,11 +218,31 @@ func test_communications_keeps_old_slots_and_new_scenery_stays_on_the_home_bank(
 			if after.is_placed(id):
 				assert_true(after.center_x(id) < float(LaneSpaces.RIVER_FROM), String(id))
 	for id: StringName in [&"pattern_shop", &"dispatch_shed"]:
-		assert_true(WorldLayout.piece_path(id, LAST_ERA).contains("/communications/"), String(id))
+		assert_true(WorldLayout.piece_path(id, communications).contains("/communications/"))
 	for id: StringName in [
 		&"public_reading_room", &"lamp_works", &"building_trading_post", &"potters_yard",
 	]:
-		assert_eq(WorldLayout.piece_path(id, LAST_ERA), WorldLayout.piece_path(id, electrical))
+		assert_eq(WorldLayout.piece_path(id, communications), WorldLayout.piece_path(id, electrical))
+
+
+func test_information_keeps_existing_slots_and_builds_on_the_home_bank() -> void:
+	var communications: int = VillagerOutfit.COMMUNICATIONS_ERA
+	var world: WorldState = _world(communications, false)
+	world.achievements.append_array([&"light_in_another_room", &"visitors_try_the_line"])
+	var before: LaneLayout = LanePlacer.place(world)
+	world.era_order = LAST_ERA
+	var after: LaneLayout = LanePlacer.place(world)
+	assert_eq(after.starts, before.starts, "An age turn must not move existing pieces")
+	var new_pieces: Array[StringName] = [&"comparison_shelter", &"copy_pavilion"]
+	for id: StringName in new_pieces:
+		assert_false(after.is_placed(id), String(id))
+	world.achievements.append_array([&"two_copies_agree", &"visitor_finds_it"])
+	after = LanePlacer.place(world)
+	for id: StringName in new_pieces:
+		assert_true(after.is_placed(id), String(id))
+		assert_true(after.center_x(id) < float(LaneSpaces.RIVER_FROM), String(id))
+	for id: StringName in [&"signal_bench", &"visitors_line_room", &"pattern_shop", &"dispatch_shed"]:
+		assert_eq(WorldLayout.piece_path(id, LAST_ERA), WorldLayout.piece_path(id, communications))
 
 
 func teardown() -> void:

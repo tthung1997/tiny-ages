@@ -25,12 +25,14 @@ const WORK_VEST: StringName = &"work_vest"
 const BENCH_APRON: StringName = &"bench_apron"
 const COLLARED_SHIRT: StringName = &"collared_shirt"
 const TOWN_COAT: StringName = &"town_coat"
+const CARDIGAN: StringName = &"cardigan"
+const ARCHIVE_COAT: StringName = &"archive_coat"
 
 ## Every outfit, simplest first: each falls back to the one before it if its art is missing.
 const ORDER: Array[StringName] = [
 	FUR, FIELD, WOVEN, TOWN, BRONZE, CHECKED, IRON, LINEN, CIVIC, HOOD, GUILD, DOUBLET, SHOW_COAT,
 	WAISTCOAT, WORK_COAT, WORK_JACKET, ROLLED_JACKET, WORK_VEST, BENCH_APRON,
-	COLLARED_SHIRT, TOWN_COAT,
+	COLLARED_SHIRT, TOWN_COAT, CARDIGAN, ARCHIVE_COAT,
 ]
 
 const SETTLED_ERA: int = 1
@@ -43,6 +45,7 @@ const ENLIGHTENMENT_ERA: int = 7
 const INDUSTRIAL_ERA: int = 8
 const ELECTRICAL_ERA: int = 9
 const COMMUNICATIONS_ERA: int = 10
+const INFORMATION_ERA: int = 11
 const WOVEN_ACHIEVEMENT: StringName = &"woven_cloth"
 const BRONZE_ACHIEVEMENT: StringName = &"first_casting"
 const IRON_ACHIEVEMENT: StringName = &"first_bloom"
@@ -72,10 +75,13 @@ const DIRS: Dictionary = {
 	BENCH_APRON: "res://assets/world/electrical/villagers/bench_apron/",
 	COLLARED_SHIRT: "res://assets/world/communications/villagers/collared_shirt/",
 	TOWN_COAT: "res://assets/world/communications/villagers/town_coat/",
+	CARDIGAN: "res://assets/world/information/villagers/cardigan/",
+	ARCHIVE_COAT: "res://assets/world/information/villagers/archive_coat/",
 }
 
 
-## The finest outfit the world has earned: shirts and coats in Communications;
+## The finest outfit the world has earned: cardigans and archive coats in Information;
+## shirts and coats in Communications;
 ## vests and aprons in Electrical; jackets in Industrial;
 ## long coats in Enlightenment;
 ## a doublet or show coat in the Renaissance;
@@ -87,6 +93,8 @@ const DIRS: Dictionary = {
 ## the cloth is woven in the Settled Age or later, field clothes from the turn of the Settled Age,
 ## else furs.
 static func for_world(world: WorldState) -> StringName:
+	if world.era_order >= INFORMATION_ERA:
+		return ARCHIVE_COAT if world.has_achievement(&"one_entry_two_room_books") else CARDIGAN
 	if world.era_order >= COMMUNICATIONS_ERA:
 		return TOWN_COAT if world.has_achievement(&"line_labels_match") else COLLARED_SHIRT
 	if world.era_order >= ELECTRICAL_ERA:

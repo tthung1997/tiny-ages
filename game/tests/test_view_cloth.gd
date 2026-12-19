@@ -67,6 +67,11 @@ func _dress_for(sim: Simulation, outfit: StringName) -> void:
 		VillagerOutfit.TOWN_COAT:
 			sim.world.era_order = VillagerOutfit.COMMUNICATIONS_ERA
 			sim.world.achievements.append(&"line_labels_match")
+		VillagerOutfit.CARDIGAN:
+			sim.world.era_order = VillagerOutfit.INFORMATION_ERA
+		VillagerOutfit.ARCHIVE_COAT:
+			sim.world.era_order = VillagerOutfit.INFORMATION_ERA
+			sim.world.achievements.append(&"one_entry_two_room_books")
 
 
 func test_the_view_starts_in_furs() -> void:

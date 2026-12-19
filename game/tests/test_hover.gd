@@ -233,6 +233,25 @@ func test_communications_names_the_signal_house_and_its_new_and_redrawn_pieces()
 	view.free()
 
 
+func test_information_redraws_the_reading_room_and_swaps_its_night_light() -> void:
+	var sim: Simulation = SimFixture.new_sim()
+	sim.advance_era(&"communications")
+	sim.world.achievements.append(&"light_in_another_room")
+	var view: WorldView = _view(sim)
+	var lamp: Sprite2D = view._lamp_glows[&"public_reading_room_glow"]
+	assert_true(lamp.texture.resource_path.contains("/electrical/"))
+	sim.advance_era(&"information")
+	sim.world.achievements.append_array([&"two_copies_agree", &"visitor_finds_it"])
+	view._refresh_props()
+	assert_true(lamp.texture.resource_path.contains("/information/"))
+	_assert_sprite_name(view, view._props[&"public_reading_room"], &"prop:public_reading_room",
+			"Open Reading Room")
+	_assert_sprite_name(view, view._props[&"comparison_shelter"], &"prop:comparison_shelter",
+			"Comparison Shelter")
+	_assert_sprite_name(view, view._props[&"copy_pavilion"], &"prop:copy_pavilion", "Copy Pavilion")
+	view.free()
+
+
 func _assert_sprite_name(view: WorldView, sprite: Sprite2D, key: StringName, name: String) -> void:
 	var spot: Vector2 = _solid_spot(sprite)
 	assert_true(sprite.visible and spot.is_finite(), String(key))

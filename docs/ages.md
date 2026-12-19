@@ -876,10 +876,9 @@ apparatus, the newest proof on the shelf, and buildings as neighbours learn to u
 | The Visitors Try the Line | 234 / 270 | A sketch and a practice run someone else can reproduce. |
 | A Record Others Can Read | 288 / 324 | Checked copies with the two room names, reply, and correction intact. |
 
-Both finales leave `records_shared`. A future **Information Age** could begin by asking
-whether to compare two copies at a public table or index the room books so visitors can find
-the same entry. The shift is from reaching someone to preserving information someone can
-find and verify later. There is no gate out of Communications and no Information Age gameplay yet.
+Both finales leave `records_shared` and the two checked room books. The six milestones and five
+real days of Communications open the [Information Age](#information-age); the flag is not an
+additional requirement.
 
 The **Signal House** puts a two-insulator mast, visible test dial, and public counter where
 the Light House stood, keeping its doorway, pine, and Electrical lights. The bell/flag and
@@ -896,6 +895,49 @@ Villagers change into collared shirts at the turn. *Labels at Both Ends* adds a 
 coat with contrasting lapels and cuffs. The same three faces and eleven poses carry over;
 aprons, packs, and other profession details remain separate overlays.
 
+## Information Age
+
+The Public Reading Room and Evening Workroom have two checked copies naming the sender and
+recipient, with the original message, reply and correction intact. In *Where shall the books
+open?*, the readers can lay the books side by side to **verify** what was said, or make an index
+so a visitor can **find** the same entry without asking the keeper. The choice leaves its own
+journal entry and a display at Records Hall. Neither answer is required later. Older saves
+qualify after the six Communications milestones and **8,640 ticks** in that age, with or without
+`records_shared`.
+
+| Milestone | Early / common day into Information | What the rooms keep |
+|---|---:|---|
+| Two Copies Agree | 24 / 60 | A way to check that the two room books tell the same story. |
+| A Source With a Name | 72 / 108 | The room and hand behind the words, not just the wording. |
+| One Entry, Two Room Books | 126 / 162 | A shared reference that leads to the same entry in either book. |
+| The Correction Keeps Its Date | 180 / 216 | The original and the dated correction, distinct and side by side. |
+| A Visitor Finds It | 234 / 270 | A visitor can find and verify a record without the keeper. |
+| A Copy That Can Travel | 288 / 324 | A copy with enough context for a stranger to check it. |
+
+Experience with the earlier call bell or speaking line can bring some forks forward. Every milestone
+also has a free common fork with two answers. Timing and the preceding milestone are the only
+prerequisites on that route; no optional answer, building, stock payment, or crossing is required.
+Decisions wait indefinitely. There is no town-wide network, inbox, notification sound, search chore,
+or upkeep for records. The last fork leaves `records_portable`, a premise for a possible
+**Computing Age** that could compare batches of records. Information remains open-ended: there is no
+gate to that successor.
+
+The stepped **Records Hall** replaces Signal House in its own footprint, with a large ledger and
+catalog drawers. **Comparison Shelter** shows two tilted books and a coral correction slip;
+**Copy Pavilion** shows an exposed lever press with paper on both sides. The **Open Reading Room**
+gains sawtooth skylights and visible shelves, and the **Reference Gallery** replaces the Trading
+Gallery's stall with a walk-in arch and lit racks for take-home sheets. Those two redraws keep
+their slots. The Signal Bench, Visitors' Line Room, Fittings Shop, and Copy Dispatch Shed are
+inherited. Rolled-sleeve cardigans mark the turn; the shared reference earns the longer archive
+coat. The six medals use the existing achievement panel.
+
+For a 1× standalone preview, run this from the repository root. Pan west for the gallery and
+shelter, or change `--hour=12` to `--hour=0` for night.
+
+```powershell
+godot_console --path game -- --new --nosave --manual --mode=window --scale=1 --era=information --fire --hour=12 --build=trading_post --flag=path_compare_copies --earn=light_in_another_room,two_copies_agree,one_entry_two_room_books,visitor_finds_it
+```
+
 ## Candidate ages (for reference)
 
 | Age | Life | Visible change |
@@ -911,7 +953,7 @@ aprons, packs, and other profession details remain separate overlays.
 | 9. Industrial | Small powered workshops, matching parts and sending them between towns ([Industrial Age](#industrial-age)) | Steam Workshop, Pattern Shop, Dispatch Shed, redrawn Smithy and Granary |
 | 10. Electrical | One shared lamp grows into a connection others can copy ([Electrical Age](#electrical-age)) | Light House, Lamp Works, Public Reading Room, redrawn Trading Post and Potters' Yard |
 | 11. Communications | A reply, a correction, and a record another group can use ([Communications Age](#communications-age)) | Signal House, Signal Bench, Visitors' Line Room, redrawn Fittings Shop and Copy Dispatch Shed |
-| 12. Information (proposed) | Finding, comparing, and trusting a shared record | Not implemented |
+| 12. Information | Finding, comparing, and trusting a shared record ([Information Age](#information-age)) | Records Hall, Comparison Shelter, Copy Pavilion, Open Reading Room and Reference Gallery |
 
 Recommended MVP scope: Age 1 in full, Age 2 as the first transition, Age 3 as a horizon only. Not yet confirmed.
 

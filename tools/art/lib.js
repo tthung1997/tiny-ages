@@ -205,6 +205,7 @@ function vil(o) {
     var jacket = ofit == 'work_jacket' || ofit == 'rolled_jacket';
     var apron = ofit == 'bench_apron', vest = ofit == 'work_vest' || apron;
     var townCoat = ofit == 'town_coat', collared = ofit == 'collared_shirt' || townCoat;
+    var cardigan = ofit == 'cardigan', archive = ofit == 'archive_coat';
     var rolled = ofit == 'work_coat' || ofit == 'rolled_jacket' || apron;
     var coat = ofit == 'waistcoat' || ofit == 'work_coat';
     var sole = o.fur ? '#5a4636' : '#4a3224';
@@ -244,12 +245,12 @@ function vil(o) {
         b.line(x0, y0, mx, my, cl.shirt, 2); b.line(mx, my, x1, y1, SK, 2); b.rect(mx, my, 2, 2, '#ece0b8');
         return;
       }
-      b.line(x0, y0, x1, y1, vest ? '#e1d3b2' : cl.shirt, 2);
-      if (rolled) {
+      b.line(x0, y0, x1, y1, archive ? cl.coat : (vest ? '#e1d3b2' : cl.shirt), 2);
+      if (rolled || cardigan) {
         var cw = Math.round((x0 + x1) / 2), ch = Math.round((y0 + y1) / 2);
         b.line(cw, ch, x1, y1, SK, 2); b.rect(cw, ch, 2, 2, cl.trim);
       }
-      if (townCoat) {
+      if (townCoat || archive) {
         var cuffX = Math.round((x0 + 2 * x1) / 3), cuffY = Math.round((y0 + 2 * y1) / 3);
         b.rect(cuffX, cuffY, 2, 1, cl.trim);
       }
@@ -264,6 +265,20 @@ function vil(o) {
     if (field) { b.rect(bx - 1, bodyTop + 2, 2, 1, '#cfc29a'); b.rect(bx - 1, bodyTop + 3, 2, ba - 1, SKD); }
     if (brz) b.rect(bx - 1, bodyTop + ba, 2, 1, BRONZE_D);
     b.rect(bx, bodyTop, bw, bh, cl.shirt); b.rect(bx, bodyTop + bh - 2, bw, 2, cl.shirtD); b.rect(bx, bodyTop + bh - 1, bw, 1, o.fur ? '#4a3224' : '#6b4a2f');
+    if (cardigan || archive) {
+      b.rect(bx - 1, bodyTop + ba, 2, 1, cl.trim);
+      if (archive) {
+        b.rect(bx, bodyTop, bw, bh + 1, cl.coat);
+        b.rect(bx - 1, bodyTop + bh - 2, bw + 2, 2, cl.coatD);
+        b.rect(bx, bodyTop + bh, bw, 1, cl.coatD);
+        b.rect(bx, bodyTop + bh - 1, 2, 1, '#c68b51');
+        b.rect(bx + bw - 2, bodyTop + bh - 1, 2, 1, '#c68b51');
+      } else {
+        b.rect(bx, bodyTop + bh - 1, bw, 1, cl.shirtD);
+      }
+      b.line(bx + 2, bodyTop + 1, bx + 3, bodyTop + 2, cl.trim);
+      b.px(bx + 3, bodyTop + 3, cl.trim);
+    }
     if (jacket) {
       b.rect(bx, bodyTop + bh - 1, bw, 1, cl.shirtD);
       b.rect(bx + 3, bodyTop + 1, 1, bh - 2, cl.trim);
@@ -382,10 +397,10 @@ function vil(o) {
       arm(sx - 1, sy, sx + 2, sy + 1); b.rect(sx + 2, sy + 1, 2, 2, SK);
       b.line(sx + 3, yb, sx + 3, 3, WOOD, 1); b.rect(sx + 3, 0, 1, 3, '#cfd8e0'); b.px(sx + 3, 3, '#c9a06a');
     } else {
-      b.rect(bx + bw - 1, bodyTop + 1, 2, fa, cl.shirt); b.rect(bx + bw - 1, bodyTop + 1 + fa, 2, 1, SK);
+      b.rect(bx + bw - 1, bodyTop + 1, 2, fa, archive ? cl.coat : cl.shirt); b.rect(bx + bw - 1, bodyTop + 1 + fa, 2, 1, SK);
       if (field) { b.rect(bx + bw - 1, bodyTop + 2, 2, 1, '#ece0b8'); b.rect(bx + bw - 1, bodyTop + 3, 2, fa - 2, SK); }
       if (brz) b.rect(bx + bw - 1, bodyTop + fa, 2, 1, BRONZE);
-      if (townCoat) b.rect(bx + bw - 1, bodyTop + fa, 2, 1, cl.trim);
+      if (townCoat || cardigan || archive) b.rect(bx + bw - 1, bodyTop + fa, 2, 1, cl.trim);
     }
     b.ell(hx - 2, hcy + 1, rx, ry, cl.hairD); // back hair
     if (o.hair == 'long') { b.rect(hx - rx - 2, hcy - 1, 4, ry + 4, cl.hairD); b.rect(hx - rx - 2, hcy - 1, 1, ry + 4, cl.hair); b.rect(hx - rx - 2, hcy + ry + 2, 4, 1, cl.hair); }

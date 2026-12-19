@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_pakv8"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_0gabi"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_raax5"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_0kaub"]
+
+[sub_resource type="Resource" id="Resource_socr0"]
+script = ExtResource("2_0gabi")
+kind = 1
+key = &"information_visitor_finds_it_common_1"
+
+[sub_resource type="Resource" id="Resource_y2p8j"]
+script = ExtResource("2_0gabi")
+kind = 10
+key = &"visitor_finds_it"
+text = "A Visitor Finds It"
+
+[sub_resource type="Resource" id="Resource_cwc8g"]
+script = ExtResource("2_0gabi")
+text = "The visitor looked up the sender, found the exchange in both room books and read back what the dated correction changed."
+
+[sub_resource type="Resource" id="Resource_50mer"]
+script = ExtResource("1_pakv8")
+id = &"information_visitor_finds_it_common_1"
+label = "Leave the sender's name to look up"
+effects = Array[ExtResource("2_0gabi")]([SubResource("Resource_socr0"), SubResource("Resource_y2p8j"), SubResource("Resource_cwc8g")])
+
+[sub_resource type="Resource" id="Resource_n5lna"]
+script = ExtResource("2_0gabi")
+kind = 1
+key = &"information_visitor_finds_it_common_3"
+
+[sub_resource type="Resource" id="Resource_gb7jd"]
+script = ExtResource("2_0gabi")
+kind = 10
+key = &"visitor_finds_it"
+text = "A Visitor Finds It"
+
+[sub_resource type="Resource" id="Resource_06gkr"]
+script = ExtResource("2_0gabi")
+text = "The visitor opened the subject index and followed it to the two copies. They found the original reply and the correction without a keeper."
+
+[sub_resource type="Resource" id="Resource_7e12s"]
+script = ExtResource("1_pakv8")
+id = &"information_visitor_finds_it_common_3"
+label = "Leave the message's subject to look up"
+effects = Array[ExtResource("2_0gabi")]([SubResource("Resource_n5lna"), SubResource("Resource_gb7jd"), SubResource("Resource_06gkr")])
+
+[sub_resource type="Resource" id="Resource_wlsm6"]
+script = ExtResource("3_raax5")
+kind = 8
+amount = 11
+
+[sub_resource type="Resource" id="Resource_i30aj"]
+script = ExtResource("3_raax5")
+kind = 11
+amount = 270
+
+[sub_resource type="Resource" id="Resource_5rb73"]
+script = ExtResource("3_raax5")
+kind = 9
+key = &"visitor_finds_it"
+negate = true
+
+[sub_resource type="Resource" id="Resource_kfivr"]
+script = ExtResource("3_raax5")
+kind = 9
+key = &"correction_keeps_its_date"
+
+[resource]
+script = ExtResource("4_0kaub")
+id = &"information_visitor_finds_it_common"
+title = "A Visitor Finds It"
+body = "A visitor missed the exchange and has never seen either book. What could they use to find the entry without asking the keepers?"
+category = &"settlement"
+requires = Array[ExtResource("3_raax5")]([SubResource("Resource_wlsm6"), SubResource("Resource_i30aj"), SubResource("Resource_5rb73"), SubResource("Resource_kfivr")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_pakv8")]([SubResource("Resource_50mer"), SubResource("Resource_7e12s")])
