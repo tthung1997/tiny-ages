@@ -97,18 +97,12 @@ static func gathering_cost_resource(resource: StringName) -> StringName:
 
 
 func can_start_gathering(resource: StringName) -> bool:
-	if resource == &"hunt" and not hunting_unlocked():
-		return false
 	if resource == &"flood_debris":
 		return world.weather in [&"rain", &"storm", &"flood"] and gathering_available(resource) \
 			and world.resource_amount(&"wood") >= FLOOD_DEBRIS_WOOD
 	var cost_resource: StringName = gathering_cost_resource(resource)
 	return cost_resource != &"" and gathering_available(resource) \
 		and world.resource_amount(cost_resource) >= config.gathering_entry_cost
-
-
-func hunting_unlocked() -> bool:
-	return world.has_flag(&"path_hunting")
 
 
 func pay_gathering_cost(resource: StringName, rescue: bool = false) -> bool:
@@ -133,7 +127,10 @@ func collect_flood_debris_wood(amount: int) -> void:
 
 func start_gathering_cooldown(resource: StringName) -> void:
 	var cooldown: int = config.gathering_cooldown_days * config.ticks_per_day
-	world.gathering_ready_ticks[_gathering_stock(resource)] = world.tick + cooldown
+	var stock: StringName = _gathering_stock(resource)
+	world.gathering_ready_ticks[stock] = world.tick + cooldown
+	if stock == &"food":
+		world.pending_food_game = &""
 
 
 ## Awards a completed round at most once per cooldown. Only called for player-driven play.
@@ -145,8 +142,7 @@ func reward_gathering(resource: StringName, amount: int) -> int:
 	if amount < 0:
 		push_error("Negative gathering reward for %s: %d" % [resource, amount])
 		return 0
-	if amount == 0 or not gathering_available(resource) \
-			or (resource == &"hunt" and not hunting_unlocked()):
+	if amount == 0 or not gathering_available(resource):
 		return 0
 	start_gathering_cooldown(resource)
 	world.add_resource(stock, amount)

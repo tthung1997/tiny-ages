@@ -3,6 +3,7 @@ extends McpTestSuite
 ## panel and the settings panel (docs/gameplay.md P2), and the window settings they change.
 
 const SETTINGS_PATH: String = "user://test_settings.cfg"
+const FOOD_GAME_SAVE_PATH: String = "user://test_food_game_offer.tres"
 
 
 class GatheringGame extends Game:
@@ -15,8 +16,9 @@ func suite_name() -> String:
 
 
 func teardown() -> void:
-	if FileAccess.file_exists(SETTINGS_PATH):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS_PATH))
+	for path: String in [SETTINGS_PATH, FOOD_GAME_SAVE_PATH]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func _buttons(panel: PanelHost) -> Array[Button]:
@@ -371,9 +373,10 @@ func test_fishing_switches_from_cast_to_reel_and_pays_out_after_landing() -> voi
 	panel.free()
 
 
-func test_the_food_icon_randomly_opens_an_unlocked_game_without_charging() -> void:
+func test_the_food_icon_randomly_opens_both_games_from_the_start_without_charging() -> void:
 	var game: GatheringGame = GatheringGame.new()
-	game.sim = SimFixture.new_sim()
+	game._autosave = false
+	game.sim = SimFixture.new_sim(1, false)
 	game.sim.world.resources[&"wood"] = 6
 	game._gathering_rng.seed = 7
 	var panel: PanelHost = game.get("_panel")
@@ -383,29 +386,62 @@ func test_the_food_icon_randomly_opens_an_unlocked_game_without_charging() -> vo
 	game.add_child(icons)
 	game.add_child(tooltip)
 	icons.gathering_requested.connect(game._on_gathering_requested)
-	icons.gathering_requested.emit(&"food")
-	assert_true(panel.shows_gathering(&"food"), "Before hunting unlocks, only fishing opens")
-	panel.close_panel()
 
-	game.sim.world.flags[&"path_hunting"] = true
 	var opened: Dictionary[StringName, bool] = {}
+	var cooldown: int = game.sim.config.gathering_cooldown_days * game.sim.config.ticks_per_day
 	for _click: int in 24:
 		icons.gathering_requested.emit(&"food")
 		assert_eq(panel.mode(), &"gathering", "Opens a game directly, with no picker")
 		var board: GatheringBoard = panel.get("_gathering_board")
 		if board == null:
 			break
-		opened[board.resource()] = true
+		var kind: StringName = board.resource()
+		opened[kind] = true
 		icons.gathering_requested.emit(&"food")
 		assert_eq(panel.get("_gathering_board"), board, "Do not replace an open round")
 		panel.close_panel()
 		if opened.size() == 2:
 			break
+		game.sim.start_gathering_cooldown(kind)
+		game.sim.world.tick += cooldown
 	assert_true(opened.has(&"food") and opened.has(&"hunt"), "Both games can come up")
 	assert_eq(game.sim.world.resource_amount(&"wood"), 6, "Opening is free")
 	game.sim.start_gathering_cooldown(&"food")
 	icons.gathering_requested.emit(&"food")
 	assert_false(panel.is_open(), "The shared cooldown still blocks the food icon")
+	game.free()
+
+
+func test_a_food_game_offer_survives_reloading_and_leaving_without_finishing() -> void:
+	var game: GatheringGame = GatheringGame.new()
+	game._save_path = FOOD_GAME_SAVE_PATH
+	game.sim = SimFixture.new_sim()
+	game.sim.world.resources[&"wood"] = 6
+	game._gathering_rng.seed = 7
+	var panel: PanelHost = game.get("_panel")
+	game.add_child(panel)
+	game.add_child(game.get("_icons"))
+	game.add_child(game.get("_tooltip"))
+	game._on_gathering_requested(GatheringRound.FOOD)
+	var board: GatheringBoard = panel.get("_gathering_board")
+	var offered: StringName = board.resource()
+	panel.close_panel()
+	var saved: WorldState = SaveStore.load_world(FOOD_GAME_SAVE_PATH)
+	assert_true(saved != null, "The first preview saves its choice without waiting for autosave")
+	if saved != null:
+		assert_eq(saved.pending_food_game, offered)
+		game.sim = Simulation.new(saved, game.sim.config, game.sim.content)
+	for _click: int in 8:
+		game._on_gathering_requested(GatheringRound.FOOD)
+		assert_true(panel.shows_gathering(offered), "Reopening cannot reroll the offer")
+		panel.close_panel()
+	assert_eq(game.sim.world.resource_amount(&"wood"), 6, "Previewing is still free")
+	game._on_gathering_requested(GatheringRound.FOOD)
+	game._on_gathering_start_requested(offered)
+	assert_eq(game.sim.world.resource_amount(&"wood"), 6 - game.sim.config.gathering_entry_cost)
+	panel.close_panel()
+	game._on_gathering_requested(GatheringRound.FOOD)
+	assert_true(panel.shows_gathering(offered), "Abandoning a paid round does not reroll it")
 	game.free()
 
 
@@ -515,7 +551,6 @@ func _begin_debris_as(game: GatheringGame, begin: Button, rescue: bool) -> void:
 
 func test_hunting_reports_one_completed_toss() -> void:
 	var sim: Simulation = SimFixture.new_sim()
-	sim.world.flags[&"path_hunting"] = true
 	sim.world.resources[&"wood"] = 6
 	var panel: PanelHost = PanelHost.new()
 	var activity: GatheringRound = GatheringRound.new(&"hunt", RandomNumberGenerator.new())
@@ -536,13 +571,15 @@ func test_hunting_reports_one_completed_toss() -> void:
 	assert_eq(sim.world.resource_amount(&"wood"), 4, "Cannot charge again after starting")
 	var board: GatheringBoard = panel.get("_gathering_board")
 	var glade: HuntField = board.get("_hunt_field")
-	assert_false(glade.is_processing(), "No countdown once the hunt is open")
-	assert_true(glade._release(Vector2(HuntShot.MIN_PULL, 0)), "Valid toss that falls short")
+	glade._process(2.0)
+	assert_false(activity.hunt.released, "Wind animation does not start the toss")
+	assert_true(landed.is_empty(), "Aiming still has no countdown")
+	assert_true(activity.hunt.release(Vector2(HuntShot.MIN_PULL, 0)), "Valid toss that falls short")
 	glade._process(0.3)
 	assert_true(landed.is_empty(), "Wait for the animation")
 	glade._process(1.0)
 	assert_eq(landed, [activity] as Array[GatheringRound])
-	assert_false(glade._release(Vector2(20, 0)), "The round cannot start a second flight")
+	assert_false(activity.hunt.release(Vector2(20, 0)), "The round cannot start a second flight")
 	assert_false(glade.is_processing())
 	panel.finish_gathering(0)
 	assert_true(_texts(panel).has("The deer slipped away.\nNo food this time."))
@@ -558,7 +595,7 @@ func test_a_hit_waits_for_the_spear_to_follow_through_to_the_ground() -> void:
 	panel.start_gathering()
 	var board: GatheringBoard = panel.get("_gathering_board")
 	var glade: HuntField = board.get("_hunt_field")
-	assert_true(glade._release(Vector2(30, -14)))
+	assert_true(activity.hunt.release(Vector2(30, -14)))
 	assert_true(activity.hunt.hit)
 	var contact: float = activity.hunt.contact_progress * HuntField.FLIGHT_SECONDS
 	glade._process(contact)

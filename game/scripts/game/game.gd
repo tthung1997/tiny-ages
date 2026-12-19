@@ -398,10 +398,11 @@ func _on_gathering_requested(resource: StringName) -> void:
 	if not sim.can_start_gathering(resource) or _panel.shows_gathering(resource) \
 			or _panel.shows_gathering(GatheringRound.HUNT):
 		return
-	var kind: StringName = resource
-	if sim.hunting_unlocked() and _gathering_rng.randi_range(0, 1) == 1:
-		kind = GatheringRound.HUNT
-	_open_gathering(kind)
+	if sim.world.pending_food_game == &"":
+		sim.world.pending_food_game = GatheringRound.HUNT \
+			if _gathering_rng.randi_range(0, 1) == 1 else GatheringRound.FOOD
+		_save()
+	_open_gathering(sim.world.pending_food_game)
 
 
 func _open_gathering(resource: StringName) -> void:

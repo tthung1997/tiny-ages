@@ -11,6 +11,11 @@ const INITIAL_PULL: Vector2 = Vector2(27, 0)
 const FLIGHT_SECONDS: float = 0.65
 const FLEE_SECONDS: float = 0.38
 const WIND_PLATE: Color = Color("332e37")
+const LEAF_EDGE: Color = Color("674331")
+const LEAF_COLORS: Array[Color] = [Color("c67b3a"), Color("ba6040"), Color("a69249")]
+const LEAF_STARTS: Array[Vector2] = [
+	Vector2(41, 27), Vector2(133, 39), Vector2(235, 23), Vector2(314, 35),
+]
 const AIM_COLOR: Color = Color("fff1ba")
 
 var _shot: HuntShot
@@ -18,6 +23,7 @@ var _pull: Vector2 = INITIAL_PULL
 var _drag_origin: Vector2
 var _dragging: bool = false
 var _elapsed: float = 0.0
+var _wind_time: float = 0.0
 
 
 func _init(shot: HuntShot) -> void:
@@ -27,14 +33,13 @@ func _init(shot: HuntShot) -> void:
 	focus_exited.connect(_cancel_drag)
 
 
-func _ready() -> void:
-	set_process(false)
-
-
 func _process(delta: float) -> void:
+	_wind_time += delta
+	queue_redraw()
+	if not _shot.released:
+		return
 	var finish: float = FLIGHT_SECONDS + FLEE_SECONDS
 	_elapsed = minf(_elapsed + delta, finish)
-	queue_redraw()
 	if _elapsed >= finish:
 		set_process(false)
 		shot_landed.emit()
@@ -58,14 +63,14 @@ func _gui_input(event: InputEvent) -> void:
 			_pull = Vector2.ZERO
 		elif _dragging:
 			_dragging = false
-			if not _release(_drag_origin - event.position):
+			if not _shot.release(_drag_origin - event.position):
 				_pull = INITIAL_PULL
 		else:
 			return
 	elif event is InputEventMouseMotion and _dragging:
 		_pull = HuntShot.limit_pull(_drag_origin - event.position)
 	elif not _dragging and event.is_action_pressed(&"ui_accept"):
-		_release(_pull)
+		_shot.release(_pull)
 	elif _dragging or not _adjust_aim(event):
 		return
 	accept_event()
@@ -75,6 +80,8 @@ func _gui_input(event: InputEvent) -> void:
 func _draw() -> void:
 	var offset: Vector2 = _board_offset()
 	draw_texture(GLADE, offset)
+	if _shot.wind != 0 and _elapsed < FLIGHT_SECONDS + FLEE_SECONDS:
+		_draw_wind_leaves(offset)
 	_draw_wind()
 	var flight: float = minf(1.0, _elapsed / FLIGHT_SECONDS)
 	var contact_time: float = _shot.contact_progress * FLIGHT_SECONDS
@@ -122,13 +129,6 @@ func _board_offset() -> Vector2:
 	return Vector2(floorf((size.x - GLADE.get_width()) * 0.5), 0)
 
 
-func _release(pull: Vector2) -> bool:
-	if not _shot.release(pull):
-		return false
-	set_process(true)
-	return true
-
-
 func _cancel_drag() -> void:
 	if _dragging:
 		_dragging = false
@@ -163,6 +163,32 @@ func _draw_wind() -> void:
 		tip + Vector2(-3 * direction, 3)], AIM_COLOR)
 	draw_string(get_theme_default_font(), Vector2(10, 15), "Wind %d" % absi(_shot.wind),
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, AIM_COLOR)
+
+
+func _draw_wind_leaves(offset: Vector2) -> void:
+	var strength: float = inverse_lerp(HuntShot.WIND_MIN, HuntShot.WIND_MAX, absf(_shot.wind))
+	var direction: float = signf(_shot.wind)
+	var span: float = GLADE.get_width() - 12.0
+	for index: int in LEAF_STARTS.size():
+		var start: Vector2 = LEAF_STARTS[index]
+		var speed: float = lerpf(56.0, 144.0, strength) + index * 2.0
+		var phase: float = _wind_time * (lerpf(2.4, 5.4, strength) + index * 0.3) + index * 2.3
+		var x: float = fposmod(start.x + _wind_time * speed * direction, span)
+		var at: Vector2 = offset + Vector2(
+			x + 6.0, start.y + sin(phase) * lerpf(3.0, 7.0, strength)
+		).round()
+		var fade: float = smoothstep(0.0, 16.0, minf(x, span - x))
+		var edge: Color = Color(LEAF_EDGE, fade)
+		var fill: Color = Color(LEAF_COLORS[index % LEAF_COLORS.size()], fade)
+		var turn: float = cos(phase * 1.7)
+		if absf(turn) < 0.3:
+			draw_rect(Rect2(at + Vector2(-1, 0), Vector2(3, 1)), edge)
+			continue
+		var tilt: float = signf(turn)
+		draw_rect(Rect2(at + Vector2(-2, 0), Vector2(5, 1)), edge)
+		draw_rect(Rect2(at + Vector2(-1, -tilt), Vector2(3, 1)), fill)
+		draw_rect(Rect2(at + Vector2(0, tilt), Vector2(2, 1)), edge)
+		draw_rect(Rect2(at + Vector2(-1, 0), Vector2(3, 1)), fill)
 
 
 func _draw_landing(offset: Vector2, elapsed: float) -> void:
