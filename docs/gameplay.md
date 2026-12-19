@@ -24,11 +24,15 @@ placeholder and does not yet follow these decisions; see "What this changes".
     puts the bait upstream of the ripple. The fish hooks automatically when the float arrives;
     hold to reel while the line is slack. When the rod bends, tap Space or click repeatedly to
     fill the meter above the fish. If it empties, the line breaks and ends the round without a
-    reward. A small fish gives 4 food; a big fish gives 6. The food icon opens Drift Fishing
-    until the hunting path is chosen, then randomly opens either Drift Fishing or **Spear Toss**.
+    reward. A small fish gives 4 food; a big fish gives 6. From the start, the food icon randomly
+    opens either Drift Fishing or **Spear Toss**, regardless of the settlement's hunting choice.
+    The first click picks the game, and it stays picked through closing the panel or restarting.
+    After the round ends, win or lose, the next visit after the cooldown rolls again.
     In Spear Toss, begin for 2 wood, then pull back from the
     spear and release (or aim with the arrow keys and press Space). The dotted guide shows
-    the path and ground marker in still air. A left wind shortens the toss, so aim farther;
+    the path and ground marker in still air. Leaves drift with the wind and tumble faster when
+    it blows harder.
+    A left wind shortens the toss, so aim farther;
     a right wind carries it farther, so aim shorter. The stronger the wind, the more you
     need to adjust. The spear follows its arc to the ground and comes to rest at that angle.
     There's no countdown; you get one toss, and a hit brings home 4 food. A missed deer
