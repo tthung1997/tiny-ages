@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_483nb"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_i5s26"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_qx0n5"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_eyxcd"]
+
+[sub_resource type="Resource" id="Resource_n2bq2"]
+script = ExtResource("2_i5s26")
+kind = 1
+key = &"information_correction_keeps_its_date_path_speaking_line_1"
+
+[sub_resource type="Resource" id="Resource_a11su"]
+script = ExtResource("2_i5s26")
+kind = 10
+key = &"correction_keeps_its_date"
+text = "The Correction Keeps Its Date"
+
+[sub_resource type="Resource" id="Resource_sfvdf"]
+script = ExtResource("2_i5s26")
+text = "One keeper spoke the correction and its date. The other read both back before they wrote matching notes beside the untouched reply."
+
+[sub_resource type="Resource" id="Resource_7a034"]
+script = ExtResource("1_483nb")
+id = &"information_correction_keeps_its_date_path_speaking_line_1"
+label = "Read back a dated note"
+effects = Array[ExtResource("2_i5s26")]([SubResource("Resource_n2bq2"), SubResource("Resource_a11su"), SubResource("Resource_sfvdf")])
+
+[sub_resource type="Resource" id="Resource_fr2fh"]
+script = ExtResource("2_i5s26")
+kind = 1
+key = &"information_correction_keeps_its_date_path_speaking_line_3"
+
+[sub_resource type="Resource" id="Resource_mqlnm"]
+script = ExtResource("2_i5s26")
+kind = 10
+key = &"correction_keeps_its_date"
+text = "The Correction Keeps Its Date"
+
+[sub_resource type="Resource" id="Resource_y1q8v"]
+script = ExtResource("2_i5s26")
+text = "The keepers wrote up the call that set the detail right. Both books kept that dated transcript with a page reference to the original reply."
+
+[sub_resource type="Resource" id="Resource_2mkta"]
+script = ExtResource("1_483nb")
+id = &"information_correction_keeps_its_date_path_speaking_line_3"
+label = "Keep a transcript of the second call"
+effects = Array[ExtResource("2_i5s26")]([SubResource("Resource_fr2fh"), SubResource("Resource_mqlnm"), SubResource("Resource_y1q8v")])
+
+[sub_resource type="Resource" id="Resource_r4a0h"]
+script = ExtResource("3_qx0n5")
+kind = 8
+amount = 11
+
+[sub_resource type="Resource" id="Resource_r432a"]
+script = ExtResource("3_qx0n5")
+kind = 11
+amount = 180
+
+[sub_resource type="Resource" id="Resource_04o76"]
+script = ExtResource("3_qx0n5")
+kind = 9
+key = &"correction_keeps_its_date"
+negate = true
+
+[sub_resource type="Resource" id="Resource_yqsqe"]
+script = ExtResource("3_qx0n5")
+kind = 9
+key = &"one_entry_two_room_books"
+
+[sub_resource type="Resource" id="Resource_mrwpd"]
+script = ExtResource("3_qx0n5")
+key = &"path_speaking_line"
+
+[resource]
+script = ExtResource("4_eyxcd")
+id = &"information_correction_keeps_its_date_path_speaking_line"
+title = "The Correction Keeps Its Date"
+body = "A detail in the original reply needs setting right. How can both books keep the old words and show when the new ones were added?"
+category = &"settlement"
+requires = Array[ExtResource("3_qx0n5")]([SubResource("Resource_r4a0h"), SubResource("Resource_r432a"), SubResource("Resource_04o76"), SubResource("Resource_yqsqe"), SubResource("Resource_mrwpd")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_483nb")]([SubResource("Resource_7a034"), SubResource("Resource_2mkta")])

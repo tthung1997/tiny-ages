@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_rer2s"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_ko6jk"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_un1mw"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_dpl7c"]
+
+[sub_resource type="Resource" id="Resource_pdpnr"]
+script = ExtResource("2_ko6jk")
+kind = 1
+key = &"information_source_with_a_name_common_1"
+
+[sub_resource type="Resource" id="Resource_otbma"]
+script = ExtResource("2_ko6jk")
+kind = 10
+key = &"source_with_a_name"
+text = "A Source With a Name"
+
+[sub_resource type="Resource" id="Resource_qmvc5"]
+script = ExtResource("2_ko6jk")
+text = "Each heading named the sender and recipient with their rooms. A reader could tell who had spoken and who had written back."
+
+[sub_resource type="Resource" id="Resource_govef"]
+script = ExtResource("1_rer2s")
+id = &"information_source_with_a_name_common_1"
+label = "Name both hands in the heading"
+effects = Array[ExtResource("2_ko6jk")]([SubResource("Resource_pdpnr"), SubResource("Resource_otbma"), SubResource("Resource_qmvc5")])
+
+[sub_resource type="Resource" id="Resource_3upp3"]
+script = ExtResource("2_ko6jk")
+kind = 1
+key = &"information_source_with_a_name_common_3"
+
+[sub_resource type="Resource" id="Resource_wvex8"]
+script = ExtResource("2_ko6jk")
+kind = 10
+key = &"source_with_a_name"
+text = "A Source With a Name"
+
+[sub_resource type="Resource" id="Resource_jjbs7"]
+script = ExtResource("2_ko6jk")
+text = "The neighbours signed beside the message and the reply, with the other room named on each line. A new reader could follow who was answering whom."
+
+[sub_resource type="Resource" id="Resource_ptmfi"]
+script = ExtResource("1_rer2s")
+id = &"information_source_with_a_name_common_3"
+label = "Put the names beside their lines"
+effects = Array[ExtResource("2_ko6jk")]([SubResource("Resource_3upp3"), SubResource("Resource_wvex8"), SubResource("Resource_jjbs7")])
+
+[sub_resource type="Resource" id="Resource_j8pe5"]
+script = ExtResource("3_un1mw")
+kind = 8
+amount = 11
+
+[sub_resource type="Resource" id="Resource_c8v01"]
+script = ExtResource("3_un1mw")
+kind = 11
+amount = 108
+
+[sub_resource type="Resource" id="Resource_nnhp8"]
+script = ExtResource("3_un1mw")
+kind = 9
+key = &"source_with_a_name"
+negate = true
+
+[sub_resource type="Resource" id="Resource_qcabp"]
+script = ExtResource("3_un1mw")
+kind = 9
+key = &"two_copies_agree"
+
+[resource]
+script = ExtResource("4_dpl7c")
+id = &"information_source_with_a_name_common"
+title = "A Source With a Name"
+body = "The copies agree, but a reader who wasn't there needs to know who sent the message and who received it. Where should they look first?"
+category = &"settlement"
+requires = Array[ExtResource("3_un1mw")]([SubResource("Resource_j8pe5"), SubResource("Resource_c8v01"), SubResource("Resource_nnhp8"), SubResource("Resource_qcabp")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_rer2s")]([SubResource("Resource_govef"), SubResource("Resource_ptmfi")])

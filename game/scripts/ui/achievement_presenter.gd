@@ -25,22 +25,24 @@ const ICON_ORDER: Array[StringName] = [
 	&"light_in_another_room", &"connection_others_can_use",
 	&"first_reply", &"reply_means_received", &"line_labels_match", &"message_set_right",
 	&"visitors_try_the_line", &"record_others_can_read",
+	&"two_copies_agree", &"source_with_a_name", &"one_entry_two_room_books",
+	&"correction_keeps_its_date", &"visitor_finds_it", &"copy_that_can_travel",
 ]
 const ICONS_PATH: String = "res://assets/ui/achievements.png"
 const CELL: Vector2i = Vector2i(20, 20)
 ## Shown for an achievement with no icon of its own: the cell after the last one in `ICON_ORDER`.
-const GENERIC_ICON: int = 69
+const GENERIC_ICON: int = 75
 ## One-offs and the newest milestones, which are not listed in a later age's gate.
 const EXTRA_AGES: Dictionary[StringName, StringName] = {
 	&"rare_visitor": &"cave",
 	&"the_first_field": &"settled",
 	&"a_place_to_stay": &"settled",
-	&"first_reply": &"communications",
-	&"reply_means_received": &"communications",
-	&"line_labels_match": &"communications",
-	&"message_set_right": &"communications",
-	&"visitors_try_the_line": &"communications",
-	&"record_others_can_read": &"communications",
+	&"two_copies_agree": &"information",
+	&"source_with_a_name": &"information",
+	&"one_entry_two_room_books": &"information",
+	&"correction_keeps_its_date": &"information",
+	&"visitor_finds_it": &"information",
+	&"copy_that_can_travel": &"information",
 }
 
 

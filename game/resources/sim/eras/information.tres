@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EraDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/era_def.gd" id="1_d0ahh"]
+
+[resource]
+script = ExtResource("1_d0ahh")
+id = &"information"
+display_name = "Information Age"
+order = 11
+description = "Records other hands can find, check, and carry."
+intro_text = "The two room books stayed open. A visitor could find out not just what was said, but who said it and what changed."
+housing = 14
+max_villagers = 14
+food_need_scale = 1.7
+food_yield_scale = 1.7
+wood_yield_scale = 1.5
+required_achievements = Array[StringName]([&"first_reply", &"reply_means_received", &"line_labels_match", &"message_set_right", &"visitors_try_the_line", &"record_others_can_read"])
+min_ticks_in_previous_era = 8640
+turn_event = &"where_shall_the_books_open"

@@ -53,7 +53,7 @@ func test_both_openers_turn_a_legacy_electrical_world_at_the_exact_gate() -> voi
 	assert_ne(journal_lines[0], journal_lines[1], "The two fittings leave distinct memories")
 
 
-func test_every_common_road_is_free_and_the_finale_leaves_the_age_open() -> void:
+func test_every_common_road_is_free_and_the_finale_sets_up_information() -> void:
 	for answer: int in 2:
 		var sim: Simulation = SimFixture.new_sim(1, false)
 		sim.advance_era(&"communications")
@@ -80,7 +80,9 @@ func test_every_common_road_is_free_and_the_finale_leaves_the_age_open() -> void
 			assert_eq(sim.world.has_flag(&"records_shared"), i == MILESTONES.size() - 1)
 		assert_true(sim.world.buildings.is_empty())
 		assert_false(WorldLayout.crossing_open(sim.world))
-		assert_true(sim.content.next_era(sim.world.era_order) == null)
+		assert_eq(sim.world.era, &"communications")
+		var successor: EraDef = sim.content.next_era(sim.world.era_order)
+		assert_true(successor != null and successor.id == &"information")
 
 
 func test_route_specific_reply_stays_open_past_the_common_route_while_away() -> void:

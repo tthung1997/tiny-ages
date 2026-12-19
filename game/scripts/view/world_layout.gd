@@ -10,7 +10,7 @@ const ASSET_ROOT: String = "res://assets/world/"
 ## (docs/ages.md V10: the world accumulates, and a slot is upgraded in place).
 const ERA_DIRS: Array[String] = [
 	"cave", "settled", "bronze", "iron", "classical", "medieval", "renaissance", "enlightenment",
-	"industrial", "electrical", "communications",
+	"industrial", "electrical", "communications", "information",
 ]
 ## The fur sheets, the first outfit; the others are in `VillagerOutfit.DIRS`.
 const VILLAGER_DIR: String = "res://assets/world/cave/villagers/"
@@ -125,6 +125,8 @@ const PIECE_HOVER_NAMES: Dictionary[String, String] = {
 	"electrical/potters_yard.png": "Potters' Bottle Kiln",
 	"communications/pattern_shop.png": "Fittings Shop",
 	"communications/dispatch_shed.png": "Copy Dispatch Shed",
+	"information/building_trading_post.png": "Reference Gallery",
+	"information/public_reading_room.png": "Open Reading Room",
 }
 ## A building the view hides while another stands (or is going up) on its ground: the Granary takes
 ## the Drying Rack's place, so a field and a store do not stand on each other. The sim keeps both.

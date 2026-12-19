@@ -105,7 +105,8 @@ func test_every_achievement_the_game_can_grant_has_an_icon_and_an_age() -> void:
 	assert_eq(pages.size(), content.eras.size())
 	for page: AchievementPresenter.Page in pages:
 		assert_ne(page.label, "Other achievements", "Missing an age for %s" % [page.keys])
-	assert_eq(pages[0].label, "Communications Age")
+	assert_eq(pages[0].label, "Information Age")
+	assert_eq(pages[1].label, "Communications Age")
 	assert_eq(pages[-1].label, "Cave Age")
 
 

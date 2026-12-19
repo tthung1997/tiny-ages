@@ -1,5 +1,5 @@
-// @open tools/art/dist/ui_achievements_1400_canvas.png
-// @canvas 1400x20
+// @open tools/art/dist/ui_achievements_1520_canvas.png
+// @canvas 1520x20
 // The achievement icons, one sheet of round medals (20x20 each, in the order of
 // AchievementPresenter.ICON_ORDER, then a plain rosette for any achievement without its own)
 // -> art/reference/ui_achievements.png and game/assets/ui/achievements.png. The cell order is
@@ -399,6 +399,38 @@ function sharedRecord(g) {
   g.rect(2, 6, 2, 1, '#ba8647'); g.rect(8, 6, 2, 1, '#ba8647');
 }
 
+function copiesAgree(g) {
+  g.rect(1, 4, 5, 6, '#a66250'); g.rect(6, 4, 5, 6, '#38606a');
+  g.rect(2, 3, 3, 5, '#fff1cb'); g.rect(7, 3, 3, 5, '#fff1cb');
+  g.line(4, 5, 6, 7, '#906135'); g.line(6, 7, 9, 3, '#906135');
+}
+function namedSource(g) {
+  g.rect(2, 1, 8, 10, '#38606a'); g.rect(3, 2, 6, 8, '#e7c892');
+  g.rect(4, 4, 4, 1, '#654638'); g.rect(4, 6, 3, 1, '#654638');
+  g.ell(8.5, 8.5, 2.5, 2.5, '#a66250');
+}
+function sharedIndex(g) {
+  g.rect(1, 4, 10, 7, '#654638');
+  g.rect(2, 3, 8, 3, '#dfc79c'); g.rect(3, 2, 2, 2, '#38606a');
+  g.rect(7, 1, 2, 3, '#a66250'); g.rect(2, 7, 8, 3, '#af6f49');
+  g.rect(5, 8, 3, 1, '#fff1cb');
+}
+function datedCorrection(g) {
+  g.rect(0, 3, 7, 7, '#38606a'); g.rect(1, 4, 5, 5, '#dfc79c');
+  g.rect(6, 2, 6, 9, '#a66250'); g.rect(7, 4, 4, 5, '#fff1cb');
+  g.rect(8, 6, 2, 1, '#654638');
+}
+function foundEntry(g) {
+  g.rect(1, 1, 7, 10, '#c68b51'); g.rect(2, 2, 5, 8, '#fff1cb');
+  g.rect(3, 4, 3, 1, '#654638'); g.ell(7, 6, 3, 3, '#38606a');
+  g.ell(7, 6, 1.7, 1.7, '#b8d5d4'); g.line(9, 8, 11, 10, INK, 2);
+}
+function portableCopy(g) {
+  g.rect(1, 3, 10, 8, '#c68b51'); g.rect(2, 4, 8, 6, '#e7c892');
+  g.line(2, 4, 6, 7, '#654638'); g.line(6, 7, 9, 4, '#654638');
+  g.ell(6, 7, 1.8, 1.8, '#a66250');
+}
+
 var GLYPHS = [fire, stoneTools, food, stories, group, garden, roof, harvest, clay, cloth, village,
   greenStone, field, pen, butterfly, crucible, alloy, brickWall, wheel, town, sail,
   bloom, shareSheaf, hillFort, weighedCoin, tablet, longship,
@@ -408,7 +440,8 @@ var GLYPHS = [fire, stoneTools, food, stories, group, garden, roof, harvest, cla
   reports, checkedRules, method, trial, correction, travellingPattern,
   flywheel, pairedCollars, workbench, sampleRack, partsCrate, roomPlan,
   steadyLamp, matchedFittings, sharedTable, pairedLamps, readingBay, connectionPlan,
-  firstReply, replyCards, lineLabels, correctedEntry, practiceLine, sharedRecord, rosette];
+  firstReply, replyCards, lineLabels, correctedEntry, practiceLine, sharedRecord,
+  copiesAgree, namedSource, sharedIndex, datedCorrection, foundEntry, portableCopy, rosette];
 var SHEET = new Buf(GLYPHS.length * 20, 20);
 for (var i = 0; i < GLYPHS.length; i++) {
   var medal = new Buf(18, 18);

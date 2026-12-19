@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_a2k71"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_3ca01"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_omnuw"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_0jun8"]
+
+[sub_resource type="Resource" id="Resource_vq3ny"]
+script = ExtResource("2_3ca01")
+kind = 1
+key = &"information_one_entry_two_room_books_common_1"
+
+[sub_resource type="Resource" id="Resource_pjsyo"]
+script = ExtResource("2_3ca01")
+kind = 10
+key = &"one_entry_two_room_books"
+text = "One Entry, Two Room Books"
+
+[sub_resource type="Resource" id="Resource_8orlo"]
+script = ExtResource("2_3ca01")
+text = "A short entry mark went in both margins and both indexes. The mark found the same exchange in either room."
+
+[sub_resource type="Resource" id="Resource_sw2cf"]
+script = ExtResource("1_a2k71")
+id = &"information_one_entry_two_room_books_common_1"
+label = "Give the entry one mark in both books"
+effects = Array[ExtResource("2_3ca01")]([SubResource("Resource_vq3ny"), SubResource("Resource_pjsyo"), SubResource("Resource_8orlo")])
+
+[sub_resource type="Resource" id="Resource_c1qvx"]
+script = ExtResource("2_3ca01")
+kind = 1
+key = &"information_one_entry_two_room_books_common_3"
+
+[sub_resource type="Resource" id="Resource_vvtuv"]
+script = ExtResource("2_3ca01")
+kind = 10
+key = &"one_entry_two_room_books"
+text = "One Entry, Two Room Books"
+
+[sub_resource type="Resource" id="Resource_n2bq2"]
+script = ExtResource("2_3ca01")
+text = "Each index gave the entry once, with a page number for each room book. Someone in either room could find their own copy and point to the other."
+
+[sub_resource type="Resource" id="Resource_a11su"]
+script = ExtResource("1_a2k71")
+id = &"information_one_entry_two_room_books_common_3"
+label = "List the two page numbers together"
+effects = Array[ExtResource("2_3ca01")]([SubResource("Resource_c1qvx"), SubResource("Resource_vvtuv"), SubResource("Resource_n2bq2")])
+
+[sub_resource type="Resource" id="Resource_sfvdf"]
+script = ExtResource("3_omnuw")
+kind = 8
+amount = 11
+
+[sub_resource type="Resource" id="Resource_7a034"]
+script = ExtResource("3_omnuw")
+kind = 11
+amount = 162
+
+[sub_resource type="Resource" id="Resource_fr2fh"]
+script = ExtResource("3_omnuw")
+kind = 9
+key = &"one_entry_two_room_books"
+negate = true
+
+[sub_resource type="Resource" id="Resource_mqlnm"]
+script = ExtResource("3_omnuw")
+kind = 9
+key = &"source_with_a_name"
+
+[resource]
+script = ExtResource("4_0jun8")
+id = &"information_one_entry_two_room_books_common"
+title = "One Entry, Two Room Books"
+body = "A reader can find a named reply in one book. What will point them to the same entry at the other end?"
+category = &"settlement"
+requires = Array[ExtResource("3_omnuw")]([SubResource("Resource_sfvdf"), SubResource("Resource_7a034"), SubResource("Resource_fr2fh"), SubResource("Resource_mqlnm")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_a2k71")]([SubResource("Resource_sw2cf"), SubResource("Resource_a11su")])

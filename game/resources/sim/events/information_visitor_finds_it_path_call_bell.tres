@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_f0k6w"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_jaslm"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_48xbc"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_5p7yl"]
+
+[sub_resource type="Resource" id="Resource_wpco6"]
+script = ExtResource("2_jaslm")
+kind = 1
+key = &"information_visitor_finds_it_path_call_bell_1"
+
+[sub_resource type="Resource" id="Resource_t4e7t"]
+script = ExtResource("2_jaslm")
+kind = 10
+key = &"visitor_finds_it"
+text = "A Visitor Finds It"
+
+[sub_resource type="Resource" id="Resource_oksq6"]
+script = ExtResource("2_jaslm")
+text = "The visitor read the pointer beside the answering ring on the key. It led to the entry in both books, with the reply and correction still together."
+
+[sub_resource type="Resource" id="Resource_dtdhj"]
+script = ExtResource("1_f0k6w")
+id = &"information_visitor_finds_it_path_call_bell_1"
+label = "Put an index pointer on the bell key"
+effects = Array[ExtResource("2_jaslm")]([SubResource("Resource_wpco6"), SubResource("Resource_t4e7t"), SubResource("Resource_oksq6")])
+
+[sub_resource type="Resource" id="Resource_vur07"]
+script = ExtResource("2_jaslm")
+kind = 1
+key = &"information_visitor_finds_it_path_call_bell_3"
+
+[sub_resource type="Resource" id="Resource_e6pye"]
+script = ExtResource("2_jaslm")
+kind = 10
+key = &"visitor_finds_it"
+text = "A Visitor Finds It"
+
+[sub_resource type="Resource" id="Resource_socr0"]
+script = ExtResource("2_jaslm")
+text = "The card named both rooms and showed where to look for calls between them. The visitor found and compared the two copies without ringing for help."
+
+[sub_resource type="Resource" id="Resource_y2p8j"]
+script = ExtResource("1_f0k6w")
+id = &"information_visitor_finds_it_path_call_bell_3"
+label = "Leave a room-pair card by the ready flag"
+effects = Array[ExtResource("2_jaslm")]([SubResource("Resource_vur07"), SubResource("Resource_e6pye"), SubResource("Resource_socr0")])
+
+[sub_resource type="Resource" id="Resource_cwc8g"]
+script = ExtResource("3_48xbc")
+kind = 8
+amount = 11
+
+[sub_resource type="Resource" id="Resource_50mer"]
+script = ExtResource("3_48xbc")
+kind = 11
+amount = 234
+
+[sub_resource type="Resource" id="Resource_n5lna"]
+script = ExtResource("3_48xbc")
+kind = 9
+key = &"visitor_finds_it"
+negate = true
+
+[sub_resource type="Resource" id="Resource_gb7jd"]
+script = ExtResource("3_48xbc")
+kind = 9
+key = &"correction_keeps_its_date"
+
+[sub_resource type="Resource" id="Resource_06gkr"]
+script = ExtResource("3_48xbc")
+key = &"path_call_bell"
+
+[resource]
+script = ExtResource("4_5p7yl")
+id = &"information_visitor_finds_it_path_call_bell"
+title = "A Visitor Finds It"
+body = "A visitor missed the exchange and has never seen either book. What could they use to find the entry without asking the keepers?"
+category = &"settlement"
+requires = Array[ExtResource("3_48xbc")]([SubResource("Resource_cwc8g"), SubResource("Resource_50mer"), SubResource("Resource_n5lna"), SubResource("Resource_gb7jd"), SubResource("Resource_06gkr")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_f0k6w")]([SubResource("Resource_dtdhj"), SubResource("Resource_y2p8j")])

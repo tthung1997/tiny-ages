@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_x6gna"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_0ycav"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_ht116"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_h65v0"]
+
+[sub_resource type="Resource" id="Resource_kx8j7"]
+script = ExtResource("2_0ycav")
+kind = 1
+key = &"path_compare_copies"
+
+[sub_resource type="Resource" id="Resource_oeh0r"]
+script = ExtResource("2_0ycav")
+kind = 12
+key = &"information"
+
+[sub_resource type="Resource" id="Resource_qd6xk"]
+script = ExtResource("2_0ycav")
+text = "The readers set both books side by side. Anyone could compare the copies to check what was first said and what the dated correction changed."
+
+[sub_resource type="Resource" id="Resource_ttbik"]
+script = ExtResource("1_x6gna")
+id = &"path_compare_copies"
+label = "Open both copies on the reading table"
+effects = Array[ExtResource("2_0ycav")]([SubResource("Resource_kx8j7"), SubResource("Resource_oeh0r"), SubResource("Resource_qd6xk")])
+
+[sub_resource type="Resource" id="Resource_s0riu"]
+script = ExtResource("2_0ycav")
+kind = 1
+key = &"path_index_books"
+
+[sub_resource type="Resource" id="Resource_3mwwq"]
+script = ExtResource("2_0ycav")
+kind = 12
+key = &"information"
+
+[sub_resource type="Resource" id="Resource_40fvp"]
+script = ExtResource("2_0ycav")
+text = "The makers indexed one entry in both books. A visitor could find it from either room, with no one there to point out the page."
+
+[sub_resource type="Resource" id="Resource_mlkdo"]
+script = ExtResource("1_x6gna")
+id = &"path_index_books"
+label = "Index the same entry in both books"
+effects = Array[ExtResource("2_0ycav")]([SubResource("Resource_s0riu"), SubResource("Resource_3mwwq"), SubResource("Resource_40fvp")])
+
+[resource]
+script = ExtResource("4_h65v0")
+id = &"where_shall_the_books_open"
+title = "Where shall the books open?"
+body = "The Public Reading Room and Evening Workroom each keep a book naming the sender and recipient, with the original reply and a dated correction. How shall someone who wasn't there use the two books?"
+category = &"settlement"
+choices = Array[ExtResource("1_x6gna")]([SubResource("Resource_ttbik"), SubResource("Resource_mlkdo")])

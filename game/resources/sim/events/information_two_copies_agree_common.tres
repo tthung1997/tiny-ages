@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_sdrs3"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_oxeem"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_2a501"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_oigw7"]
+
+[sub_resource type="Resource" id="Resource_xxbwp"]
+script = ExtResource("2_oxeem")
+kind = 1
+key = &"information_two_copies_agree_common_1"
+
+[sub_resource type="Resource" id="Resource_c0pvf"]
+script = ExtResource("2_oxeem")
+kind = 10
+key = &"two_copies_agree"
+text = "Two Copies Agree"
+
+[sub_resource type="Resource" id="Resource_u50hf"]
+script = ExtResource("2_oxeem")
+text = "A reader read from one book while a maker followed in the other. The names, reply and dated correction matched."
+
+[sub_resource type="Resource" id="Resource_exsvo"]
+script = ExtResource("1_sdrs3")
+id = &"information_two_copies_agree_common_1"
+label = "Read the entries back in turn"
+effects = Array[ExtResource("2_oxeem")]([SubResource("Resource_xxbwp"), SubResource("Resource_c0pvf"), SubResource("Resource_u50hf")])
+
+[sub_resource type="Resource" id="Resource_m5k5b"]
+script = ExtResource("2_oxeem")
+kind = 1
+key = &"information_two_copies_agree_common_3"
+
+[sub_resource type="Resource" id="Resource_n4gxl"]
+script = ExtResource("2_oxeem")
+kind = 10
+key = &"two_copies_agree"
+text = "Two Copies Agree"
+
+[sub_resource type="Resource" id="Resource_eau1e"]
+script = ExtResource("2_oxeem")
+text = "The neighbours drew a strip of paper down the two open pages. Line by line, they found the same reply and correction."
+
+[sub_resource type="Resource" id="Resource_orbba"]
+script = ExtResource("1_sdrs3")
+id = &"information_two_copies_agree_common_3"
+label = "Put the copies side by side"
+effects = Array[ExtResource("2_oxeem")]([SubResource("Resource_m5k5b"), SubResource("Resource_n4gxl"), SubResource("Resource_eau1e")])
+
+[sub_resource type="Resource" id="Resource_4gvqn"]
+script = ExtResource("3_2a501")
+kind = 8
+amount = 11
+
+[sub_resource type="Resource" id="Resource_pm3dx"]
+script = ExtResource("3_2a501")
+kind = 11
+amount = 60
+
+[sub_resource type="Resource" id="Resource_rmydv"]
+script = ExtResource("3_2a501")
+kind = 9
+key = &"two_copies_agree"
+negate = true
+
+[resource]
+script = ExtResource("4_oigw7")
+id = &"information_two_copies_agree_common"
+title = "Two Copies Agree"
+body = "The same exchange is in both room books. How shall the neighbours check that the copies really agree?"
+category = &"settlement"
+requires = Array[ExtResource("3_2a501")]([SubResource("Resource_4gvqn"), SubResource("Resource_pm3dx"), SubResource("Resource_rmydv")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_sdrs3")]([SubResource("Resource_exsvo"), SubResource("Resource_orbba")])

@@ -80,6 +80,10 @@ medals:
 
 ```powershell
 python tools/art/bundle.py --run communications_buildings communications_villagers signature_landmarks ui_achievements
+
+# Information world art (Pillow), then its wardrobe and achievement atlas (LibreSprite)
+python tools/art/information_buildings.py
+python tools/art/bundle.py --run information_villagers ui_achievements
 godot_console --headless --path game --import
 ```powershell
 python tools/art/bundle.py --run electrical_buildings signature_landmarks electrical_villagers ui_skin_classical ui_achievements

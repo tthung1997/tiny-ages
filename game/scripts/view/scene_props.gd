@@ -583,15 +583,16 @@ const PROPS: Dictionary = {
 	},
 	&"reading_lamp": {
 		"name": "The lamp over the book", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.FLAG, "key": &"path_light_reading", "from_era": 9,
+		"kind": Kind.FLAG, "key": &"path_light_reading", "from_era": 9, "until_era": 11,
 	},
 	&"workbench_lamp": {
 		"name": "The lamp over the vise", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.FLAG, "key": &"path_light_workbench", "from_era": 9, "alt_of": &"reading_lamp",
+		"kind": Kind.FLAG, "key": &"path_light_workbench", "from_era": 9, "until_era": 11,
+		"alt_of": &"reading_lamp",
 	},
 	&"remote_lamp": {
 		"name": "The lamp beyond the engine wall", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"beyond_engine_wall", "from_era": 9,
+		"kind": Kind.ACHIEVEMENT, "key": &"beyond_engine_wall", "from_era": 9, "until_era": 11,
 	},
 	&"tested_fitting": {
 		"name": "The first tested fitting", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
@@ -632,40 +633,63 @@ const PROPS: Dictionary = {
 	},
 	&"call_bell_plate": {
 		"name": "Call bell and ready flag", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.FLAG, "key": &"path_call_bell", "from_era": 10,
+		"kind": Kind.FLAG, "key": &"path_call_bell", "from_era": 10, "until_era": 11,
 	},
 	&"speaking_line_plate": {
 		"name": "Speaking line mouthpiece", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.FLAG, "key": &"path_speaking_line", "from_era": 10, "alt_of": &"call_bell_plate",
+		"kind": Kind.FLAG, "key": &"path_speaking_line", "from_era": 10, "until_era": 11,
+		"alt_of": &"call_bell_plate",
 	},
 	&"reply_card": {
 		"name": "The first reply card", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"first_reply", "from_era": 10,
+		"kind": Kind.ACHIEVEMENT, "key": &"first_reply", "from_era": 10, "until_era": 11,
 		"replaced_by": &"acknowledgement_cards",
 	},
 	&"acknowledgement_cards": {
 		"name": "Call and acknowledgement cards", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"reply_means_received", "from_era": 10,
+		"kind": Kind.ACHIEVEMENT, "key": &"reply_means_received", "from_era": 10, "until_era": 11,
 		"replaced_by": &"named_ends",
 	},
 	&"named_ends": {
 		"name": "Matching labels for both rooms", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"line_labels_match", "from_era": 10,
+		"kind": Kind.ACHIEVEMENT, "key": &"line_labels_match", "from_era": 10, "until_era": 11,
 		"replaced_by": &"corrected_entry",
 	},
 	&"corrected_entry": {
 		"name": "The original and corrected entry", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"message_set_right", "from_era": 10,
+		"kind": Kind.ACHIEVEMENT, "key": &"message_set_right", "from_era": 10, "until_era": 11,
 		"replaced_by": &"practice_line_model",
 	},
 	&"practice_line_model": {
 		"name": "Model of the visitors' practice line", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"visitors_try_the_line", "from_era": 10,
+		"kind": Kind.ACHIEVEMENT, "key": &"visitors_try_the_line", "from_era": 10, "until_era": 11,
 		"replaced_by": &"shared_record",
 	},
 	&"shared_record": {
 		"name": "Checked copies of the room record", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"record_others_can_read", "from_era": 10,
+		"kind": Kind.ACHIEVEMENT, "key": &"record_others_can_read", "from_era": 10, "until_era": 11,
+	},
+	&"comparison_shelter": {
+		"name": "Comparison Shelter", "at_x": -384.0, "z": 66, "place": &"west_village",
+		"kind": Kind.ACHIEVEMENT, "key": &"two_copies_agree", "from_era": 11,
+	},
+	&"copy_pavilion": {
+		"name": "Copy Pavilion", "at_x": -384.0, "z": 66, "place": &"west_village",
+		"kind": Kind.ACHIEVEMENT, "key": &"visitor_finds_it", "from_era": 11,
+	},
+	&"comparison_books": {
+		"name": "Room books laid side by side", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.FLAG, "key": &"path_compare_copies", "from_era": 11,
+		"replaced_by": &"visitor_copy",
+	},
+	&"room_books_index": {
+		"name": "Index to both room books", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.FLAG, "key": &"path_index_books", "from_era": 11, "alt_of": &"comparison_books",
+		"replaced_by": &"visitor_copy",
+	},
+	&"visitor_copy": {
+		"name": "A copy ready to travel", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.ACHIEVEMENT, "key": &"copy_that_can_travel", "from_era": 11,
 	},
 }
 

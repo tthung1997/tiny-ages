@@ -17,6 +17,7 @@ const ENLIGHTENMENT: int = 7
 const INDUSTRIAL: int = 8
 const ELECTRICAL: int = 9
 const COMMUNICATIONS: int = 10
+const INFORMATION: int = 11
 ## Game days (72 per real day, see SimConfig) before each Cave Age milestone can happen, so the
 ## five-day age is spread out instead of finished in an afternoon. Fire is not staged: it is the
 ## opening. This is one table so the pace can be retuned in one place.
@@ -323,9 +324,19 @@ func _eras() -> Array[EraDef]:
 	))
 	communications.min_ticks_in_previous_era = 8640
 	communications.turn_event = &"what_shall_the_line_carry"
+	var information: EraDef = _era(&"information", "Information Age", INFORMATION)
+	information.description = "Records other hands can find, check, and carry."
+	information.intro_text = "The two room books stayed open. A visitor could find out not " \
+			+ "just what was said, but who said it and what changed."
+	information.housing = communications.housing
+	information.required_achievements.assign(COMMUNICATIONS_MILESTONES.map(func(spec: Array):
+		return spec[0]
+	))
+	information.min_ticks_in_previous_era = 8640
+	information.turn_event = &"where_shall_the_books_open"
 	var eras: Array[EraDef] = [
 		cave, settled, bronze, iron, classical, medieval, renaissance, enlightenment, industrial,
-		electrical, communications,
+		electrical, communications, information,
 	]
 	_set_profiles(eras)
 	return eras
@@ -348,6 +359,7 @@ const PROFILES: Array[Dictionary] = [
 	{"id": &"industrial", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
 	{"id": &"electrical", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
 	{"id": &"communications", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
+	{"id": &"information", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
 ]
 
 
@@ -488,6 +500,7 @@ func _events() -> Array[EventDef]:
 	events.append_array(_industrial_events())
 	events.append_array(_electrical_events())
 	events.append_array(_communications_events())
+	events.append_array(_information_events())
 	return events
 
 
@@ -9663,6 +9676,132 @@ func _communications_events() -> Array[EventDef]:
 		var handoff: StringName = &"records_shared" if spec[0] == &"record_others_can_read" else &""
 		for road: Array in spec[6]:
 			events.append(_chapter_road("communications", COMMUNICATIONS, spec, road, handoff))
+	return events
+
+
+const INFORMATION_MILESTONES: Array[Array] = [
+	[&"two_copies_agree", "Two Copies Agree", 24, 60, [],
+		"The same exchange is in both room books. How shall the neighbours check that the " \
+			+ "copies really agree?", [
+		[&"", "Read the entries back in turn",
+			"A reader read from one book while a maker followed in the other. The names, reply "
+				+ "and dated correction matched.",
+			"Put the copies side by side",
+			"The neighbours drew a strip of paper down the two open pages. Line by line, they "
+				+ "found the same reply and correction."],
+		[&"path_call_bell", "Compare the old bell marks",
+			"Both books showed the same call and answering ring. Using the bell key, the "
+				+ "neighbours checked that each copy kept the same reply and dated correction.",
+			"Ring the exchange from each book",
+			"The neighbours took turns with the books. Rung from either copy, the call and "
+				+ "reply sounded the same, and both keepers read the same dated correction."],
+	]],
+	[&"source_with_a_name", "A Source With a Name", 72, 108, [&"two_copies_agree"],
+		"The copies agree, but a reader who wasn't there needs to know who sent the message " \
+			+ "and who received it. Where should they look first?", [
+		[&"", "Name both hands in the heading",
+			"Each heading named the sender and recipient with their rooms. A reader could tell "
+				+ "who had spoken and who had written back.",
+			"Put the names beside their lines",
+			"The neighbours signed beside the message and the reply, with the other room named "
+				+ "on each line. A new reader could follow who was answering whom."],
+		[&"path_speaking_line", "Read the names back down the line",
+			"The keepers read the sender and recipient names back to each other. Both books "
+				+ "kept the names with each person's room and part in the exchange.",
+			"Write a speaker's note for each voice",
+			"The reader and maker each made a note of who spoke and who listened. The notes "
+				+ "went beside the two copies with the names of the rooms."],
+	]],
+	[&"one_entry_two_room_books", "One Entry, Two Room Books", 126, 162, [&"source_with_a_name"],
+		"A reader can find a named reply in one book. What will point them to the same entry " \
+			+ "at the other end?", [
+		[&"", "Give the entry one mark in both books",
+			"A short entry mark went in both margins and both indexes. The mark found the "
+				+ "same exchange in either room.",
+			"List the two page numbers together",
+			"Each index gave the entry once, with a page number for each room book. Someone "
+				+ "in either room could find their own copy and point to the other."],
+		[&"path_call_bell", "Index the date and the answering ring",
+			"Both indexes used the date and the reply pattern together. Each gave the two "
+				+ "page numbers, so a bell mark on its own could not point to the wrong call.",
+			"Match the paper tabs, then ring back",
+			"The keepers marked both pages with matching named tabs. A returning ring "
+				+ "confirmed the second tab was in place, and both indexes listed the tab."],
+	]],
+	[&"correction_keeps_its_date", "The Correction Keeps Its Date", 180, 216,
+		[&"one_entry_two_room_books"],
+		"A detail in the original reply needs setting right. How can both books keep the " \
+			+ "old words and show when the new ones were added?", [
+		[&"", "Date a note in both margins",
+			"Both margins got a dated correction beside the original reply. The original "
+				+ "words stayed clear enough to read.",
+			"Give the correction its own dated line",
+			"The keepers entered the correction on a new dated line and linked it to the "
+				+ "unchanged reply in each book."],
+		[&"path_speaking_line", "Read back a dated note",
+			"One keeper spoke the correction and its date. The other read both back before "
+				+ "they wrote matching notes beside the untouched reply.",
+			"Keep a transcript of the second call",
+			"The keepers wrote up the call that set the detail right. Both books kept that "
+				+ "dated transcript with a page reference to the original reply."],
+	]],
+	[&"visitor_finds_it", "A Visitor Finds It", 234, 270, [&"correction_keeps_its_date"],
+		"A visitor missed the exchange and has never seen either book. What could they use " \
+			+ "to find the entry without asking the keepers?", [
+		[&"", "Leave the sender's name to look up",
+			"The visitor looked up the sender, found the exchange in both room books and "
+				+ "read back what the dated correction changed.",
+			"Leave the message's subject to look up",
+			"The visitor opened the subject index and followed it to the two copies. They "
+				+ "found the original reply and the correction without a keeper."],
+		[&"path_call_bell", "Put an index pointer on the bell key",
+			"The visitor read the pointer beside the answering ring on the key. It led to "
+				+ "the entry in both books, with the reply and correction still together.",
+			"Leave a room-pair card by the ready flag",
+			"The card named both rooms and showed where to look for calls between them. "
+				+ "The visitor found and compared the two copies without ringing for help."],
+	]],
+	[&"copy_that_can_travel", "A Copy That Can Travel", 288, 324, [&"visitor_finds_it"],
+		"A visitor wants to take a copy home. It must name both people and rooms, keep the " \
+			+ "reply and dated correction, and explain how to make and check another copy.", [
+		[&"", "Put the copying steps on the back",
+			"The visitor followed the steps on the back without a keeper. Their new copy "
+				+ "carried the same names, reply and dated correction, and the same steps.",
+			"Put a worked example beside the entry",
+			"The visitor used the paired example to make and check a new copy. They kept "
+				+ "the names, reply and dated correction, and copied the example along with them."],
+		[&"path_speaking_line", "Write a read-back guide beside the copy",
+			"The visitor used the guide to read back the names, rooms, reply and dated "
+				+ "correction and check their new copy. The guide went with it.",
+			"Send a blank page with labelled spaces",
+			"The visitor copied the record into spaces for both names and rooms, the reply "
+				+ "and dated correction. They checked each space and copied the blank too."],
+	]],
+]
+
+
+func _information_events() -> Array[EventDef]:
+	var turn: EventDef = _event(
+		&"where_shall_the_books_open", "Where shall the books open?", &"settlement"
+	)
+	turn.body = "The Public Reading Room and Evening Workroom each keep a book naming the " \
+			+ "sender and recipient, with the original reply and a dated correction. How " \
+			+ "shall someone who wasn't there use the two books?"
+	turn.choices = _choices([
+		_answer(&"path_compare_copies", "Open both copies on the reading table",
+			"The readers set both books side by side. Anyone could compare the copies to " \
+				+ "check what was first said and what the dated correction changed.",
+			[_set_flag(&"path_compare_copies"), _eff(SimEffect.Kind.ADVANCE_ERA, &"information")]),
+		_answer(&"path_index_books", "Index the same entry in both books",
+			"The makers indexed one entry in both books. A visitor could find it from " \
+				+ "either room, with no one there to point out the page.",
+			[_set_flag(&"path_index_books"), _eff(SimEffect.Kind.ADVANCE_ERA, &"information")]),
+	])
+	var events: Array[EventDef] = [turn]
+	for spec: Array in INFORMATION_MILESTONES:
+		var handoff: StringName = &"records_portable" if spec[0] == &"copy_that_can_travel" else &""
+		for road: Array in spec[6]:
+			events.append(_chapter_road("information", INFORMATION, spec, road, handoff))
 	return events
 
 
