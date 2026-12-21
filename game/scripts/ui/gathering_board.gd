@@ -32,6 +32,7 @@ var _hint: Label = Label.new()
 var _action: Button = Button.new()
 var _hunt_field: HuntField
 var _debris_field: FloodDebrisField
+var _woodland_field: WoodlandRunField
 var _bobber: Vector2
 var _cast_target: Vector2
 var _fishing: Fishing = Fishing.AIM
@@ -46,7 +47,7 @@ var _chop_mark: int
 var _chop_tolerance: int
 
 
-func _init(activity: GatheringRound, entry_cost: int) -> void:
+func _init(activity: GatheringRound, entry_cost: int, season: int, runner: Texture2D) -> void:
 	_round = activity
 	add_theme_constant_override("separation", 2)
 	var controls: HBoxContainer = HBoxContainer.new()
@@ -58,7 +59,7 @@ func _init(activity: GatheringRound, entry_cost: int) -> void:
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	controls.add_child(_hint)
-	var verb: String = "Start" if _is_wood() else "Cast"
+	var verb: String = "Start" if _is_wood() or _is_woodland_run() else "Cast"
 	if _is_hunt() or _is_flood_debris():
 		verb = "Begin"
 	_action.text = verb if _is_flood_debris() else "%s −%d" % [verb, entry_cost]
@@ -80,6 +81,9 @@ func _init(activity: GatheringRound, entry_cost: int) -> void:
 	if _is_wood():
 		_action.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 		_action.pressed.connect(_play_wood)
+	elif _is_woodland_run():
+		_action.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+		_action.pressed.connect(_play_woodland_run)
 	elif _is_hunt() or _is_flood_debris():
 		_action.pressed.connect(_request_begin)
 	else:
@@ -102,6 +106,13 @@ func _init(activity: GatheringRound, entry_cost: int) -> void:
 		_debris_field.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_debris_field.branch_caught.connect(_on_branch_caught)
 		_debris_field.wave_finished.connect(_on_round_landed)
+		return
+	if _is_woodland_run():
+		_woodland_field = WoodlandRunField.new(_round.woodland_run, season, runner)
+		_surface.add_child(_woodland_field)
+		_woodland_field.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_woodland_field.trail_finished.connect(_on_round_landed)
+		_woodland_field.wood_gathered.connect(_show_run_count)
 		return
 	var backdrop: Control = Control.new()
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -138,6 +149,10 @@ func show_reward(amount: int) -> void:
 	if _is_flood_debris() and _round.flood_debris.rescue:
 		var saved: int = _round.flood_debris.caught
 		_hint.text = "Rescue: %d wood saved, %d lost." % [saved, Simulation.FLOOD_DEBRIS_WOOD - saved]
+	elif _is_woodland_run():
+		var ending: String = "A stumble ends the run." if _round.woodland_run.stumbled \
+			else "End of the trail."
+		_hint.text = "%s\nBrought home %d wood." % [ending, amount]
 	elif amount > 0:
 		var stock: StringName = resource()
 		if _is_hunt():
@@ -185,6 +200,10 @@ func start_round(rescue: bool = false) -> void:
 		_action.text = "Strike"
 		_update_wood_status()
 		set_process(true)
+	elif _is_woodland_run():
+		_action.text = "Jump"
+		_show_run_count(0)
+		_woodland_field.start()
 	elif _is_hunt():
 		_action.hide()
 		_hint.text = "Drag back from the spear, then release.\nOr aim with arrows and press Space."
@@ -202,6 +221,8 @@ func start_round(rescue: bool = false) -> void:
 func awaiting_start() -> bool:
 	if _is_hunt() or _is_flood_debris():
 		return _action.visible
+	if _is_woodland_run():
+		return not _round.woodland_run.started
 	return not _round.wood_started if _is_wood() else _fishing == Fishing.AIM
 
 
@@ -211,6 +232,9 @@ func _start_hint() -> String:
 	if _is_flood_debris():
 		return "Play to gain or lose up to %d wood.\nDrag the tether or use the arrow keys." \
 			% Simulation.FLOOD_DEBRIS_WOOD
+	if _is_woodland_run():
+		return "Jump over hazards. Run into tied bundles.\nKeep what you gather, up to %d wood." \
+			% WoodlandRun.WOOD_CAP
 	return "%ds to split as many logs as you can.\nStrike over the crack." \
 		% GatheringRound.WOOD_ROUND_SECONDS \
 		if _is_wood() else "Press Cast to throw the bait.\nHold to reel once a fish bites."
@@ -226,6 +250,21 @@ func _is_hunt() -> bool:
 
 func _is_flood_debris() -> bool:
 	return _round.resource == GatheringRound.FLOOD_DEBRIS
+
+
+func _is_woodland_run() -> bool:
+	return _round.resource == GatheringRound.WOODLAND_RUN
+
+
+func _play_woodland_run() -> void:
+	if awaiting_start():
+		start_requested.emit()
+	else:
+		_round.woodland_run.jump()
+
+
+func _show_run_count(count: int) -> void:
+	_hint.text = "Space or click Jump to hop.\nWood gathered: %d/%d" % [count, WoodlandRun.WOOD_CAP]
 
 
 func _request_begin() -> void:

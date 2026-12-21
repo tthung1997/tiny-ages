@@ -47,6 +47,7 @@ const FRACTION_SCALE: float = 1000000.0
 @export_group("Minigames")
 @export var gathering_ready_ticks: Dictionary[StringName, int] = {}
 @export var pending_food_game: StringName = &""
+@export var pending_wood_game: StringName = &""
 
 @export_group("Entities")
 @export var villagers: Array[VillagerState] = []

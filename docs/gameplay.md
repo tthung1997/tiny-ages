@@ -16,10 +16,17 @@ placeholder and does not yet follow these decisions; see "What this changes".
     only a quiet **gauge** for wood and food: three pips (one lit is low, two fine, three plenty)
     and a small arrow while the stock is clearly rising or falling. No numbers, no rates.
   - Resources can also be hidden inputs to milestones (enough stone to learn knapping).
-  - **Split the Log** and **Drift Fishing** are optional games on the strip. In Split the Log, strike
+  - The **Wood** icon randomly opens **Split the Log** or **Woodland Run** in any season. The first
+    click picks the game, and reopening or restarting keeps that offer until the wood cooldown starts.
+    Starting either costs 2 food. In Split the Log, strike
     down when the axe lines up with the crack in the log's top. Each log has a new crack, and the
     axe sweeps faster with a tighter hit window as you split more. You have 10 seconds, a miss
-    costs one second, and each split earns 1 wood when the round ends. Starting costs 2 food.
+    costs one second, and each split earns 1 wood when the round ends. In Woodland Run, a villager
+    runs through the west forest. Press Space or click Jump to hop over stumps, brambles and rocks.
+    Run into tied branch bundles to earn 1 wood each, up to 5. Each bundle speeds up the runner, and
+    after the first bundle the obstacles come in pairs that need two quick jumps. The scenery
+    changes with the season. A stumble ends the run without taking away any bundles gathered.
+    Try it with `--give=food:2 --panel=woodland_run`.
     In Drift Fishing, **Cast** costs 2 wood and
     puts the bait upstream of the ripple. The fish hooks automatically when the float arrives;
     hold to reel while the line is slack. When the rod bends, tap Space or click repeatedly to
@@ -45,9 +52,9 @@ placeholder and does not yet follow these decisions; see "What this changes".
     to lead. **Begin** needs 5 wood in stock and reveals the roll: salvage earns 1 wood per catch,
     or rescue loses 1 wood per miss. Rescue takes the whole bundle at the start and returns each
     caught piece, so leaving early loses the uncaught wood. Looking costs nothing. Both modes
-    start Split the Log's shared cooldown on Begin, and can finish even if the rain clears.
+    start the shared wood cooldown on Begin, and can finish even if the rain clears.
     Try it with `--weather=rain --give=wood:5 --panel=flood_debris`.
-    Games rest for one settlement day after a reward, a lost fish or a missed toss
+    Games rest for one settlement day after a reward, a lost fish, a missed toss or a finished run
     (20 real minutes at the default pace, including time away). Fishing and hunting share
     that rest, so they don't give separate food bonuses.
     Opening a game is free, but leaving after starting forfeits the entry cost and any unclaimed
@@ -137,7 +144,7 @@ placeholder and does not yet follow these decisions; see "What this changes".
   20 wood on hand, not a full store between every choice. Villagers use stored wood for upkeep
   on finished buildings, at most one wood per building every three game days. If the store is
   empty, upkeep waits without reducing building output or asking the player to act. The
-  chopping minigame is an optional way to top up sooner.
+  wood minigames are an optional way to top up sooner.
 - **P14 Seasons and weather are forks, not punishments.** The year is four seasons of 20 game days
   (an 80-day year, about 27 real hours; `SimConfig.days_per_season`). Weather is random but seeded:
   each kind has a chance per tick that only opens in its season (or, for a flood, only while it

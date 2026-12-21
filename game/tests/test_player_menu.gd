@@ -4,6 +4,7 @@ extends McpTestSuite
 
 const SETTINGS_PATH: String = "user://test_settings.cfg"
 const FOOD_GAME_SAVE_PATH: String = "user://test_food_game_offer.tres"
+const WOOD_GAME_SAVE_PATH: String = "user://test_wood_game_offer.tres"
 
 
 class GatheringGame extends Game:
@@ -16,7 +17,7 @@ func suite_name() -> String:
 
 
 func teardown() -> void:
-	for path: String in [SETTINGS_PATH, FOOD_GAME_SAVE_PATH]:
+	for path: String in [SETTINGS_PATH, FOOD_GAME_SAVE_PATH, WOOD_GAME_SAVE_PATH]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
@@ -445,6 +446,103 @@ func test_a_food_game_offer_survives_reloading_and_leaving_without_finishing() -
 	game.free()
 
 
+func test_the_wood_icon_picks_both_games_and_keeps_each_offer_until_its_cooldown() -> void:
+	var game: GatheringGame = GatheringGame.new()
+	game._save_path = WOOD_GAME_SAVE_PATH
+	game.sim = SimFixture.new_sim(1, false)
+	game.sim.world.resources[&"food"] = 6
+	game._gathering_rng.seed = 7
+	var panel: PanelHost = game.get("_panel")
+	var icons: StripIcons = game.get("_icons")
+	game.add_child(panel)
+	game.add_child(icons)
+	game.add_child(game.get("_tooltip"))
+	icons.gathering_requested.connect(game._on_gathering_requested)
+
+	var opened: Dictionary[StringName, bool] = {}
+	var cooldown: int = game.sim.config.gathering_cooldown_days * game.sim.config.ticks_per_day
+	for _click: int in 24:
+		icons.gathering_requested.emit(&"wood")
+		assert_eq(panel.mode(), &"gathering")
+		var board: GatheringBoard = panel.get("_gathering_board")
+		if board == null:
+			break
+		var kind: StringName = board.resource()
+		opened[kind] = true
+		icons.gathering_requested.emit(&"wood")
+		assert_eq(panel.get("_gathering_board"), board, "Do not replace an open round")
+		panel.close_panel()
+		var saved: WorldState = SaveStore.load_world(WOOD_GAME_SAVE_PATH)
+		assert_true(saved != null, "Previewing saves the offer immediately")
+		if saved == null:
+			break
+		assert_eq(saved.pending_wood_game, kind)
+		game.sim = Simulation.new(saved, game.sim.config, game.sim.content)
+		icons.gathering_requested.emit(&"wood")
+		assert_true(panel.shows_gathering(kind), "Reloading and reopening cannot reroll the offer")
+		panel.close_panel()
+		game.sim.start_gathering_cooldown(kind)
+		assert_eq(game.sim.world.pending_wood_game, &"")
+		icons.gathering_requested.emit(&"wood")
+		assert_false(panel.is_open(), "The other wood game is not available during the cooldown")
+		if opened.size() == 2:
+			break
+		game.sim.world.tick += cooldown
+	assert_true(opened.has(&"wood") and opened.has(&"woodland_run"))
+	assert_eq(game.sim.world.resource_amount(&"food"), 6, "Previewing is free")
+	game.free()
+
+
+func test_woodland_run_returns_partial_wood_and_rests_even_on_an_empty_finish() -> void:
+	var game: GatheringGame = GatheringGame.new()
+	game._autosave = false
+	game.sim = SimFixture.new_sim()
+	game.sim.world.resources[&"food"] = 6
+	game.sim.world.resources[&"wood"] = 5
+	var panel: PanelHost = game.get("_panel")
+	game.add_child(panel)
+	game.add_child(game.get("_icons"))
+	game.add_child(game.get("_tooltip"))
+	panel.gathering_start_requested.connect(game._on_gathering_start_requested)
+	panel.gathering_completed.connect(game._on_gathering_completed)
+	var kind: StringName = GatheringRound.WOODLAND_RUN
+	var cooldown: int = game.sim.config.gathering_cooldown_days * game.sim.config.ticks_per_day
+	for has_jump: bool in [true, false]:
+		game.sim.world.pending_wood_game = kind
+		game._on_gathering_requested(GatheringRound.WOOD)
+		var before_food: int = game.sim.world.resource_amount(&"food")
+		var before_wood: int = game.sim.world.resource_amount(&"wood")
+		var board: GatheringBoard = panel.get("_gathering_board")
+		var field: WoodlandRunField = board.get("_woodland_field")
+		var run: WoodlandRun = field.get("_run")
+		var action: Button = _button(panel, "Start −2")
+		assert_eq((action.icon as AtlasTexture).region, panel.skin().icon_regions[&"food"])
+		action.pressed.emit()
+		assert_eq(action.text, "Jump")
+		assert_eq(game.sim.world.resource_amount(&"food"), before_food - 2)
+		var jumped: bool = false
+		var takeoff: float = run.trail[0].hurdles[0].x - run.speed() * WoodlandRun.TIME_TO_APEX
+		for _frame: int in 300:
+			if has_jump and not jumped and run.distance >= takeoff:
+				action.pressed.emit()
+				jumped = true
+			field._physics_process(1.0 / 60.0)
+			if run.finished:
+				break
+		assert_true(run.stumbled)
+		assert_eq(game.sim.world.resource_amount(&"wood"), before_wood + int(has_jump))
+		assert_true(action.disabled)
+		assert_false(game.sim.can_start_gathering(GatheringRound.WOOD))
+		assert_false(game.sim.can_start_gathering(kind))
+		assert_eq(game.sim.world.pending_wood_game, &"")
+		game.sim.set_weather(&"rain")
+		assert_false(game.sim.can_start_gathering(GatheringRound.FLOOD_DEBRIS))
+		assert_true(game.sim.can_start_gathering(GatheringRound.FOOD))
+		panel.close_panel()
+		game.sim.world.tick += cooldown
+	game.free()
+
+
 func test_the_season_icon_opens_flood_debris_in_rain_and_stores_when_unavailable() -> void:
 	var game: GatheringGame = GatheringGame.new()
 	game._autosave = false
@@ -464,6 +562,7 @@ func test_the_season_icon_opens_flood_debris_in_rain_and_stores_when_unavailable
 	icons._glyph.pressed.emit()
 	assert_eq(panel.mode(), &"stores", "With no rain, the season icon opens Stores")
 	game.sim.set_weather(&"rain")
+	game.sim.world.pending_wood_game = GatheringRound.WOOD
 	game._refresh_gathering_icons()
 	icons.wood_gauge().pressed.emit()
 	assert_true(panel.shows_gathering(GatheringRound.WOOD), "Wood still opens chopping")
