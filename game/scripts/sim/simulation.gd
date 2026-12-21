@@ -86,7 +86,7 @@ func gathering_available(resource: StringName) -> bool:
 
 static func gathering_cost_resource(resource: StringName) -> StringName:
 	match resource:
-		&"wood":
+		&"wood", &"woodland_run":
 			return &"food"
 		&"food", &"hunt":
 			return &"wood"
@@ -131,6 +131,8 @@ func start_gathering_cooldown(resource: StringName) -> void:
 	world.gathering_ready_ticks[stock] = world.tick + cooldown
 	if stock == &"food":
 		world.pending_food_game = &""
+	elif stock == &"wood":
+		world.pending_wood_game = &""
 
 
 ## Awards a completed round at most once per cooldown. Only called for player-driven play.
@@ -153,7 +155,7 @@ static func _gathering_stock(resource: StringName) -> StringName:
 	match resource:
 		&"hunt":
 			return &"food"
-		&"flood_debris":
+		&"flood_debris", &"woodland_run":
 			return &"wood"
 	return resource
 

@@ -5,6 +5,87 @@ func suite_name() -> String:
 	return "gathering_round"
 
 
+func test_woodland_run_waits_then_stops_on_a_missed_jump() -> void:
+	var run: WoodlandRun = _new_round(GatheringRound.WOODLAND_RUN, 7).woodland_run
+	run.jump()
+	run.step(1.0 / 60.0)
+	assert_eq(run.distance, 0.0, "The preview neither moves nor queues a jump")
+	run.start()
+	for _frame: int in 180:
+		run.step(1.0 / 60.0)
+		if run.finished:
+			break
+	assert_true(run.stumbled)
+	assert_eq(run.wood, 0)
+	var stopped_at: float = run.distance
+	run.jump()
+	run.step(1.0 / 60.0)
+	assert_eq(run.distance, stopped_at, "An ended round cannot get past the obstacle")
+
+
+func test_each_woodland_obstacle_can_be_cleared_and_bundles_collected_at_top_speed() -> void:
+	for seed_value: int in range(1, 9):
+		var run: WoodlandRun = _new_round(GatheringRound.WOODLAND_RUN, seed_value).woodland_run
+		run.start()
+		var frames: int = 0
+		for stretch: WoodlandRun.Stretch in run.trail:
+			for hurdle: WoodlandRun.Hurdle in stretch.hurdles:
+				frames += _hop_woodland_hurdle(run, hurdle)
+			while run.distance <= stretch.bundle_x + WoodlandRun.BUNDLE_REACH and not run.finished:
+				run.step(1.0 / 60.0)
+				frames += 1
+			assert_true(stretch.collected, "Clear each hurdle, then pick up the bundle on foot")
+		assert_true(run.finished)
+		assert_false(run.stumbled)
+		assert_eq(run.wood, WoodlandRun.WOOD_CAP)
+		assert_true(frames <= 480, "A clean run should finish within eight seconds")
+
+
+func test_woodland_run_needs_a_second_jump_as_soon_as_the_second_bundle() -> void:
+	var run: WoodlandRun = _new_round(GatheringRound.WOODLAND_RUN, 7).woodland_run
+	run.start()
+	_hop_woodland_hurdle(run, run.trail[0].hurdles[0])
+	while run.distance < run.trail[0].bundle_x and not run.finished:
+		run.step(1.0 / 60.0)
+	assert_eq(run.wood, 1)
+	var second: WoodlandRun.Stretch = run.trail[1]
+	_hop_woodland_hurdle(run, second.hurdles[0])
+	var second_hurdle: float = second.hurdles[1].x
+	while run.distance < second_hurdle and not run.finished:
+		run.step(1.0 / 60.0)
+	assert_true(run.stumbled, "The first jump does not clear both hurdles")
+	assert_false(second.collected)
+	assert_eq(run.wood, 1, "The stumble does not take away the first bundle")
+
+
+func test_woodland_run_gives_less_time_between_hops_after_each_bundle() -> void:
+	var run: WoodlandRun = _new_round(GatheringRound.WOODLAND_RUN, 7).woodland_run
+	run.start()
+	var previous_gap: float = 0.71
+	for index: int in run.trail.size():
+		var stretch: WoodlandRun.Stretch = run.trail[index]
+		if index > 0:
+			var gap: float = (stretch.hurdles[1].x - stretch.hurdles[0].x) / run.speed()
+			assert_true(gap < previous_gap, "The pairs start briskly and get tighter")
+			previous_gap = gap
+		for hurdle: WoodlandRun.Hurdle in stretch.hurdles:
+			_hop_woodland_hurdle(run, hurdle)
+		while run.distance < stretch.bundle_x and not run.finished:
+			run.step(1.0 / 60.0)
+	assert_true(previous_gap <= 0.60, "The last pair is barely more than a jump apart")
+	assert_eq(run.wood, WoodlandRun.WOOD_CAP)
+
+
+func _hop_woodland_hurdle(run: WoodlandRun, hurdle: WoodlandRun.Hurdle) -> int:
+	var takeoff: float = hurdle.x - run.speed() * WoodlandRun.TIME_TO_APEX
+	var frames: int = 0
+	while run.distance < takeoff and not run.finished:
+		run.step(1.0 / 60.0)
+		frames += 1
+	run.jump()
+	return frames
+
+
 func test_the_wedge_sweeps_both_directions_only_after_start() -> void:
 	var activity: GatheringRound = _new_round(GatheringRound.WOOD, 7)
 	var start: int = activity.wedge_offset()

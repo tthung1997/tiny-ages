@@ -251,10 +251,12 @@ func show_stores(sim: Simulation) -> void:
 	_footer_label.text = ""
 
 
-func show_gathering(activity: GatheringRound, entry_cost: int) -> void:
+func show_gathering(
+	activity: GatheringRound, entry_cost: int, season: int = Season.SUMMER, runner: Texture2D = null
+) -> void:
 	_begin(&"gathering", _gathering_title(activity.resource))
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_gathering_board = GatheringBoard.new(activity, entry_cost)
+	_gathering_board = GatheringBoard.new(activity, entry_cost, season, runner)
 	_gathering_board.set_entry_icon(_gathering_entry_icon())
 	_gathering_board.completed.connect(_on_gathering_completed)
 	_gathering_board.start_requested.connect(_on_gathering_start_requested)
@@ -312,6 +314,8 @@ static func _gathering_title(resource: StringName) -> String:
 			return "Spear Toss"
 		GatheringRound.WOOD:
 			return "Split the Log"
+		GatheringRound.WOODLAND_RUN:
+			return "Woodland Run"
 		GatheringRound.FLOOD_DEBRIS:
 			return "Flood Debris"
 	return "Drift Fishing"

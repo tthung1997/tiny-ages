@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="128" viewBox="0 0 320 128" shape-rendering="crispEdges">
+	<!-- Original Tiny Ages pixel art; a 320x64 forest tile above a 320x64 trail tile. -->
+	<defs>
+		<g id="fir">
+			<path fill="#655c4c" d="M11 19h3v16h-3z"/>
+			<path fill="#46735d" d="M11 0h2v3h2v4h2v4h2v4h2v4h-3v2h4v4h2v3h-5v2h-6v-2H8v2H3v-2H0v-3h3v-4h3v-3H4v-3h3v-4h2V7h1V3h1z"/>
+			<path fill="#608969" d="M11 2h2v4h-1v6h-2v4H8v3H6v4H4v3h4v-2h3v-4h2v-3h-2v-3h2v-3h1V7h-1V5h-2z"/>
+			<path fill="#3c634f" d="M17 16h3v3h-4v3h4v3h3v3h-5v2h-5v-3h2v-3h-3v-2h3v-3h2z"/>
+			<path fill="#75966f" d="M8 16h2v1H8zM5 24h3v1H5zM10 10h2v1h-2z"/>
+		</g>
+		<g id="birch">
+			<path fill="#968975" d="M15 10h4v28h2v3h-8v-2h2V26h-4v-3H8v-4h3v3h2v2h2zm4 10h3v-2h4v3h-4v2h-3z"/>
+			<path fill="#c6b59b" d="M15 15h2v24h-2zM17 26h1v4h-1zM14 39h4v1h-4z"/>
+			<path fill="#716b5e" d="M16 20h3v1h-3zm-1 8h2v1h-2zm2 6h2v1h-2z"/>
+			<path fill="#6e946b" d="M9 2h7V0h7v2h5v3h4v5h2v5h-2v4h-4v3h-8v-2h-7v2H7v-2H3v-4H0v-6h3V6h6z"/>
+			<path fill="#8cae77" d="M10 3h7V1h5v3h4v3h3v3h-5v2h-6v-2h-5v4H6v-2H3V9h4V6h3z"/>
+			<path fill="#577c5b" d="M32 13h2v2h-2v4h-4v3h-8v-2h-5v-3h9v-2h5v-2zM3 16h7v4h3v2H7v-2H3z"/>
+			<path fill="#a2bc83" d="M11 5h4v1h-4zM7 8h4v1H7zM18 3h4v1h-4z"/>
+		</g>
+		<g id="fern">
+			<path fill="#477157" d="M0 1h3v1h2v2h2V1h1v3h2V2h2V0h3v2h-2v2h-2v2H6V5H4V3H1V2H0z"/>
+			<path fill="#7fa269" d="M0 1h3v1H0zM12 0h3v1h-3zM7 1h1v2H7z"/>
+		</g>
+		<g id="grass">
+			<path fill="#6d8b54" d="M0 2h2v2h2V0h1v4h2V2h2v1H8v3H2V4H0z"/>
+			<path fill="#a1ad68" d="M1 5h6v1H1z"/>
+		</g>
+	</defs>
+
+	<rect width="320" height="64" fill="#d0d5aa"/>
+	<path fill="#b9c9a1" d="M0 0h320v7h-26v1h-39V6h-54V5h-57v2h-41v2H76V8H38V7H0z"/>
+	<path fill="#e1dfb2" d="M18 12h13v-2h25v2h12v2H18zM154 8h13V6h22v2h17v2h-52zM259 16h13v-2h22v2h10v2h-45z"/>
+	<path fill="#9ab795" d="M0 28h20v-3h13v-3h18v-3h22v-3h17v2h22v4h21v3h24v4h26v-3h17v-4h19v-3h26v2h17v3h22v4h36v36H0z"/>
+	<path fill="#afc49b" d="M41 23h10v-4h22v-3h17v2h22v4h17v1h-22v-3H78v2H59v2H41zM200 25v-3h19v-3h26v2h17v3h-22v-2h-17v2h-15v1z"/>
+	<path fill="#83a689" d="M0 33h14v-3h6v-7h2v-3h2v4h2v4h6v4h12v-2h9v-4h3v-5h2v-4h2v5h3v5h3v3h12v2h19v-5h3v-5h2v-3h2v3h2v5h3v3h10v3h14v-3h8v-4h3v-6h2v-3h2v5h2v5h3v4h14v2h16v-3h6v-6h2v-4h2v-3h2v6h3v6h7v3h18v-2h10v-4h3v-7h2v-3h2v5h2v5h4v4h11v3h14v-4h7v-5h3v-4h2v-3h2v6h3v5h3v3h9v2h17v31H0z"/>
+	<path fill="#96b28d" d="M0 34h27v1h26v2H26v-1H0zM82 34h31v1h24v1H82zM168 35h34v1h21v1h-55zM254 34h23v1h43v1h-66z"/>
+	<use href="#fir" x="9" y="6"/><use href="#fir" x="35" y="-2"/>
+	<use href="#birch" x="63" y="-6"/>
+	<use href="#fir" x="110" y="6"/><use href="#fir" x="129" y="-6"/>
+	<use href="#birch" x="164" y="-3"/>
+	<use href="#fir" x="199" y="6"/><use href="#fir" x="220" y="-4"/>
+	<use href="#birch" x="252" y="0"/><use href="#fir" x="287" y="-2"/>
+	<path fill="#7c9a64" d="M0 40h18v-2h13v-2h20v2h23v3h24v-2h18v-2h29v2h23v2h27v-3h21v-2h17v2h31v3h18v-1h38v24H0z"/>
+	<path fill="#a7b57b" d="M0 42h18v-2h19v1h31v2h32v-2h24v-2h17v1h18v3h42v-2h24v-2h15v1h18v3h20v-1h42v22H0z"/>
+	<use href="#fern" x="42" y="35"/><use href="#grass" x="81" y="37"/>
+	<use href="#fern" x="146" y="37"/><use href="#grass" x="184" y="38"/>
+	<use href="#fern" x="234" y="35"/><use href="#grass" x="299" y="37"/>
+
+	<g transform="translate(0 64)">
+		<path fill="#b3bb7a" d="M0 44h20v-1h23v1h30v-1h21v-1h33v2h38v-1h25v1h29v-2h23v1h29v2h25v-1h24v20H0z"/>
+		<path fill="#bb9e72" d="M0 46h24v-1h21v1h29v-1h20v-1h33v2h38v-1h26v1h30v-2h22v1h28v2h24v-1h25v14h-36v1h-31v-1h-20v1h-31v-1h-39v1h-47v-1H91v1H60v-1H34v1H0z"/>
+		<path fill="#d0b386" d="M0 46h24v-1h21v1h29v-1h20v-1h33v2h38v-1h26v1h30v-2h22v1h28v2h24v-1h25v1h-22v1h-28v-1h-26v-1h-22v1h-34v-1h-21v1h-42v-1H97v1H73v1H43v-1H24v1H0z"/>
+		<path fill="#c6ad82" d="M11 50h14v1H11zm31 5h13v1H42zm35-4h15v1H77zm35 3h16v1h-16zm34-3h14v1h-14zm33 4h15v1h-15zm35-5h13v1h-13zm33 3h23v1h-23zm37-1h15v1h-15z"/>
+		<path fill="#a78b63" d="M21 57h11v1H21zm40-4h4v1h-4zm33 5h9v1h-9zm41-2h8v1h-8zm34 2h5v1h-5zm29-6h6v1h-6zm34 6h11v1h-11zm44-2h7v1h-7zm23 2h13v1h-13z"/>
+		<path fill="#8c9b65" d="M0 61h34v-1h26v1h31v-1h25v1h47v-1h39v1h31v-1h20v1h31v-1h36v4H0z"/>
+		<use href="#grass" x="12" y="58"/><use href="#grass" x="75" y="59"/>
+		<use href="#fern" x="130" y="58"/><use href="#grass" x="198" y="59"/>
+		<use href="#grass" x="252" y="58"/><use href="#fern" x="294" y="58"/>
+	</g>
+</svg>
