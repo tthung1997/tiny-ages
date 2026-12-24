@@ -62,6 +62,8 @@ Working set ≈ 175 MB in this debug run (an export build will be smaller). Take
 
 Still to check by a human on a real desktop (needs eyes and real workflows): behaviour over full-screen video/games, Win+D "show desktop", virtual desktops, taskbar auto-hide, mixed-DPI monitors (both monitors here were tested without display scaling checks beyond the primary's 1.00), maximized windows overlapping the strip, Alt-Tab focus, GPU load in Task Manager, and how it feels to have the strip always on top.
 
+**Mixed-DPI monitors (issue #92).** Godot declares only *system* DPI awareness, so on a monitor scaled differently from the primary one Windows stretches the window: soft pixels, and 1px lines down the click region around the strip icons in corner mode. `game/tools/set_dpi_awareness.ps1` (run by `build_release.ps1`) declares the released exe per-monitor aware. Runs from source are still stretched.
+
 ## 3. Art direction
 
 Reference images: [`art/reference/`](../art/reference/) (1× source PNGs) and `previews/` (upscaled).

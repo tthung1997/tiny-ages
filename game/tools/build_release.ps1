@@ -52,6 +52,8 @@ if ($log -match "SCRIPT ERROR|Parse Error|ERROR:") {
 	exit 1
 }
 
+& (Join-Path $PSScriptRoot "set_dpi_awareness.ps1") -Exe $exe
+
 # Zip the exe with what a player and the licences need, inside one folder.
 $stage = Join-Path $build $name
 New-Item -ItemType Directory -Path $stage | Out-Null
