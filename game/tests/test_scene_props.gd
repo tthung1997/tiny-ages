@@ -13,8 +13,9 @@ const PAGE_BUDGET: Dictionary = {-1: 14, 0: 9, 1: 8}
 const PAGE_BUDGET_BY_ERA: Dictionary = {
 	4: {1: 9}, 5: {1: 9}, 6: {1: 9}, 7: {1: 9}, 8: {1: 9}, 9: {-1: 15, 1: 9},
 	10: {-1: 17, 1: 9}, 11: {-1: 19, 1: 9},
+	12: {-1: 21, 1: 9},
 }
-const LAST_ERA: int = VillagerOutfit.INFORMATION_ERA
+const LAST_ERA: int = VillagerOutfit.COMPUTING_ERA
 ## The cave's own dressing shown at once (the pennant).
 const MAX_CAVE_DRESSING: int = 1
 
@@ -432,7 +433,7 @@ func test_communications_adds_one_signal_instrument_and_updates_the_proof_shelf(
 
 
 func test_information_displays_an_opening_choice_until_the_visitor_copy() -> void:
-	var world: WorldState = _empty_world(LAST_ERA)
+	var world: WorldState = _empty_world(VillagerOutfit.INFORMATION_ERA)
 	world.flags[&"path_call_bell"] = true
 	world.achievements.append(&"record_others_can_read")
 	assert_false(SceneProps.is_shown(&"call_bell_plate", world))
@@ -449,6 +450,35 @@ func test_information_displays_an_opening_choice_until_the_visitor_copy() -> voi
 	assert_true(SceneProps.is_shown(&"visitor_copy", world))
 
 
+func test_computing_replaces_the_old_display_and_shows_only_the_chosen_tool() -> void:
+	var world: WorldState = _empty_world(LAST_ERA)
+	world.achievements.append(&"copy_that_can_travel")
+	assert_false(SceneProps.is_shown(&"visitor_copy", world))
+	world.flags[&"path_sorting_rack"] = true
+	assert_true(SceneProps.is_shown(&"sorting_rack", world))
+	assert_false(SceneProps.is_shown(&"tabulator", world))
+	world.flags.clear()
+	world.flags[&"path_tabulator"] = true
+	assert_false(SceneProps.is_shown(&"sorting_rack", world))
+	assert_true(SceneProps.is_shown(&"tabulator", world))
+	assert_false(SceneProps.is_shown(&"bench_check", world))
+	world.achievements.append(&"one_check_twice")
+	assert_true(SceneProps.is_shown(&"bench_check", world))
+	for id: StringName in WorldView.BENCH_PIECES:
+		var main: Texture2D = load(WorldLayout.piece_path(id, LAST_ERA))
+		var alternate: Texture2D = load(WorldLayout.piece_path(StringName("%s_1" % id), LAST_ERA))
+		var first: Image = main.get_image()
+		var second: Image = alternate.get_image()
+		assert_ne(first.get_data(), second.get_data(), String(id))
+		assert_eq(
+			first.get_used_rect(), second.get_used_rect(), "%s stays on the bench" % id
+		)
+		var rect: Rect2i = first.get_used_rect()
+		for x: int in range(rect.position.x, rect.end.x):
+			for y: int in range(rect.position.y, rect.end.y):
+				assert_eq(first.get_pixel(x, y).a, second.get_pixel(x, y).a, String(id))
+
+
 func test_steady_lights_fit_inside_the_skyline_of_the_art_that_carries_them() -> void:
 	for era: int in range(VillagerOutfit.ELECTRICAL_ERA, LAST_ERA + 1):
 		for id: StringName in WorldView.STEADY_GLOW_CARRIERS:
@@ -460,6 +490,7 @@ func test_steady_lights_fit_inside_the_skyline_of_the_art_that_carries_them() ->
 			_assert_light_fits(id, silhouette, era)
 	for id: StringName in [&"static_back", &"building_trading_post"]:
 		_assert_light_fits(id, id, LAST_ERA)
+	_assert_light_fits(&"trial_house", &"trial_house", LAST_ERA)
 
 
 func _assert_light_fits(id: StringName, silhouette: StringName, era: int) -> void:

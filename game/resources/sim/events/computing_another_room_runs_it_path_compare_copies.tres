@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_36hih"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_0toam"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_drbvr"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_eqa38"]
+
+[sub_resource type="Resource" id="Resource_pxvyo"]
+script = ExtResource("2_0toam")
+kind = 1
+key = &"computing_another_room_runs_it_path_compare_copies_1"
+
+[sub_resource type="Resource" id="Resource_hxiv5"]
+script = ExtResource("2_0toam")
+kind = 10
+key = &"another_room_runs_it"
+text = "Another Room Runs It"
+
+[sub_resource type="Resource" id="Resource_s8jec"]
+script = ExtResource("2_0toam")
+text = "The second room ran the check from the copy alone. The old side-by-side habit showed the same card in different groups, and the readers found the wrong tag."
+
+[sub_resource type="Resource" id="Resource_p3k2u"]
+script = ExtResource("1_36hih")
+id = &"computing_another_room_runs_it_path_compare_copies_1"
+label = "Pair the group tallies"
+effects = Array[ExtResource("2_0toam")]([SubResource("Resource_pxvyo"), SubResource("Resource_hxiv5"), SubResource("Resource_s8jec")])
+
+[sub_resource type="Resource" id="Resource_s620u"]
+script = ExtResource("2_0toam")
+kind = 1
+key = &"computing_another_room_runs_it_path_compare_copies_3"
+
+[sub_resource type="Resource" id="Resource_ytoux"]
+script = ExtResource("2_0toam")
+kind = 10
+key = &"another_room_runs_it"
+text = "Another Room Runs It"
+
+[sub_resource type="Resource" id="Resource_5wh0s"]
+script = ExtResource("2_0toam")
+text = "The second readers made their own tally before pairing the copied IDs. One tag named a different room, enough to explain both subtotals."
+
+[sub_resource type="Resource" id="Resource_hrj6i"]
+script = ExtResource("1_36hih")
+id = &"computing_another_room_runs_it_path_compare_copies_3"
+label = "Lay the two sets of cards in ID order"
+effects = Array[ExtResource("2_0toam")]([SubResource("Resource_s620u"), SubResource("Resource_ytoux"), SubResource("Resource_5wh0s")])
+
+[sub_resource type="Resource" id="Resource_q3nem"]
+script = ExtResource("3_drbvr")
+kind = 8
+amount = 12
+
+[sub_resource type="Resource" id="Resource_0ex2a"]
+script = ExtResource("3_drbvr")
+kind = 11
+amount = 234
+
+[sub_resource type="Resource" id="Resource_7k7mk"]
+script = ExtResource("3_drbvr")
+kind = 9
+key = &"another_room_runs_it"
+negate = true
+
+[sub_resource type="Resource" id="Resource_vkssg"]
+script = ExtResource("3_drbvr")
+kind = 9
+key = &"the_count_has_footnotes"
+
+[sub_resource type="Resource" id="Resource_iju57"]
+script = ExtResource("3_drbvr")
+key = &"path_compare_copies"
+
+[resource]
+script = ExtResource("4_eqa38")
+id = &"computing_another_room_runs_it_path_compare_copies"
+title = "Another Room Runs It"
+body = "Someone takes only the copied cards and the instructions to a second room. Their whole count matches, but the room subtotals do not. Where shall they look?"
+category = &"settlement"
+requires = Array[ExtResource("3_drbvr")]([SubResource("Resource_q3nem"), SubResource("Resource_0ex2a"), SubResource("Resource_7k7mk"), SubResource("Resource_vkssg"), SubResource("Resource_iju57")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_36hih")]([SubResource("Resource_p3k2u"), SubResource("Resource_hrj6i")])

@@ -33,7 +33,10 @@ const STEADY_GLOW_CARRIERS: Array[StringName] = [
 	&"reading_lamp", &"workbench_lamp", &"remote_lamp", &"public_reading_room",
 	&"call_bell_plate", &"speaking_line_plate", &"visitors_line_room",
 	&"comparison_shelter", &"copy_pavilion",
+	&"sample_stack_shelter", &"second_bench_room",
 ]
+const BENCH_PIECES: Array[StringName] = [&"sorting_rack", &"tabulator", &"bench_check"]
+const BENCH_FRAME_SECONDS: float = 0.65
 
 var _sim: Simulation
 var _window: DesktopWindow
@@ -68,6 +71,8 @@ var _beacon_clock: float = 0.0
 var _fire_frames: Array[Texture2D] = []
 var _fire_frame: int = 0
 var _fire_clock: float = 0.0
+var _bench_frames: Dictionary[StringName, Texture2D] = {}
+var _bench_clock: float = 0.0
 var _sea: Sprite2D
 var _sea_frames: Array[Texture2D] = []
 var _sea_sets: Array = []
@@ -214,6 +219,7 @@ func setup(sim: Simulation, window: DesktopWindow) -> void:
 		_add_steady_glow(_props[id], additive)
 	_add_steady_glow(_landmark_sources[&"static_back"], additive)
 	_add_steady_glow(_buildings[&"trading_post"], additive)
+	_add_steady_glow(_props[&"trial_house"], additive)
 	for frame: int in WorldLayout.BEACON_FRAMES:
 		_beacon_frames.append(_load_piece(WorldLayout.beacon_frame_name(frame), WorldLayout.ERA_DIRS.size() - 1))
 	_ui.layout(float(WorldLayout.VIEW_SIZE.x))
@@ -461,7 +467,24 @@ func _process(delta: float) -> void:
 	_animate_beacon(delta)
 	_animate_sea(delta)
 	_animate_life(delta)
+	_animate_bench(delta)
 	_update_hover(delta)
+
+
+## The bench's alternate frames keep the same silhouette, so the click region stays still.
+func _animate_bench(delta: float) -> void:
+	if _bench_frames.is_empty() or camera_x() >= 70 or camera_x() <= -WorldLayout.VIEW_SIZE.x:
+		return
+	_bench_clock += delta
+	if _bench_clock < BENCH_FRAME_SECONDS:
+		return
+	_bench_clock = 0.0
+	for id: StringName in BENCH_PIECES:
+		var piece: Sprite2D = _props[id]
+		if piece.visible:
+			var next: Texture2D = _bench_frames[id]
+			_bench_frames[id] = piece.texture
+			piece.texture = next
 
 
 func _notification(what: int) -> void:
@@ -999,6 +1022,11 @@ func _retexture_pieces() -> void:
 			_retexture(group[key])
 	for sprite: Sprite2D in _static_layers:
 		_retexture(sprite)
+	_bench_frames.clear()
+	_bench_clock = 0.0
+	if _art_era >= VillagerOutfit.COMPUTING_ERA:
+		for id: StringName in BENCH_PIECES:
+			_bench_frames[id] = _load_piece(StringName("%s_1" % id), _art_era)
 	for layer: StringName in _lamp_glows:
 		var path: String = WorldLayout.piece_path(layer, _art_era)
 		_lamp_glows[layer].texture = null if path.is_empty() else load(path) as Texture2D

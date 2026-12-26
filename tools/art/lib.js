@@ -202,11 +202,12 @@ function vil(o) {
     var civ = ofit == 'civic', lin = ofit == 'linen' || civ;
     var guild = ofit == 'guild', hood = ofit == 'hood' || guild;
     var show = ofit == 'show_coat', doublet = ofit == 'doublet' || show;
-    var jacket = ofit == 'work_jacket' || ofit == 'rolled_jacket';
+    var benchJacket = ofit == 'bench_jacket', checker = ofit == 'checker_apron';
+    var jacket = ofit == 'work_jacket' || ofit == 'rolled_jacket' || benchJacket || checker;
     var apron = ofit == 'bench_apron', vest = ofit == 'work_vest' || apron;
     var townCoat = ofit == 'town_coat', collared = ofit == 'collared_shirt' || townCoat;
     var cardigan = ofit == 'cardigan', archive = ofit == 'archive_coat';
-    var rolled = ofit == 'work_coat' || ofit == 'rolled_jacket' || apron;
+    var rolled = ofit == 'work_coat' || ofit == 'rolled_jacket' || apron || benchJacket || checker;
     var coat = ofit == 'waistcoat' || ofit == 'work_coat';
     var sole = o.fur ? '#5a4636' : '#4a3224';
     if (field) { legc = SKD; sole = '#c98a6a'; }
@@ -284,6 +285,12 @@ function vil(o) {
       b.rect(bx + 3, bodyTop + 1, 1, bh - 2, cl.trim);
       b.px(bx + 1, bodyTop + 2, cl.trim);
       if (rolled) b.px(bx - 1, bodyTop + ba, cl.trim);
+    }
+    if (checker) {
+      b.rect(bx + 1, bodyTop + 1, 4, bh + 1, cl.coat);
+      b.rect(bx + 1, bodyTop + 1, 1, bh + 1, cl.coatD);
+      b.rect(bx + 2, bodyTop + bh - 2, 3, 2, cl.coatD);
+      b.rect(bx + 2, bodyTop + bh - 2, 3, 1, cl.trim);
     }
     if (vest) {
       b.rect(bx + 2, bodyTop, 2, bh - 1, '#e1d3b2');
@@ -400,7 +407,7 @@ function vil(o) {
       b.rect(bx + bw - 1, bodyTop + 1, 2, fa, archive ? cl.coat : cl.shirt); b.rect(bx + bw - 1, bodyTop + 1 + fa, 2, 1, SK);
       if (field) { b.rect(bx + bw - 1, bodyTop + 2, 2, 1, '#ece0b8'); b.rect(bx + bw - 1, bodyTop + 3, 2, fa - 2, SK); }
       if (brz) b.rect(bx + bw - 1, bodyTop + fa, 2, 1, BRONZE);
-      if (townCoat || cardigan || archive) b.rect(bx + bw - 1, bodyTop + fa, 2, 1, cl.trim);
+      if (townCoat || cardigan || archive || benchJacket || checker) b.rect(bx + bw - 1, bodyTop + fa, 2, 1, cl.trim);
     }
     b.ell(hx - 2, hcy + 1, rx, ry, cl.hairD); // back hair
     if (o.hair == 'long') { b.rect(hx - rx - 2, hcy - 1, 4, ry + 4, cl.hairD); b.rect(hx - rx - 2, hcy - 1, 1, ry + 4, cl.hair); b.rect(hx - rx - 2, hcy + ry + 2, 4, 1, cl.hair); }

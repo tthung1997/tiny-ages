@@ -3,7 +3,7 @@ extends McpTestSuite
 ## piece goes in the free space nearest the hall and keeps it, restricted ground takes only what
 ## belongs there, a full lane hides the lowest rank, and none of it touches the simulation.
 
-const LAST_ERA: int = VillagerOutfit.INFORMATION_ERA
+const LAST_ERA: int = VillagerOutfit.COMPUTING_ERA
 const SAVE_PATH: String = "user://test_lane_save.tres"
 ## The first age each building can stand in (the sim gates them by milestone; the view does not).
 const BUILDING_ERA: Dictionary = {
@@ -226,11 +226,12 @@ func test_communications_keeps_old_slots_and_new_scenery_stays_on_the_home_bank(
 
 
 func test_information_keeps_existing_slots_and_builds_on_the_home_bank() -> void:
+	var information: int = VillagerOutfit.INFORMATION_ERA
 	var communications: int = VillagerOutfit.COMMUNICATIONS_ERA
 	var world: WorldState = _world(communications, false)
 	world.achievements.append_array([&"light_in_another_room", &"visitors_try_the_line"])
 	var before: LaneLayout = LanePlacer.place(world)
-	world.era_order = LAST_ERA
+	world.era_order = information
 	var after: LaneLayout = LanePlacer.place(world)
 	assert_eq(after.starts, before.starts, "An age turn must not move existing pieces")
 	var new_pieces: Array[StringName] = [&"comparison_shelter", &"copy_pavilion"]
@@ -242,7 +243,31 @@ func test_information_keeps_existing_slots_and_builds_on_the_home_bank() -> void
 		assert_true(after.is_placed(id), String(id))
 		assert_true(after.center_x(id) < float(LaneSpaces.RIVER_FROM), String(id))
 	for id: StringName in [&"signal_bench", &"visitors_line_room", &"pattern_shop", &"dispatch_shed"]:
-		assert_eq(WorldLayout.piece_path(id, LAST_ERA), WorldLayout.piece_path(id, communications))
+		assert_eq(WorldLayout.piece_path(id, information), WorldLayout.piece_path(id, communications))
+
+
+func test_computing_redraws_older_pieces_in_place_and_keeps_the_new_rooms_on_dry_land() -> void:
+	var information: int = VillagerOutfit.INFORMATION_ERA
+	var world: WorldState = _world(information, false)
+	world.achievements.append_array([
+		&"a_fair_trial", &"crate_that_finds_its_way", &"two_copies_agree", &"visitor_finds_it",
+	])
+	var before: LaneLayout = LanePlacer.place(world)
+	world.era_order = LAST_ERA
+	var after: LaneLayout = LanePlacer.place(world)
+	assert_eq(after.starts, before.starts)
+	for id: StringName in [&"trial_house", &"dispatch_shed"]:
+		assert_true(before.is_placed(id), String(id))
+		assert_ne(WorldLayout.piece_path(id, LAST_ERA), WorldLayout.piece_path(id, information))
+	for id: StringName in [&"comparison_shelter", &"copy_pavilion", &"public_reading_room"]:
+		assert_eq(WorldLayout.piece_path(id, LAST_ERA), WorldLayout.piece_path(id, information))
+	assert_false(after.is_placed(&"sample_stack_shelter"))
+	assert_false(after.is_placed(&"second_bench_room"))
+	world.achievements.append_array([&"a_stack_we_know", &"another_room_runs_it"])
+	after = LanePlacer.place(world)
+	for id: StringName in [&"sample_stack_shelter", &"second_bench_room"]:
+		assert_true(after.is_placed(id), String(id))
+		assert_true(after.center_x(id) < float(LaneSpaces.RIVER_FROM), String(id))
 
 
 func teardown() -> void:

@@ -46,6 +46,8 @@ func test_each_world_wears_what_it_has_earned() -> void:
 		[10, [&"line_labels_match"], VillagerOutfit.TOWN_COAT],
 		[11, [&"line_labels_match"], VillagerOutfit.CARDIGAN],
 		[11, [&"one_entry_two_room_books"], VillagerOutfit.ARCHIVE_COAT],
+		[12, [&"one_entry_two_room_books"], VillagerOutfit.BENCH_JACKET],
+		[12, [&"a_stack_we_know"], VillagerOutfit.CHECKER_APRON],
 	]
 	for item: Array in cases:
 		var earned: Array[StringName] = []
@@ -81,6 +83,7 @@ func test_the_outfits_get_finer_as_the_world_does() -> void:
 		[9, []], [9, [&"one_room_many_hands"]],
 		[10, []], [10, [&"line_labels_match"]],
 		[11, []], [11, [&"one_entry_two_room_books"]],
+		[12, []], [12, [&"a_stack_we_know"]],
 	]
 	for step: Array in steps:
 		var earned: Array[StringName] = []

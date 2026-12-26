@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_7d0ue"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_mu06j"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_e37wp"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_76gmd"]
+
+[sub_resource type="Resource" id="Resource_er4fr"]
+script = ExtResource("2_mu06j")
+kind = 1
+key = &"computing_the_count_has_footnotes_common_1"
+
+[sub_resource type="Resource" id="Resource_5qymt"]
+script = ExtResource("2_mu06j")
+kind = 10
+key = &"the_count_has_footnotes"
+text = "The Count Has Footnotes"
+
+[sub_resource type="Resource" id="Resource_a2e6f"]
+script = ExtResource("2_mu06j")
+text = "Every room subtotal kept the one-ID rule and the IDs it counted in its margin. A visitor could point to the very cards behind a number."
+
+[sub_resource type="Resource" id="Resource_n6jgu"]
+script = ExtResource("1_7d0ue")
+id = &"computing_the_count_has_footnotes_common_1"
+label = "Put the rule and IDs in the margins"
+effects = Array[ExtResource("2_mu06j")]([SubResource("Resource_er4fr"), SubResource("Resource_5qymt"), SubResource("Resource_a2e6f")])
+
+[sub_resource type="Resource" id="Resource_vbp61"]
+script = ExtResource("2_mu06j")
+kind = 1
+key = &"computing_the_count_has_footnotes_common_3"
+
+[sub_resource type="Resource" id="Resource_fjq1v"]
+script = ExtResource("2_mu06j")
+kind = 10
+key = &"the_count_has_footnotes"
+text = "The Count Has Footnotes"
+
+[sub_resource type="Resource" id="Resource_4qnhg"]
+script = ExtResource("2_mu06j")
+text = "The tally sheet named the rule and listed the IDs in each room group. Readers could follow a subtotal back to its cards."
+
+[sub_resource type="Resource" id="Resource_p3fvk"]
+script = ExtResource("1_7d0ue")
+id = &"computing_the_count_has_footnotes_common_3"
+label = "Leave a separate tally sheet"
+effects = Array[ExtResource("2_mu06j")]([SubResource("Resource_vbp61"), SubResource("Resource_fjq1v"), SubResource("Resource_4qnhg")])
+
+[sub_resource type="Resource" id="Resource_78xhy"]
+script = ExtResource("3_e37wp")
+kind = 8
+amount = 12
+
+[sub_resource type="Resource" id="Resource_wxwqo"]
+script = ExtResource("3_e37wp")
+kind = 11
+amount = 216
+
+[sub_resource type="Resource" id="Resource_ubxsp"]
+script = ExtResource("3_e37wp")
+kind = 9
+key = &"the_count_has_footnotes"
+negate = true
+
+[sub_resource type="Resource" id="Resource_mo3gp"]
+script = ExtResource("3_e37wp")
+kind = 9
+key = &"a_stack_we_know"
+
+[resource]
+script = ExtResource("4_76gmd")
+id = &"computing_the_count_has_footnotes_common"
+title = "The Count Has Footnotes"
+body = "Two totals can match even when different cards went into them. How shall the neighbours show what they counted?"
+category = &"settlement"
+requires = Array[ExtResource("3_e37wp")]([SubResource("Resource_78xhy"), SubResource("Resource_wxwqo"), SubResource("Resource_ubxsp"), SubResource("Resource_mo3gp")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_7d0ue")]([SubResource("Resource_n6jgu"), SubResource("Resource_p3fvk")])

@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_6hy8q"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_l8yb8"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_exufl"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_flipv"]
+
+[sub_resource type="Resource" id="Resource_2l1fo"]
+script = ExtResource("2_l8yb8")
+kind = 1
+key = &"computing_a_stack_we_know_common_1"
+
+[sub_resource type="Resource" id="Resource_2w66p"]
+script = ExtResource("2_l8yb8")
+kind = 10
+key = &"a_stack_we_know"
+text = "A Stack We Know"
+
+[sub_resource type="Resource" id="Resource_nt36k"]
+script = ExtResource("2_l8yb8")
+text = "The tally named the repeat to count once and the corrected card to keep. It went under the string before anyone tried the stack again."
+
+[sub_resource type="Resource" id="Resource_8fg2p"]
+script = ExtResource("1_6hy8q")
+id = &"computing_a_stack_we_know_common_1"
+label = "Tie the expected tally to the stack"
+effects = Array[ExtResource("2_l8yb8")]([SubResource("Resource_2l1fo"), SubResource("Resource_2w66p"), SubResource("Resource_nt36k")])
+
+[sub_resource type="Resource" id="Resource_0f8yl"]
+script = ExtResource("2_l8yb8")
+kind = 1
+key = &"computing_a_stack_we_know_common_3"
+
+[sub_resource type="Resource" id="Resource_cnphd"]
+script = ExtResource("2_l8yb8")
+kind = 10
+key = &"a_stack_we_know"
+text = "A Stack We Know"
+
+[sub_resource type="Resource" id="Resource_asmjx"]
+script = ExtResource("2_l8yb8")
+text = "The pinned tally showed the expected count and named the repeat and the dated correction. The next hand could check its work without asking."
+
+[sub_resource type="Resource" id="Resource_2bdpf"]
+script = ExtResource("1_6hy8q")
+id = &"computing_a_stack_we_know_common_3"
+label = "Pin the expected tally beside it"
+effects = Array[ExtResource("2_l8yb8")]([SubResource("Resource_0f8yl"), SubResource("Resource_cnphd"), SubResource("Resource_asmjx")])
+
+[sub_resource type="Resource" id="Resource_quo4m"]
+script = ExtResource("3_exufl")
+kind = 8
+amount = 12
+
+[sub_resource type="Resource" id="Resource_0fupw"]
+script = ExtResource("3_exufl")
+kind = 11
+amount = 162
+
+[sub_resource type="Resource" id="Resource_k4ycr"]
+script = ExtResource("3_exufl")
+kind = 9
+key = &"a_stack_we_know"
+negate = true
+
+[sub_resource type="Resource" id="Resource_aaexr"]
+script = ExtResource("3_exufl")
+kind = 9
+key = &"every_card_has_a_place"
+
+[resource]
+script = ExtResource("4_flipv")
+id = &"computing_a_stack_we_know_common"
+title = "A Stack We Know"
+body = "The neighbours set aside a little test stack: one ID repeats and another card has a dated correction. How shall someone know if their run got it right?"
+category = &"settlement"
+requires = Array[ExtResource("3_exufl")]([SubResource("Resource_quo4m"), SubResource("Resource_0fupw"), SubResource("Resource_k4ycr"), SubResource("Resource_aaexr")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_6hy8q")]([SubResource("Resource_8fg2p"), SubResource("Resource_2bdpf")])

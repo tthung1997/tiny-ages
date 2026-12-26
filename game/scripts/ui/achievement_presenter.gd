@@ -27,22 +27,24 @@ const ICON_ORDER: Array[StringName] = [
 	&"visitors_try_the_line", &"record_others_can_read",
 	&"two_copies_agree", &"source_with_a_name", &"one_entry_two_room_books",
 	&"correction_keeps_its_date", &"visitor_finds_it", &"copy_that_can_travel",
+	&"one_check_twice", &"every_card_has_a_place", &"a_stack_we_know", &"the_count_has_footnotes",
+	&"another_room_runs_it", &"the_correction_can_travel",
 ]
 const ICONS_PATH: String = "res://assets/ui/achievements.png"
 const CELL: Vector2i = Vector2i(20, 20)
 ## Shown for an achievement with no icon of its own: the cell after the last one in `ICON_ORDER`.
-const GENERIC_ICON: int = 75
+const GENERIC_ICON: int = 81
 ## One-offs and the newest milestones, which are not listed in a later age's gate.
 const EXTRA_AGES: Dictionary[StringName, StringName] = {
 	&"rare_visitor": &"cave",
 	&"the_first_field": &"settled",
 	&"a_place_to_stay": &"settled",
-	&"two_copies_agree": &"information",
-	&"source_with_a_name": &"information",
-	&"one_entry_two_room_books": &"information",
-	&"correction_keeps_its_date": &"information",
-	&"visitor_finds_it": &"information",
-	&"copy_that_can_travel": &"information",
+	&"one_check_twice": &"computing",
+	&"every_card_has_a_place": &"computing",
+	&"a_stack_we_know": &"computing",
+	&"the_count_has_footnotes": &"computing",
+	&"another_room_runs_it": &"computing",
+	&"the_correction_can_travel": &"computing",
 }
 
 
