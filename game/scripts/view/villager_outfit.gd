@@ -27,12 +27,15 @@ const COLLARED_SHIRT: StringName = &"collared_shirt"
 const TOWN_COAT: StringName = &"town_coat"
 const CARDIGAN: StringName = &"cardigan"
 const ARCHIVE_COAT: StringName = &"archive_coat"
+const BENCH_JACKET: StringName = &"bench_jacket"
+const CHECKER_APRON: StringName = &"checker_apron"
 
 ## Every outfit, simplest first: each falls back to the one before it if its art is missing.
 const ORDER: Array[StringName] = [
 	FUR, FIELD, WOVEN, TOWN, BRONZE, CHECKED, IRON, LINEN, CIVIC, HOOD, GUILD, DOUBLET, SHOW_COAT,
 	WAISTCOAT, WORK_COAT, WORK_JACKET, ROLLED_JACKET, WORK_VEST, BENCH_APRON,
 	COLLARED_SHIRT, TOWN_COAT, CARDIGAN, ARCHIVE_COAT,
+	BENCH_JACKET, CHECKER_APRON,
 ]
 
 const SETTLED_ERA: int = 1
@@ -46,6 +49,7 @@ const INDUSTRIAL_ERA: int = 8
 const ELECTRICAL_ERA: int = 9
 const COMMUNICATIONS_ERA: int = 10
 const INFORMATION_ERA: int = 11
+const COMPUTING_ERA: int = 12
 const WOVEN_ACHIEVEMENT: StringName = &"woven_cloth"
 const BRONZE_ACHIEVEMENT: StringName = &"first_casting"
 const IRON_ACHIEVEMENT: StringName = &"first_bloom"
@@ -77,10 +81,13 @@ const DIRS: Dictionary = {
 	TOWN_COAT: "res://assets/world/communications/villagers/town_coat/",
 	CARDIGAN: "res://assets/world/information/villagers/cardigan/",
 	ARCHIVE_COAT: "res://assets/world/information/villagers/archive_coat/",
+	BENCH_JACKET: "res://assets/world/computing/villagers/bench_jacket/",
+	CHECKER_APRON: "res://assets/world/computing/villagers/checker_apron/",
 }
 
 
-## The finest outfit the world has earned: cardigans and archive coats in Information;
+## The finest outfit the world has earned: bench jackets and checker aprons in Computing;
+## cardigans and archive coats in Information;
 ## shirts and coats in Communications;
 ## vests and aprons in Electrical; jackets in Industrial;
 ## long coats in Enlightenment;
@@ -93,6 +100,8 @@ const DIRS: Dictionary = {
 ## the cloth is woven in the Settled Age or later, field clothes from the turn of the Settled Age,
 ## else furs.
 static func for_world(world: WorldState) -> StringName:
+	if world.era_order >= COMPUTING_ERA:
+		return CHECKER_APRON if world.has_achievement(&"a_stack_we_know") else BENCH_JACKET
 	if world.era_order >= INFORMATION_ERA:
 		return ARCHIVE_COAT if world.has_achievement(&"one_entry_two_room_books") else CARDIGAN
 	if world.era_order >= COMMUNICATIONS_ERA:

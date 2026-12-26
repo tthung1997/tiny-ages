@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_7lu0t"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_j1s8h"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_k6tcj"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_ty46i"]
+
+[sub_resource type="Resource" id="Resource_t6s6s"]
+script = ExtResource("2_j1s8h")
+kind = 1
+key = &"computing_every_card_has_a_place_common_1"
+
+[sub_resource type="Resource" id="Resource_2hf3g"]
+script = ExtResource("2_j1s8h")
+kind = 10
+key = &"every_card_has_a_place"
+text = "Every Card Has a Place"
+
+[sub_resource type="Resource" id="Resource_tbdjr"]
+script = ExtResource("2_j1s8h")
+text = "The master card named each field: ID, room and correction date. Both rooms agreed that an empty date meant the record had no correction."
+
+[sub_resource type="Resource" id="Resource_nl57j"]
+script = ExtResource("1_7lu0t")
+id = &"computing_every_card_has_a_place_common_1"
+label = "Leave a labelled master card"
+effects = Array[ExtResource("2_j1s8h")]([SubResource("Resource_t6s6s"), SubResource("Resource_2hf3g"), SubResource("Resource_tbdjr")])
+
+[sub_resource type="Resource" id="Resource_bepnb"]
+script = ExtResource("2_j1s8h")
+kind = 1
+key = &"computing_every_card_has_a_place_common_3"
+
+[sub_resource type="Resource" id="Resource_h4822"]
+script = ExtResource("2_j1s8h")
+kind = 10
+key = &"every_card_has_a_place"
+text = "Every Card Has a Place"
+
+[sub_resource type="Resource" id="Resource_o8xrn"]
+script = ExtResource("2_j1s8h")
+text = "The guide marked the same three spaces on every card. A blank correction date meant no correction in either room."
+
+[sub_resource type="Resource" id="Resource_lp3ye"]
+script = ExtResource("1_7lu0t")
+id = &"computing_every_card_has_a_place_common_3"
+label = "Rule the three spaces on a guide"
+effects = Array[ExtResource("2_j1s8h")]([SubResource("Resource_bepnb"), SubResource("Resource_h4822"), SubResource("Resource_o8xrn")])
+
+[sub_resource type="Resource" id="Resource_c88wd"]
+script = ExtResource("3_k6tcj")
+kind = 8
+amount = 12
+
+[sub_resource type="Resource" id="Resource_hut48"]
+script = ExtResource("3_k6tcj")
+kind = 11
+amount = 108
+
+[sub_resource type="Resource" id="Resource_grwit"]
+script = ExtResource("3_k6tcj")
+kind = 9
+key = &"every_card_has_a_place"
+negate = true
+
+[sub_resource type="Resource" id="Resource_d37ct"]
+script = ExtResource("3_k6tcj")
+kind = 9
+key = &"one_check_twice"
+
+[resource]
+script = ExtResource("4_ty46i")
+id = &"computing_every_card_has_a_place_common"
+title = "Every Card Has a Place"
+body = "Room names turn up in different corners of the cards. How can another hand find the ID, the room and the correction date in the same place every time?"
+category = &"settlement"
+requires = Array[ExtResource("3_k6tcj")]([SubResource("Resource_c88wd"), SubResource("Resource_hut48"), SubResource("Resource_grwit"), SubResource("Resource_d37ct")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_7lu0t")]([SubResource("Resource_nl57j"), SubResource("Resource_lp3ye")])

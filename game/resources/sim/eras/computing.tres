@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EraDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/era_def.gd" id="1_mpi53"]
+
+[resource]
+script = ExtResource("1_mpi53")
+id = &"computing"
+display_name = "Computing Age"
+order = 12
+description = "A whole stack checked twice, with a result another room can explain."
+intro_text = "The visitors brought a stack of checked copies to one workbench. The Counting Hall made room for anyone to try the same check."
+housing = 14
+max_villagers = 14
+food_need_scale = 1.7
+food_yield_scale = 1.7
+wood_yield_scale = 1.5
+required_achievements = Array[StringName]([&"two_copies_agree", &"source_with_a_name", &"one_entry_two_room_books", &"correction_keeps_its_date", &"visitor_finds_it", &"copy_that_can_travel"])
+min_ticks_in_previous_era = 8640
+turn_event = &"how_shall_we_check_the_stack"

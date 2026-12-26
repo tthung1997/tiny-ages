@@ -18,6 +18,7 @@ const INDUSTRIAL: int = 8
 const ELECTRICAL: int = 9
 const COMMUNICATIONS: int = 10
 const INFORMATION: int = 11
+const COMPUTING: int = 12
 ## Game days (72 per real day, see SimConfig) before each Cave Age milestone can happen, so the
 ## five-day age is spread out instead of finished in an afternoon. Fire is not staged: it is the
 ## opening. This is one table so the pace can be retuned in one place.
@@ -334,9 +335,19 @@ func _eras() -> Array[EraDef]:
 	))
 	information.min_ticks_in_previous_era = 8640
 	information.turn_event = &"where_shall_the_books_open"
+	var computing: EraDef = _era(&"computing", "Computing Age", COMPUTING)
+	computing.description = "A whole stack checked twice, with a result another room can explain."
+	computing.intro_text = "The visitors brought a stack of checked copies to one workbench. " \
+			+ "The Counting Hall made room for anyone to try the same check."
+	computing.housing = information.housing
+	computing.required_achievements.assign(INFORMATION_MILESTONES.map(func(spec: Array):
+		return spec[0]
+	))
+	computing.min_ticks_in_previous_era = 8640
+	computing.turn_event = &"how_shall_we_check_the_stack"
 	var eras: Array[EraDef] = [
 		cave, settled, bronze, iron, classical, medieval, renaissance, enlightenment, industrial,
-		electrical, communications, information,
+		electrical, communications, information, computing,
 	]
 	_set_profiles(eras)
 	return eras
@@ -360,6 +371,7 @@ const PROFILES: Array[Dictionary] = [
 	{"id": &"electrical", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
 	{"id": &"communications", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
 	{"id": &"information", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
+	{"id": &"computing", "limit": 14, "need": 1.7, "food": 1.7, "wood": 1.5},
 ]
 
 
@@ -501,6 +513,7 @@ func _events() -> Array[EventDef]:
 	events.append_array(_electrical_events())
 	events.append_array(_communications_events())
 	events.append_array(_information_events())
+	events.append_array(_computing_events())
 	return events
 
 
@@ -9802,6 +9815,132 @@ func _information_events() -> Array[EventDef]:
 		var handoff: StringName = &"records_portable" if spec[0] == &"copy_that_can_travel" else &""
 		for road: Array in spec[6]:
 			events.append(_chapter_road("information", INFORMATION, spec, road, handoff))
+	return events
+
+
+const COMPUTING_MILESTONES: Array[Array] = [
+	[&"one_check_twice", "One Check, Twice", 24, 60, [],
+		"Two runs over the same stack should give the same answer. The neighbours agree to " \
+			+ "count each record ID once. What should stay beside the bench?", [
+		[&"", "Keep the rule on a card",
+			"Twice the neighbours set aside the repeated IDs and counted what remained. " \
+				+ "The rule card stayed with the stack and both runs agreed.",
+			"Keep a worked example",
+			"The neighbours put one counted card and its set-aside twin on a sample sheet. " \
+				+ "Following the sheet twice gave the same count."],
+		[&"path_compare_copies", "Keep the two runs side by side",
+			"The readers used their old comparison table to check two runs of the one-ID rule. " \
+				+ "They left the rule beside the matching counts.",
+			"Lay out the repeated cards separately",
+			"The readers put each repeated card below its twin. Twice they counted only the " \
+				+ "top row, then kept the layout as an example."],
+	]],
+	[&"every_card_has_a_place", "Every Card Has a Place", 72, 108, [&"one_check_twice"],
+		"Room names turn up in different corners of the cards. How can another hand find " \
+			+ "the ID, the room and the correction date in the same place every time?", [
+		[&"", "Leave a labelled master card",
+			"The master card named each field: ID, room and correction date. Both rooms " \
+				+ "agreed that an empty date meant the record had no correction.",
+			"Rule the three spaces on a guide",
+			"The guide marked the same three spaces on every card. A blank correction date " \
+				+ "meant no correction in either room."],
+		[&"path_index_books", "Lay the room index beside a master card",
+			"The keeper used the index headings to make a master card, with named spaces for " \
+				+ "ID, room and correction date, left blank if none.",
+			"Add a card guide to the index",
+			"The index grew a ruled guide: ID first, room next, then the correction date or " \
+				+ "an empty space. The next reader filled out every card the same way."],
+	]],
+	[&"a_stack_we_know", "A Stack We Know", 126, 162, [&"every_card_has_a_place"],
+		"The neighbours set aside a little test stack: one ID repeats and another card has a " \
+			+ "dated correction. How shall someone know if their run got it right?", [
+		[&"", "Tie the expected tally to the stack",
+			"The tally named the repeat to count once and the corrected card to keep. It " \
+				+ "went under the string before anyone tried the stack again.",
+			"Pin the expected tally beside it",
+			"The pinned tally showed the expected count and named the repeat and the dated " \
+				+ "correction. The next hand could check its work without asking."],
+		[&"path_compare_copies", "Keep a checked stack beside the unmarked one",
+			"On the comparison table, a keeper marked the expected tally, the repeat and " \
+				+ "the correction on a spare copy. The unmarked stack stayed ready to try.",
+			"Lay out the expected groups",
+			"The readers counted the groups together, keeping one of the repeated ID and " \
+				+ "the dated correction. A sketch of that layout stayed with the test stack."],
+	]],
+	[&"the_count_has_footnotes", "The Count Has Footnotes", 180, 216, [&"a_stack_we_know"],
+		"Two totals can match even when different cards went into them. How shall the " \
+			+ "neighbours show what they counted?", [
+		[&"", "Put the rule and IDs in the margins",
+			"Every room subtotal kept the one-ID rule and the IDs it counted in its margin. " \
+				+ "A visitor could point to the very cards behind a number.",
+			"Leave a separate tally sheet",
+			"The tally sheet named the rule and listed the IDs in each room group. Readers " \
+				+ "could follow a subtotal back to its cards."],
+		[&"path_index_books", "Index each subtotal",
+			"The keepers gave every subtotal an index line naming the rule and the counted " \
+				+ "IDs. A second reader found the cards without help.",
+			"Give each group a reference slip",
+			"Each slip named the count rule and pointed to the IDs in its group. The old " \
+				+ "index led a visitor from the tally to those cards."],
+	]],
+	[&"another_room_runs_it", "Another Room Runs It", 234, 270, [&"the_count_has_footnotes"],
+		"Someone takes only the copied cards and the instructions to a second room. Their " \
+			+ "whole count matches, but the room subtotals do not. Where shall they look?", [
+		[&"", "Compare the groups side by side",
+			"The second room repeated the check unaided. Laid side by side, the groups " \
+				+ "showed which copied tag had sent a card to the wrong room.",
+			"Trace the IDs behind the subtotals",
+			"The second room followed the same rule without the keeper. The tally traced " \
+				+ "the difference to one ID with a room tag copied wrong."],
+		[&"path_compare_copies", "Pair the group tallies",
+			"The second room ran the check from the copy alone. The old side-by-side habit " \
+				+ "showed the same card in different groups, and the readers found the wrong tag.",
+			"Lay the two sets of cards in ID order",
+			"The second readers made their own tally before pairing the copied IDs. One tag " \
+				+ "named a different room, enough to explain both subtotals."],
+	]],
+	[&"the_correction_can_travel", "The Correction Can Travel", 288, 324, [&"another_room_runs_it"],
+		"Now both rooms know which tag was copied wrong. How can someone new repeat the " \
+			+ "corrected count and still see exactly what changed?", [
+		[&"", "Send a dated correction slip with the stack",
+			"The slip named the changed tag and kept the original tally untouched. The " \
+				+ "corrected result, the rule and the known test stack travelled together.",
+			"Give the rerun its own dated sheet",
+			"The new tally showed the changed tag beside the original run. The instructions " \
+				+ "and known test stack let a stranger repeat it and see why the count shifted."],
+		[&"path_index_books", "Index both runs by date",
+			"One index led from the original run to the dated tag correction and new tally. " \
+				+ "The known test stack and the rule went with both results.",
+			"Add a reference from the corrected tally",
+			"The corrected result pointed to the unchanged first run and named the tag and " \
+				+ "date. The copy included the rule and the known test stack for another hand."],
+	]],
+]
+
+
+func _computing_events() -> Array[EventDef]:
+	var turn: EventDef = _event(
+		&"how_shall_we_check_the_stack", "How shall we check the whole stack?", &"settlement"
+	)
+	turn.body = "A visitor who learned to check a copy has brought a stack of tagged cards. " \
+			+ "If two rooms check the same stack, they should be able to explain any " \
+			+ "difference. What shall we try first at our shared bench?"
+	turn.choices = _choices([
+		_answer(&"path_sorting_rack", "Sort the tagged cards into a rack",
+			"A neighbour lifted a misplaced card from the rack and read its tag aloud. " \
+				+ "Everyone could see which cards belonged together.",
+			[_set_flag(&"path_sorting_rack"), _eff(SimEffect.Kind.ADVANCE_ERA, &"computing")]),
+		_answer(&"path_tabulator", "Count the cards with a mechanical tabulator",
+			"A maker turned the handle twice. The dial stopped at the same number both times, " \
+				+ "though it could not say which card would have caused a difference.",
+			[_set_flag(&"path_tabulator"), _eff(SimEffect.Kind.ADVANCE_ERA, &"computing")]),
+	])
+	var events: Array[EventDef] = [turn]
+	for spec: Array in COMPUTING_MILESTONES:
+		var handoff: StringName = &"checks_repeatable" \
+				if spec[0] == &"the_correction_can_travel" else &""
+		for road: Array in spec[6]:
+			events.append(_chapter_road("computing", COMPUTING, spec, road, handoff))
 	return events
 
 

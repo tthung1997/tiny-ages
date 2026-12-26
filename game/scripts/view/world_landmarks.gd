@@ -20,6 +20,7 @@ const WEST_X: float = 318.0
 const SIGNATURE_NAMES: Array[String] = [
 	"The cave", "Longhouse", "Gatehouse", "Hill-fort hall", "Civic hall", "Stewardship Hall",
 	"Print Hall", "Observatory", "Steam Workshop", "Light House", "Signal House", "Records Hall",
+	"Counting Hall",
 ]
 
 const LANDMARKS: Dictionary = {

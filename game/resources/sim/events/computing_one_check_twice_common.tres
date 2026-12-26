@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_qonp2"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_lqtyf"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_wr4ww"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_ruxkg"]
+
+[sub_resource type="Resource" id="Resource_x5eeb"]
+script = ExtResource("2_lqtyf")
+kind = 1
+key = &"computing_one_check_twice_common_1"
+
+[sub_resource type="Resource" id="Resource_vwjq2"]
+script = ExtResource("2_lqtyf")
+kind = 10
+key = &"one_check_twice"
+text = "One Check, Twice"
+
+[sub_resource type="Resource" id="Resource_nsg07"]
+script = ExtResource("2_lqtyf")
+text = "Twice the neighbours set aside the repeated IDs and counted what remained. The rule card stayed with the stack and both runs agreed."
+
+[sub_resource type="Resource" id="Resource_7vm6y"]
+script = ExtResource("1_qonp2")
+id = &"computing_one_check_twice_common_1"
+label = "Keep the rule on a card"
+effects = Array[ExtResource("2_lqtyf")]([SubResource("Resource_x5eeb"), SubResource("Resource_vwjq2"), SubResource("Resource_nsg07")])
+
+[sub_resource type="Resource" id="Resource_iysr2"]
+script = ExtResource("2_lqtyf")
+kind = 1
+key = &"computing_one_check_twice_common_3"
+
+[sub_resource type="Resource" id="Resource_c6ykj"]
+script = ExtResource("2_lqtyf")
+kind = 10
+key = &"one_check_twice"
+text = "One Check, Twice"
+
+[sub_resource type="Resource" id="Resource_rjdi1"]
+script = ExtResource("2_lqtyf")
+text = "The neighbours put one counted card and its set-aside twin on a sample sheet. Following the sheet twice gave the same count."
+
+[sub_resource type="Resource" id="Resource_mt003"]
+script = ExtResource("1_qonp2")
+id = &"computing_one_check_twice_common_3"
+label = "Keep a worked example"
+effects = Array[ExtResource("2_lqtyf")]([SubResource("Resource_iysr2"), SubResource("Resource_c6ykj"), SubResource("Resource_rjdi1")])
+
+[sub_resource type="Resource" id="Resource_xs4lh"]
+script = ExtResource("3_wr4ww")
+kind = 8
+amount = 12
+
+[sub_resource type="Resource" id="Resource_dhjsu"]
+script = ExtResource("3_wr4ww")
+kind = 11
+amount = 60
+
+[sub_resource type="Resource" id="Resource_m2dyg"]
+script = ExtResource("3_wr4ww")
+kind = 9
+key = &"one_check_twice"
+negate = true
+
+[resource]
+script = ExtResource("4_ruxkg")
+id = &"computing_one_check_twice_common"
+title = "One Check, Twice"
+body = "Two runs over the same stack should give the same answer. The neighbours agree to count each record ID once. What should stay beside the bench?"
+category = &"settlement"
+requires = Array[ExtResource("3_wr4ww")]([SubResource("Resource_xs4lh"), SubResource("Resource_dhjsu"), SubResource("Resource_m2dyg")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_qonp2")]([SubResource("Resource_7vm6y"), SubResource("Resource_mt003")])

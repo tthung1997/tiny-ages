@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/data/choice_def.gd" id="1_iufyd"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_effect.gd" id="2_d265s"]
+[ext_resource type="Script" path="res://scripts/sim/data/sim_condition.gd" id="3_jeumw"]
+[ext_resource type="Script" path="res://scripts/sim/data/event_def.gd" id="4_4ry65"]
+
+[sub_resource type="Resource" id="Resource_wkja5"]
+script = ExtResource("2_d265s")
+kind = 1
+key = &"computing_the_correction_can_travel_path_index_books_1"
+
+[sub_resource type="Resource" id="Resource_7c8xc"]
+script = ExtResource("2_d265s")
+kind = 10
+key = &"the_correction_can_travel"
+text = "The Correction Can Travel"
+
+[sub_resource type="Resource" id="Resource_1uwci"]
+script = ExtResource("2_d265s")
+kind = 1
+key = &"checks_repeatable"
+
+[sub_resource type="Resource" id="Resource_cm044"]
+script = ExtResource("2_d265s")
+text = "One index led from the original run to the dated tag correction and new tally. The known test stack and the rule went with both results."
+
+[sub_resource type="Resource" id="Resource_x5vfm"]
+script = ExtResource("1_iufyd")
+id = &"computing_the_correction_can_travel_path_index_books_1"
+label = "Index both runs by date"
+effects = Array[ExtResource("2_d265s")]([SubResource("Resource_wkja5"), SubResource("Resource_7c8xc"), SubResource("Resource_1uwci"), SubResource("Resource_cm044")])
+
+[sub_resource type="Resource" id="Resource_gvt4b"]
+script = ExtResource("2_d265s")
+kind = 1
+key = &"computing_the_correction_can_travel_path_index_books_3"
+
+[sub_resource type="Resource" id="Resource_kb4tf"]
+script = ExtResource("2_d265s")
+kind = 10
+key = &"the_correction_can_travel"
+text = "The Correction Can Travel"
+
+[sub_resource type="Resource" id="Resource_ghmdq"]
+script = ExtResource("2_d265s")
+kind = 1
+key = &"checks_repeatable"
+
+[sub_resource type="Resource" id="Resource_a0omv"]
+script = ExtResource("2_d265s")
+text = "The corrected result pointed to the unchanged first run and named the tag and date. The copy included the rule and the known test stack for another hand."
+
+[sub_resource type="Resource" id="Resource_rqje5"]
+script = ExtResource("1_iufyd")
+id = &"computing_the_correction_can_travel_path_index_books_3"
+label = "Add a reference from the corrected tally"
+effects = Array[ExtResource("2_d265s")]([SubResource("Resource_gvt4b"), SubResource("Resource_kb4tf"), SubResource("Resource_ghmdq"), SubResource("Resource_a0omv")])
+
+[sub_resource type="Resource" id="Resource_bywl8"]
+script = ExtResource("3_jeumw")
+kind = 8
+amount = 12
+
+[sub_resource type="Resource" id="Resource_5qjq2"]
+script = ExtResource("3_jeumw")
+kind = 11
+amount = 288
+
+[sub_resource type="Resource" id="Resource_c25q7"]
+script = ExtResource("3_jeumw")
+kind = 9
+key = &"the_correction_can_travel"
+negate = true
+
+[sub_resource type="Resource" id="Resource_h0utd"]
+script = ExtResource("3_jeumw")
+kind = 9
+key = &"another_room_runs_it"
+
+[sub_resource type="Resource" id="Resource_irvnq"]
+script = ExtResource("3_jeumw")
+key = &"path_index_books"
+
+[resource]
+script = ExtResource("4_4ry65")
+id = &"computing_the_correction_can_travel_path_index_books"
+title = "The Correction Can Travel"
+body = "Now both rooms know which tag was copied wrong. How can someone new repeat the corrected count and still see exactly what changed?"
+category = &"settlement"
+requires = Array[ExtResource("3_jeumw")]([SubResource("Resource_bywl8"), SubResource("Resource_5qjq2"), SubResource("Resource_c25q7"), SubResource("Resource_h0utd"), SubResource("Resource_irvnq")])
+chance_per_tick = 0.03
+cooldown_ticks = 48
+choices = Array[ExtResource("1_iufyd")]([SubResource("Resource_x5vfm"), SubResource("Resource_rqje5")])

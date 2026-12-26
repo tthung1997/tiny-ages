@@ -679,17 +679,38 @@ const PROPS: Dictionary = {
 	},
 	&"comparison_books": {
 		"name": "Room books laid side by side", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.FLAG, "key": &"path_compare_copies", "from_era": 11,
+		"kind": Kind.FLAG, "key": &"path_compare_copies", "from_era": 11, "until_era": 12,
 		"replaced_by": &"visitor_copy",
 	},
 	&"room_books_index": {
 		"name": "Index to both room books", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.FLAG, "key": &"path_index_books", "from_era": 11, "alt_of": &"comparison_books",
+		"kind": Kind.FLAG, "key": &"path_index_books", "from_era": 11, "until_era": 12,
+		"alt_of": &"comparison_books",
 		"replaced_by": &"visitor_copy",
 	},
 	&"visitor_copy": {
 		"name": "A copy ready to travel", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
-		"kind": Kind.ACHIEVEMENT, "key": &"copy_that_can_travel", "from_era": 11,
+		"kind": Kind.ACHIEVEMENT, "key": &"copy_that_can_travel", "from_era": 11, "until_era": 12,
+	},
+	&"sorting_rack": {
+		"name": "Tagged cards in the sorting rack", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.FLAG, "key": &"path_sorting_rack", "from_era": 12,
+	},
+	&"tabulator": {
+		"name": "Mechanical tabulator", "at_x": 0.0, "z": 65, "place": &"cave_mouth",
+		"kind": Kind.FLAG, "key": &"path_tabulator", "from_era": 12, "alt_of": &"sorting_rack",
+	},
+	&"bench_check": {
+		"name": "Cards being checked against the tally", "at_x": 0.0, "z": 65,
+		"place": &"cave_mouth", "kind": Kind.ACHIEVEMENT, "key": &"one_check_twice", "from_era": 12,
+	},
+	&"sample_stack_shelter": {
+		"name": "Sample-Stack Shelter", "at_x": -384.0, "z": 66, "place": &"west_village",
+		"kind": Kind.ACHIEVEMENT, "key": &"a_stack_we_know", "from_era": 12,
+	},
+	&"second_bench_room": {
+		"name": "Second Bench Room", "at_x": -384.0, "z": 66, "place": &"west_village",
+		"kind": Kind.ACHIEVEMENT, "key": &"another_room_runs_it", "from_era": 12,
 	},
 }
 

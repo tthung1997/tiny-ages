@@ -57,7 +57,7 @@ func test_both_openers_turn_a_legacy_communications_world_at_the_exact_gate() ->
 	assert_ne(journal_lines[0], journal_lines[1], "The two ways in leave distinct memories")
 
 
-func test_both_free_answers_on_each_common_road_keep_the_same_open_ended_progression() -> void:
+func test_both_free_answers_on_each_common_road_leave_the_same_computing_handoff() -> void:
 	for answer: int in 2:
 		var sim: Simulation = SimFixture.new_sim(1, false)
 		sim.advance_era(&"information")
@@ -96,7 +96,8 @@ func test_both_free_answers_on_each_common_road_keep_the_same_open_ended_progres
 			assert_eq(sim.world.has_flag(&"records_portable"), index == MILESTONES.size() - 1)
 		assert_true(sim.world.buildings.is_empty())
 		assert_eq(sim.world.era, &"information")
-		assert_true(sim.content.next_era(sim.world.era_order) == null)
+		var successor: EraDef = sim.content.next_era(sim.world.era_order)
+		assert_true(successor != null and successor.id == &"computing")
 
 
 func test_each_equipment_road_offers_two_free_early_answers_and_the_same_handoff() -> void:

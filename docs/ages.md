@@ -918,9 +918,8 @@ Experience with the earlier call bell or speaking line can bring some forks forw
 also has a free common fork with two answers. Timing and the preceding milestone are the only
 prerequisites on that route; no optional answer, building, stock payment, or crossing is required.
 Decisions wait indefinitely. There is no town-wide network, inbox, notification sound, search chore,
-or upkeep for records. The last fork leaves `records_portable`, a premise for a possible
-**Computing Age** that could compare batches of records. Information remains open-ended: there is no
-gate to that successor.
+or upkeep for records. The last fork leaves `records_portable`, the story premise of the
+[Computing Age](#computing-age), not a requirement for older saves.
 
 The stepped **Records Hall** replaces Signal House in its own footprint, with a large ledger and
 catalog drawers. **Comparison Shelter** shows two tilted books and a coral correction slip;
@@ -936,6 +935,48 @@ shelter, or change `--hour=12` to `--hour=0` for night.
 
 ```powershell
 godot_console --path game -- --new --nosave --manual --mode=window --scale=1 --era=information --fire --hour=12 --build=trading_post --flag=path_compare_copies --earn=light_in_another_room,two_copies_agree,one_entry_two_room_books,visitor_finds_it
+```
+
+## Computing Age
+
+In *How shall we check the whole stack?*, a visitor who learned to check a copy brings tagged
+cards to one shared bench. A sorting rack shows which cards went into each group; a mechanical
+tabulator makes the same count easy to run again, but a total cannot identify a misplaced card.
+The choices leave different journal entries and show different tools at the same bench.
+Neither is needed later. The hidden gate is the six Information milestones and **8,640 ticks**
+in Information, with or without `records_portable`.
+
+| Milestone | Early / common day into Computing | What the rooms keep |
+|---|---:|---|
+| One Check, Twice | 24 / 60 | A rule that counts each record ID once, and two runs that agree. |
+| Every Card Has a Place | 72 / 108 | Consistent fields for the ID, room, and correction date. |
+| A Stack We Know | 126 / 162 | A test stack with a known tally, including a repeat and a dated correction. |
+| The Count Has Footnotes | 180 / 216 | The rule and card IDs behind each room subtotal. |
+| Another Room Runs It | 234 / 270 | An independent rerun that traces a changed subtotal to one copied tag. |
+| The Correction Can Travel | 288 / 324 | The unchanged first run, a dated correction, and a reproducible new result. |
+
+Experience comparing or indexing books in Information can bring some forks forward. Every
+milestone has a common fork with two free answers and no optional choice, building, stock, or
+crossing requirement. Decisions wait indefinitely. There are no programming chores, queues,
+deadlines, upkeep, sounds, or online network. The last fork leaves `checks_repeatable`: a future
+**Automation Age** could take a documented check and apply it to a fresh stack, keeping the evidence
+for a person to review. Computing has no gate out.
+
+The **Counting Hall** replaces Records Hall in its footprint. Three brass counting drums sit
+behind glass in its offset tower. The shared bench shows the rack or tabulator in use, and gains
+checked cards and a tally after the first milestone. The
+**Sample-Stack Shelter** puts the known batch in a wide divided drawer, and the **Second Bench
+Room** shows two tallies together. The **Check Workshop** feeds two card racks into one split tally board that marks a mismatched row.
+It and the **Packet Depot** redraw the Trial House and Copy Dispatch Shed in their existing slots.
+The Information buildings remain. Villagers
+wear rolled-sleeve bench jackets, then ochre checker aprons once the known stack is kept.
+
+To preview at 1×, run from the repository root. Use `--cam=-384` for the west page,
+`--hour=0` for night, or `--flag=path_sorting_rack` for the other bench tool.
+
+```powershell
+$earned = 'a_fair_trial,crate_that_finds_its_way,light_in_another_room,two_copies_agree,visitor_finds_it,copy_that_can_travel,one_check_twice,a_stack_we_know,another_room_runs_it'
+godot_console --path game -- --new --nosave --manual --mode=window --scale=1 --era=computing --fire --season=spring --hour=12 --build=trading_post --flag=path_tabulator "--earn=$earned"
 ```
 
 ## Candidate ages (for reference)
@@ -954,6 +995,7 @@ godot_console --path game -- --new --nosave --manual --mode=window --scale=1 --e
 | 10. Electrical | One shared lamp grows into a connection others can copy ([Electrical Age](#electrical-age)) | Light House, Lamp Works, Public Reading Room, redrawn Trading Post and Potters' Yard |
 | 11. Communications | A reply, a correction, and a record another group can use ([Communications Age](#communications-age)) | Signal House, Signal Bench, Visitors' Line Room, redrawn Fittings Shop and Copy Dispatch Shed |
 | 12. Information | Finding, comparing, and trusting a shared record ([Information Age](#information-age)) | Records Hall, Comparison Shelter, Copy Pavilion, Open Reading Room and Reference Gallery |
+| 13. Computing | Repeating, tracing, and correcting a batch check ([Computing Age](#computing-age)) | Counting Hall, Sample-Stack Shelter, Second Bench Room, Check Workshop and Packet Depot |
 
 Recommended MVP scope: Age 1 in full, Age 2 as the first transition, Age 3 as a horizon only. Not yet confirmed.
 
