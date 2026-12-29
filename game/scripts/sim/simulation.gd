@@ -86,7 +86,7 @@ func gathering_available(resource: StringName) -> bool:
 
 static func gathering_cost_resource(resource: StringName) -> StringName:
 	match resource:
-		&"wood", &"woodland_run":
+		&"wood", &"woodland_run", &"winter_supply":
 			return &"food"
 		&"food", &"hunt":
 			return &"wood"
@@ -100,6 +100,8 @@ func can_start_gathering(resource: StringName) -> bool:
 	if resource == &"flood_debris":
 		return world.weather in [&"rain", &"storm", &"flood"] and gathering_available(resource) \
 			and world.resource_amount(&"wood") >= FLOOD_DEBRIS_WOOD
+	if resource == &"winter_supply" and config.season_at(world.tick) != Season.WINTER:
+		return false
 	var cost_resource: StringName = gathering_cost_resource(resource)
 	return cost_resource != &"" and gathering_available(resource) \
 		and world.resource_amount(cost_resource) >= config.gathering_entry_cost
@@ -115,6 +117,8 @@ func pay_gathering_cost(resource: StringName, rescue: bool = false) -> bool:
 		start_gathering_cooldown(resource)
 		return true
 	world.add_resource(gathering_cost_resource(resource), -config.gathering_entry_cost)
+	if resource == &"winter_supply":
+		start_gathering_cooldown(resource)
 	return true
 
 
@@ -123,6 +127,21 @@ func collect_flood_debris_wood(amount: int) -> void:
 		push_error("Invalid Flood Debris catch: %d" % amount)
 		return
 	world.add_resource(&"wood", amount)
+
+
+## A paid winter run hands in its haul at camp, even if the season turned during the walk.
+func collect_winter_supplies(covered: int, trails: int) -> Vector2i:
+	if covered <= 0 or covered > trails:
+		push_error("Invalid winter supply coverage: %d / %d" % [covered, trails])
+		return Vector2i.ZERO
+	var cap: int = config.winter_supply_wood_cap + config.winter_supply_food_cap
+	var units: int = mini(ceili(float(covered) / config.winter_supply_trails_per_unit), cap)
+	var wood: int = clampi(ceili(units / 2.0), units - config.winter_supply_food_cap,
+		config.winter_supply_wood_cap)
+	var haul: Vector2i = Vector2i(wood, units - wood)
+	world.add_resource(&"wood", haul.x)
+	world.add_resource(&"food", haul.y)
+	return haul
 
 
 func start_gathering_cooldown(resource: StringName) -> void:
@@ -155,7 +174,7 @@ static func _gathering_stock(resource: StringName) -> StringName:
 	match resource:
 		&"hunt":
 			return &"food"
-		&"flood_debris", &"woodland_run":
+		&"flood_debris", &"woodland_run", &"winter_supply":
 			return &"wood"
 	return resource
 

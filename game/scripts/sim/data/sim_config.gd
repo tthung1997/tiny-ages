@@ -47,6 +47,9 @@ extends Resource
 @export_range(1, 10) var hunting_food_reward: int = 4
 @export_range(1, 10) var gathering_entry_cost: int = 2
 @export_range(1, 30) var gathering_cooldown_days: int = 1
+@export_range(1, 10) var winter_supply_wood_cap: int = 3
+@export_range(1, 10) var winter_supply_food_cap: int = 2
+@export_range(1, 10) var winter_supply_trails_per_unit: int = 5
 
 @export_group("Work")
 ## Units of a resource a villager gathers per tick while gathering.

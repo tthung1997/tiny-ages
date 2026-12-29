@@ -54,12 +54,22 @@ placeholder and does not yet follow these decisions; see "What this changes".
     caught piece, so leaving early loses the uncaught wood. Looking costs nothing. Both modes
     start the shared wood cooldown on Begin, and can finish even if the rain clears.
     Try it with `--weather=rain --give=wood:5 --panel=flood_debris`.
+    **The Long Way Home** opens from the snowflake throughout winter, with or without snowfall.
+    Begin costs 2 food and starts the shared wood cooldown. Each map is connected: either every
+    junction has an even number of trails, or exactly two have an odd number. The lit tent marks
+    one random junction for an all-even map and one of the two odd junctions otherwise. Start
+    at any junction. Drag the villager along the trails; each junction you reach locks the trail
+    in both directions. Releasing midway snaps the villager back to the last junction. Bank at camp
+    or keep going. A route with no unused way back brings home nothing. Each five trails walked
+    pays one supply (rounded up), alternating wood and food up to 3 wood and 2 food. Payout is
+    based on the number of trails walked, not the percentage of the map. A paid run can finish
+    after winter ends. Try it with `--season=winter --give=food:2 --panel=winter_supply`.
     Games rest for one settlement day after a reward, a lost fish, a missed toss or a finished run
     (20 real minutes at the default pace, including time away). Fishing and hunting share
     that rest, so they don't give separate food bonuses.
     Opening a game is free, but leaving after starting forfeits the entry cost and any unclaimed
     reward. The wood and food icons brighten and bob when their game is off cooldown and affordable.
-    The menu always offers Stores; the season glyph opens Stores when its game isn't ready.
+    The menu always offers Stores; the season glyph opens Stores when neither seasonal game is ready.
 - **P3 Two rhythms of activity.** Something small every 10-20 real minutes (a speech bubble, a journal
   line, a visitor or an animal) and something meaningful every few hours (a decision). Away or not,
   there is always something to see when the player glances at the strip.
@@ -104,7 +114,8 @@ placeholder and does not yet follow these decisions; see "What this changes".
 - **P12 The strip shows almost nothing, always.** Permanently on screen there are only the wood and
   food gauges (P2), the bulb (when a decision waits), the journal book (with an unread dot), a
   small, quiet **gear** and a small **season glyph** (a sprout, a sun, a leaf or a snowflake).
-  It blinks and opens Flood Debris when ready, or stays quiet and opens Stores, which says
+  It blinks and opens The Long Way Home in winter or Flood Debris in rain when ready,
+  or stays quiet and opens Stores, which says
   "Late spring, rain" in words. Everything
   else is on demand: the gear (or a **right click on the strip**, as a shortcut) opens a short
   menu with the journal, **Villagers** (P11), **Achievements** (everything the group has earned, oldest

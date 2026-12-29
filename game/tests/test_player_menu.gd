@@ -637,6 +637,134 @@ func test_a_hidden_rescue_commits_wood_at_begin_and_leaving_keeps_only_the_catch
 	game.free()
 
 
+func test_winter_supply_traces_one_edge_and_banks_a_partial_haul_at_camp() -> void:
+	var game: GatheringGame = GatheringGame.new()
+	game._autosave = false
+	game.sim = SimFixture.new_sim()
+	game.sim.world.resources[&"food"] = game.sim.config.gathering_entry_cost
+	game.sim.world.resources[&"wood"] = 0
+	game._gathering_rng.seed = 7
+	var panel: PanelHost = game.get("_panel")
+	var icons: StripIcons = game.get("_icons")
+	game.add_child(panel)
+	game.add_child(icons)
+	game.add_child(game.get("_tooltip"))
+	icons.season_pressed.connect(game._on_season_pressed)
+	panel.gathering_start_requested.connect(game._on_gathering_start_requested)
+	panel.gathering_completed.connect(game._on_gathering_completed)
+
+	game._dev_season("winter")
+	game.sim.clear_weather()
+	icons._glyph.pressed.emit()
+	assert_true(panel.shows_gathering(GatheringRound.WINTER_SUPPLY), "No snowfall required")
+	var board: GatheringBoard = panel.get("_gathering_board")
+	var field: WinterSupplyField = board.get("_winter_field")
+	var run: WinterSupplyRound = field.get("_round")
+	assert_false(run.started)
+	assert_eq(game.sim.world.resource_amount(&"food"), game.sim.config.gathering_entry_cost)
+	var begin: Button = board.get("_action")
+	begin.pressed.emit()
+	assert_true(run.started)
+	assert_eq(game.sim.world.resource_amount(&"food"), 0)
+	assert_false(game.sim.gathering_available(GatheringRound.WOOD))
+
+	var neighbor: int = -1
+	for edge: Vector2i in run.trails:
+		if run.camp in [edge.x, edge.y]:
+			neighbor = edge.y if edge.x == run.camp else edge.x
+			break
+	assert_true(neighbor >= 0)
+	var origin: Vector2 = field._at(neighbor)
+	var camp: Vector2 = field._at(run.camp)
+	assert_eq(field._get_tooltip(camp), "Supply Camp")
+	assert_eq(field._get_tooltip(origin), "")
+	var halfway: Vector2 = origin.lerp(camp, 0.5)
+	_winter_press(field, origin, true)
+	_winter_move(field, halfway)
+	_winter_press(field, halfway, false)
+	assert_eq(run.covered, 0, "Releasing midway does not consume the trail")
+	_winter_press(field, origin, true)
+	_winter_move(field, halfway)
+	_winter_move(field, halfway + (camp - origin).normalized().orthogonal() * 14)
+	_winter_move(field, camp)
+	assert_eq(run.covered, 0, "Leaving the trail cannot be used to jump to the next junction")
+	_winter_press(field, camp, false)
+	_winter_press(field, origin, true)
+	_winter_move(field, camp)
+	assert_eq(run.covered, 1, "The stroke locks before the mouse is released")
+	_winter_move(field, origin)
+	_winter_press(field, origin, false)
+	assert_eq(run.current, run.camp)
+	assert_true(run.can_bank(), "Camp can bank without covering the full map")
+	assert_eq(game.sim.world.resource_amount(&"wood"), 0)
+	begin.pressed.emit()
+	assert_eq(game.sim.world.resource_amount(&"wood"), 1)
+	assert_eq(game.sim.world.resource_amount(&"food"), 0)
+	assert_true("1/%d trails. Back at camp.\nBrought home 1 wood." % run.trails.size() in _texts(panel))
+	begin.pressed.emit()
+	assert_eq(game.sim.world.resource_amount(&"wood"), 1, "Cannot bank a second time")
+	panel.close_panel()
+	icons._glyph.pressed.emit()
+	assert_eq(panel.mode(), &"stores", "The winter game goes on cooldown")
+	game.free()
+
+
+func test_winter_drag_can_cross_multiple_junctions_before_releasing() -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7
+	var run: WinterSupplyRound = WinterSupplyRound.new(rng)
+	run.trails.assign([
+		Vector2i(0, 1), Vector2i(1, 2), Vector2i(2, 3), Vector2i(3, 4), Vector2i(0, 4),
+	])
+	run.positions = PackedVector2Array([
+		Vector2(50, 14), Vector2(90, 14), Vector2(130, 14), Vector2(130, 52), Vector2(50, 52),
+	])
+	run.camp = 0
+	var field: WinterSupplyField = WinterSupplyField.new(run, null)
+	field.size = Vector2(320, 64)
+	field.start()
+
+	_winter_press(field, field._at(0), true)
+	_winter_move(field, field._at(2))
+	assert_eq(run.current, 2, "A single mouse motion can pass two junctions")
+	assert_true(run.used(0) and run.used(1))
+	var halfway: Vector2 = field._at(2).lerp(field._at(3), 0.5)
+	_winter_move(field, halfway)
+	assert_eq(field._runner_feet(), halfway, "Villager follows the drag before committing")
+	assert_false(run.used(2))
+	_winter_press(field, halfway, false)
+	assert_eq(run.covered, 2)
+	assert_eq(run.current, 2, "Releasing midway leaves the walker at the last junction")
+	assert_eq(field._runner_feet(), field._at(2), "Villager snaps back to the junction")
+	assert_false(run.used(2))
+	_winter_move(field, field._at(3))
+	assert_eq(run.current, 2, "Hovering after release cannot spend another trail")
+
+	var head: Vector2 = Vector2(0, -13)
+	_winter_press(field, field._at(2) + head, true)
+	for node: int in [3, 4, 0]:
+		_winter_move(field, field._at(node) + head)
+	assert_eq(run.covered, 5, "One held drag can also continue around bends")
+	assert_true(run.finished and run.returned)
+	field.free()
+
+
+func _winter_press(field: WinterSupplyField, at: Vector2, pressed: bool) -> void:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.device = InputEvent.DEVICE_ID_MOUSE
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = at
+	event.pressed = pressed
+	field._gui_input(event)
+
+
+func _winter_move(field: WinterSupplyField, at: Vector2) -> void:
+	var event: InputEventMouseMotion = InputEventMouseMotion.new()
+	event.device = InputEvent.DEVICE_ID_MOUSE
+	event.position = at
+	field._gui_input(event)
+
+
 func _begin_debris_as(game: GatheringGame, begin: Button, rescue: bool) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	for rng_seed: int in 32:

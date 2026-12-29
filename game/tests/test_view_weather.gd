@@ -117,7 +117,7 @@ func test_the_ready_season_game_blinks_without_moving_the_click_region() -> void
 	var regions: Array[Rect2i] = icons.clickable_regions()
 	var tips: Array[String] = []
 	icons.hover_changed.connect(func(text: String, _at: Vector2) -> void: tips.append(text))
-	icons.set_gathering_available(false, false, true)
+	icons.set_gathering_available(false, false, "Flood Debris")
 	var dim: Color = picture.self_modulate
 	icons._glyph.mouse_entered.emit()
 	icons._process(0.8)

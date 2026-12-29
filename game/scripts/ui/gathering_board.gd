@@ -33,6 +33,7 @@ var _action: Button = Button.new()
 var _hunt_field: HuntField
 var _debris_field: FloodDebrisField
 var _woodland_field: WoodlandRunField
+var _winter_field: WinterSupplyField
 var _bobber: Vector2
 var _cast_target: Vector2
 var _fishing: Fishing = Fishing.AIM
@@ -60,7 +61,7 @@ func _init(activity: GatheringRound, entry_cost: int, season: int, runner: Textu
 	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	controls.add_child(_hint)
 	var verb: String = "Start" if _is_wood() or _is_woodland_run() else "Cast"
-	if _is_hunt() or _is_flood_debris():
+	if _is_hunt() or _is_flood_debris() or _is_winter_supply():
 		verb = "Begin"
 	_action.text = verb if _is_flood_debris() else "%s −%d" % [verb, entry_cost]
 	_action.alignment = HORIZONTAL_ALIGNMENT_CENTER if _is_flood_debris() \
@@ -86,6 +87,8 @@ func _init(activity: GatheringRound, entry_cost: int, season: int, runner: Textu
 		_action.pressed.connect(_play_woodland_run)
 	elif _is_hunt() or _is_flood_debris():
 		_action.pressed.connect(_request_begin)
+	elif _is_winter_supply():
+		_action.pressed.connect(_winter_action)
 	else:
 		_action.button_down.connect(_fish_action_down)
 		_action.button_up.connect(_stop_reeling)
@@ -113,6 +116,12 @@ func _init(activity: GatheringRound, entry_cost: int, season: int, runner: Textu
 		_woodland_field.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_woodland_field.trail_finished.connect(_on_round_landed)
 		_woodland_field.wood_gathered.connect(_show_run_count)
+		return
+	if _is_winter_supply():
+		_winter_field = WinterSupplyField.new(_round.winter_supply, runner)
+		_surface.add_child(_winter_field)
+		_winter_field.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_winter_field.route_changed.connect(_update_winter_route)
 		return
 	var backdrop: Control = Control.new()
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -145,8 +154,18 @@ func _notification(what: int) -> void:
 		_stop_reeling()
 
 
-func show_reward(amount: int) -> void:
-	if _is_flood_debris() and _round.flood_debris.rescue:
+func show_reward(amount: int, food: int = 0) -> void:
+	if _is_winter_supply():
+		var run: WinterSupplyRound = _round.winter_supply
+		var tally: String = "%d/%d trails. " % [run.covered, run.trails.size()]
+		if run.returned:
+			var haul: String = "%d wood" % amount
+			if food > 0:
+				haul += " and %d food" % food
+			_hint.text = tally + "Back at camp.\nBrought home %s." % haul
+		else:
+			_hint.text = tally + "No route back to camp.\nNo supplies brought home."
+	elif _is_flood_debris() and _round.flood_debris.rescue:
 		var saved: int = _round.flood_debris.caught
 		_hint.text = "Rescue: %d wood saved, %d lost." % [saved, Simulation.FLOOD_DEBRIS_WOOD - saved]
 	elif _is_woodland_run():
@@ -180,6 +199,8 @@ func set_start_available(available: bool) -> void:
 		if not available and _is_flood_debris():
 			_hint.text = "Needs rain and %d wood.\nThe wood bonus must be ready." \
 				% Simulation.FLOOD_DEBRIS_WOOD
+		elif not available and _is_winter_supply():
+			_hint.text = "Needs winter and enough food.\nThe wood bonus must be ready."
 		elif not available:
 			_hint.text = "Not enough %s to start." % Simulation.gathering_cost_resource(resource())
 		else:
@@ -213,6 +234,10 @@ func start_round(rescue: bool = false) -> void:
 		_action.hide()
 		_show_catch_count(0)
 		_debris_field.start()
+	elif _is_winter_supply():
+		_action.text = "Bank supplies"
+		_winter_field.start()
+		_update_winter_route()
 	else:
 		_action.text = "Hold to reel"
 		_cast_line()
@@ -223,6 +248,8 @@ func awaiting_start() -> bool:
 		return _action.visible
 	if _is_woodland_run():
 		return not _round.woodland_run.started
+	if _is_winter_supply():
+		return not _round.winter_supply.started
 	return not _round.wood_started if _is_wood() else _fishing == Fishing.AIM
 
 
@@ -235,6 +262,8 @@ func _start_hint() -> String:
 	if _is_woodland_run():
 		return "Jump over hazards. Run into tied bundles.\nKeep what you gather, up to %d wood." \
 			% WoodlandRun.WOOD_CAP
+	if _is_winter_supply():
+		return "Start anywhere. Trace each trail once.\nBring your haul back to the camp."
 	return "%ds to split as many logs as you can.\nStrike over the crack." \
 		% GatheringRound.WOOD_ROUND_SECONDS \
 		if _is_wood() else "Press Cast to throw the bait.\nHold to reel once a fish bites."
@@ -254,6 +283,33 @@ func _is_flood_debris() -> bool:
 
 func _is_woodland_run() -> bool:
 	return _round.resource == GatheringRound.WOODLAND_RUN
+
+
+func _is_winter_supply() -> bool:
+	return _round.resource == GatheringRound.WINTER_SUPPLY
+
+
+func _winter_action() -> void:
+	if awaiting_start():
+		start_requested.emit()
+	elif _round.winter_supply.bank():
+		_update_winter_route()
+
+
+func _update_winter_route() -> void:
+	var run: WinterSupplyRound = _round.winter_supply
+	if run.finished:
+		_on_round_landed()
+		return
+	_action.disabled = not run.can_bank()
+	if run.current == WinterSupplyRound.NO_NODE:
+		_hint.text = "Start anywhere. The tent is camp.\nDrag the villager along the trails."
+	elif run.can_bank():
+		_hint.text = "%d/%d trails. Bank here, or keep going." % [run.covered, run.trails.size()]
+	else:
+		_hint.text = "%d/%d trails. Use each trail once.\nReturn to the tent to bank." % [
+			run.covered, run.trails.size(),
+		]
 
 
 func _play_woodland_run() -> void:

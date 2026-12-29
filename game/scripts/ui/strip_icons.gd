@@ -51,7 +51,7 @@ var _food: StockIcon
 var _badge: Label = Label.new()
 var _glyph: TextureButton = TextureButton.new()
 var _glyph_picture: TextureRect = TextureRect.new()
-var _season_game_ready: bool = false
+var _season_game: String = ""
 var _glyph_cell: int = -1
 var _glyph_frames: Array[AtlasTexture] = []
 var _glyph_text: String = ""
@@ -119,12 +119,12 @@ func update_stock(world: WorldState, config: SimConfig) -> void:
 	_food.update_from(world, config)
 
 
-func set_gathering_available(wood: bool, food: bool, seasonal: bool = false) -> void:
+func set_gathering_available(wood: bool, food: bool, seasonal: String = "") -> void:
 	_wood.set_gathering_available(wood)
 	_food.set_gathering_available(food)
-	if _season_game_ready != seasonal:
-		_season_game_ready = seasonal
-		_glyph_picture.self_modulate = StockIcon.READY_DIM if seasonal else GLYPH_QUIET
+	if _season_game != seasonal:
+		_season_game = seasonal
+		_glyph_picture.self_modulate = GLYPH_QUIET if seasonal.is_empty() else StockIcon.READY_DIM
 		_glyph_picture.position.y = 0.0
 		_update_glyph_hover(0.0)
 
@@ -186,7 +186,7 @@ func clickable_regions() -> Array[Rect2i]:
 
 func _process(delta: float) -> void:
 	_update_glyph_hover(delta)
-	if not _bulb.visible and _wood.disabled and _food.disabled and not _season_game_ready:
+	if not _bulb.visible and _wood.disabled and _food.disabled and _season_game.is_empty():
 		return
 	_time += delta
 	var frame: int = int(_time / BLINK_SECONDS) % 2
@@ -196,7 +196,7 @@ func _process(delta: float) -> void:
 		_bulb.position.y = BULB_POSITION.y + bob
 	_wood.show_ready_frame(frame == 1, bob)
 	_food.show_ready_frame(frame == 1, bob)
-	if _season_game_ready:
+	if not _season_game.is_empty():
 		_glyph_picture.self_modulate = StockIcon.READY_BRIGHT if frame == 1 else StockIcon.READY_DIM
 		_glyph_picture.position.y = bob
 
@@ -205,8 +205,8 @@ func _process(delta: float) -> void:
 func _update_glyph_hover(delta: float) -> void:
 	_dwell.advance(delta)
 	var tip: String = _glyph_text if _dwell.is_ready() else ""
-	if not tip.is_empty() and _season_game_ready:
-		tip += " - Flood Debris"
+	if not tip.is_empty() and not _season_game.is_empty():
+		tip += " - " + _season_game
 	if tip == _glyph_tip:
 		return
 	_glyph_tip = tip
