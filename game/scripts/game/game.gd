@@ -23,7 +23,7 @@ extends Node2D
 ##   light) --tide=low|high (then run on to that tide, for the beach) --cam=<camp x> (start with
 ##   the viewport's left edge there: -384..384,
 ##   camp is 0) --panel=decision|journal|away|age|age_bulb|villager|villagers|achievements|menu|
-##   stores|settings|split_log|woodland_run|flood_debris|drift_fishing|spear_toss
+##   stores|settings|split_log|woodland_run|flood_debris|winter_supply|drift_fishing|spear_toss
 ##   (open that panel at
 ##   start) --season=spring|summer|autumn|winter --weather=rain|storm|drought|flood|snow|
 ##   tornado|debris --damaged (look at a season, the weather, broken buildings) --hover=<x>,<y>
@@ -370,10 +370,12 @@ func _toggle_journal() -> void:
 
 
 func _on_season_pressed() -> void:
-	if _panel.shows_gathering(GatheringRound.FLOOD_DEBRIS):
+	if _panel.shows_gathering(GatheringRound.FLOOD_DEBRIS) \
+			or _panel.shows_gathering(GatheringRound.WINTER_SUPPLY):
 		return
-	if sim.can_start_gathering(GatheringRound.FLOOD_DEBRIS):
-		_open_gathering(GatheringRound.FLOOD_DEBRIS)
+	var seasonal: StringName = _available_season_game()
+	if seasonal != &"":
+		_open_gathering(seasonal)
 		return
 	if _panel.mode() == &"stores":
 		_panel.close_panel()
@@ -383,12 +385,21 @@ func _on_season_pressed() -> void:
 
 
 func _refresh_gathering_icons() -> void:
+	var seasonal: StringName = _available_season_game()
 	_icons.set_gathering_available(
 		sim.can_start_gathering(GatheringRound.WOOD),
 		sim.can_start_gathering(GatheringRound.FOOD),
-		sim.can_start_gathering(GatheringRound.FLOOD_DEBRIS)
+		PanelHost.gathering_title(seasonal) if seasonal != &"" else ""
 	)
 	_panel.update_gathering_start(sim)
+
+func _available_season_game() -> StringName:
+	if sim.can_start_gathering(GatheringRound.WINTER_SUPPLY):
+		return GatheringRound.WINTER_SUPPLY
+	if sim.can_start_gathering(GatheringRound.FLOOD_DEBRIS):
+		return GatheringRound.FLOOD_DEBRIS
+	return &""
+
 
 
 func _on_gathering_requested(resource: StringName) -> void:
@@ -422,7 +433,8 @@ func _open_gathering(resource: StringName) -> void:
 		return
 	var activity: GatheringRound = GatheringRound.new(resource, _gathering_rng)
 	var runner: Texture2D
-	if resource == GatheringRound.WOODLAND_RUN and not sim.world.villagers.is_empty():
+	if resource in [GatheringRound.WOODLAND_RUN, GatheringRound.WINTER_SUPPLY] \
+			and not sim.world.villagers.is_empty():
 		var outfit: StringName = VillagerOutfit.for_world(sim.world)
 		var path: String = WorldLayout.villager_sheet_path(sim.world.villagers[0].look, outfit)
 		runner = load(path) as Texture2D
@@ -539,6 +551,15 @@ func _on_gathering_completed(activity: GatheringRound) -> void:
 			score = activity.logs_split
 		GatheringRound.WOODLAND_RUN:
 			score = activity.woodland_run.wood
+		GatheringRound.WINTER_SUPPLY:
+			var run: WinterSupplyRound = activity.winter_supply
+			var haul: Vector2i = Vector2i.ZERO
+			if run.returned:
+				haul = sim.collect_winter_supplies(run.covered, run.trails.size())
+				_refresh_gathering_icons()
+				_save()
+			_panel.finish_gathering(haul.x, haul.y)
+			return
 		GatheringRound.FLOOD_DEBRIS:
 			if not activity.flood_debris.rescue:
 				score = activity.flood_debris.caught
@@ -653,7 +674,7 @@ func _fit_window() -> void:
 
 ## The "while you were away" summary on launch, or a panel chosen by the dev flag --panel=
 ## (decision, journal, away, age, age_bulb, villager, villagers, achievements, menu, stores or
-## settings, split_log, woodland_run, flood_debris, drift_fishing or spear_toss).
+## settings, split_log, woodland_run, flood_debris, winter_supply, drift_fishing or spear_toss).
 func _open_startup_panel(requested: String) -> void:
 	match requested:
 		"decision":
@@ -679,6 +700,8 @@ func _open_startup_panel(requested: String) -> void:
 			_open_gathering(GatheringRound.WOODLAND_RUN)
 		"flood_debris":
 			_open_gathering(GatheringRound.FLOOD_DEBRIS)
+		"winter_supply":
+			_open_gathering(GatheringRound.WINTER_SUPPLY)
 		"drift_fishing":
 			_open_gathering(GatheringRound.FOOD)
 		"spear_toss":

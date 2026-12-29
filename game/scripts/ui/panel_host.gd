@@ -254,7 +254,7 @@ func show_stores(sim: Simulation) -> void:
 func show_gathering(
 	activity: GatheringRound, entry_cost: int, season: int = Season.SUMMER, runner: Texture2D = null
 ) -> void:
-	_begin(&"gathering", _gathering_title(activity.resource))
+	_begin(&"gathering", gathering_title(activity.resource))
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_gathering_board = GatheringBoard.new(activity, entry_cost, season, runner)
 	_gathering_board.set_entry_icon(_gathering_entry_icon())
@@ -285,8 +285,8 @@ func start_gathering(rescue: bool = false) -> void:
 	_gathering_board.start_round(rescue)
 
 
-func finish_gathering(amount: int) -> void:
-	_gathering_board.show_reward(amount)
+func finish_gathering(amount: int, food: int = 0) -> void:
+	_gathering_board.show_reward(amount, food)
 	if is_inside_tree():
 		_primary.grab_focus()
 
@@ -308,7 +308,7 @@ func _on_gathering_fish_lost() -> void:
 			_primary.grab_focus()
 
 
-static func _gathering_title(resource: StringName) -> String:
+static func gathering_title(resource: StringName) -> String:
 	match resource:
 		GatheringRound.HUNT:
 			return "Spear Toss"
@@ -318,6 +318,8 @@ static func _gathering_title(resource: StringName) -> String:
 			return "Woodland Run"
 		GatheringRound.FLOOD_DEBRIS:
 			return "Flood Debris"
+		GatheringRound.WINTER_SUPPLY:
+			return "The Long Way Home"
 	return "Drift Fishing"
 
 

@@ -9,6 +9,7 @@ const FOOD: StringName = &"food"
 const HUNT: StringName = &"hunt"
 const FLOOD_DEBRIS: StringName = &"flood_debris"
 const WOODLAND_RUN: StringName = &"woodland_run"
+const WINTER_SUPPLY: StringName = &"winter_supply"
 const WOOD_ROUND_SECONDS: float = 10.0
 const MISS_SECONDS: float = 1.0
 const WEDGE_TRAVEL: int = 40
@@ -24,6 +25,7 @@ var completed: bool = false
 var hunt: HuntShot
 var flood_debris: FloodDebrisRound
 var woodland_run: WoodlandRun
+var winter_supply: WinterSupplyRound
 var wood_started: bool = false
 var wood_time_left: float = WOOD_ROUND_SECONDS
 var logs_split: int = 0
@@ -55,6 +57,8 @@ func _init(kind: StringName, rng: RandomNumberGenerator) -> void:
 		flood_debris = FloodDebrisRound.new(_rng)
 	elif resource == WOODLAND_RUN:
 		woodland_run = WoodlandRun.new(_rng)
+	elif resource == WINTER_SUPPLY:
+		winter_supply = WinterSupplyRound.new(_rng)
 	else:
 		push_error("Unknown gathering minigame: %s" % resource)
 

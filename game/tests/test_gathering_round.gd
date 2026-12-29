@@ -5,6 +5,106 @@ func suite_name() -> String:
 	return "gathering_round"
 
 
+func test_winter_maps_vary_and_both_types_have_a_complete_route_to_the_camp() -> void:
+	var shapes: Array[String] = []
+	var saw_loop: bool = false
+	var saw_open: bool = false
+	for seed_value: int in 24:
+		var run: WinterSupplyRound = _new_round(GatheringRound.WINTER_SUPPLY, seed_value).winter_supply
+		var odd: Array[int] = []
+		var pass_throughs: int = 0
+		var forks: int = 0
+		for node: int in run.positions.size():
+			var degree: int = run.degree(node)
+			if degree % 2 == 1:
+				odd.append(node)
+			if degree == 2:
+				pass_throughs += 1
+			elif degree > 2:
+				forks += 1
+		assert_true(forks >= pass_throughs, "Maps have at least as many forks as forced stops")
+		assert_true(odd.size() in [0, 2])
+		assert_true(odd.is_empty() or run.camp in odd)
+		assert_true(run.degree(run.camp) > 0)
+		saw_loop = saw_loop or odd.is_empty()
+		saw_open = saw_open or odd.size() == 2
+		var shape: String = str(run.trails)
+		if not shapes.has(shape):
+			shapes.append(shape)
+		var start: int = run.camp
+		if odd.size() == 2:
+			start = odd[1] if odd[0] == run.camp else odd[0]
+		var route: Array[int] = _euler_edges(run.trails, start)
+		run.started = true
+		assert_true(run.choose_start(start))
+		assert_false(run.can_bank(), "Starting at camp pays nothing")
+		for i: int in route.size():
+			var edge: int = route[i]
+			assert_true(run.traverse(edge))
+			assert_false(run.traverse(edge), "Cannot backtrack down a spent edge")
+		assert_eq(run.covered, run.trails.size(), "Every generated trail is reachable")
+		assert_true(run.finished and run.returned)
+		assert_eq(run.current, run.camp)
+		assert_false(run.bank(), "A finished round cannot bank again")
+	assert_true(saw_loop and saw_open)
+	assert_true(shapes.size() > 2, "Maps vary within each topology")
+
+
+func test_an_open_winter_map_can_strand_a_player_who_starts_at_camp() -> void:
+	for seed_value: int in 24:
+		var run: WinterSupplyRound = _new_round(GatheringRound.WINTER_SUPPLY, seed_value).winter_supply
+		if run.degree(run.camp) % 2 == 0:
+			continue
+		var route: Array[int] = _euler_edges(run.trails, run.camp)
+		run.started = true
+		assert_true(run.choose_start(run.camp))
+		for edge: int in route:
+			if run.finished:
+				break
+			assert_true(run.traverse(edge))
+		assert_true(run.finished and not run.returned)
+		assert_false(run.bank())
+		return
+	assert_true(false, "Expected an open winter map")
+
+
+func test_winter_supply_rewards_trail_count_not_map_percentage() -> void:
+	var sim: Simulation = SimFixture.new_sim()
+	var wood_before: int = sim.world.resource_amount(&"wood")
+	var food_before: int = sim.world.resource_amount(&"food")
+	assert_eq(sim.collect_winter_supplies(5, 12), Vector2i(1, 0))
+	assert_eq(sim.collect_winter_supplies(6, 12), Vector2i(1, 1))
+	assert_eq(sim.collect_winter_supplies(12, 12), Vector2i(2, 1))
+	assert_eq(sim.collect_winter_supplies(12, 23), Vector2i(2, 1))
+	assert_eq(sim.collect_winter_supplies(18, 18), Vector2i(2, 2))
+	assert_eq(sim.collect_winter_supplies(20, 23), Vector2i(2, 2))
+	var cap: Vector2i = sim.collect_winter_supplies(21, 23)
+	assert_eq(cap, Vector2i(3, 2))
+	assert_eq(cap.x + cap.y, Simulation.FLOOD_DEBRIS_WOOD)
+	assert_eq(sim.collect_winter_supplies(30, 30), cap)
+	assert_eq(sim.world.resource_amount(&"wood"), wood_before + 16)
+	assert_eq(sim.world.resource_amount(&"food"), food_before + 11)
+
+
+func _euler_edges(trails: Array[Vector2i], start: int) -> Array[int]:
+	var used: Array[int] = []
+	var route: Array[int] = []
+	_walk_euler(trails, start, used, route)
+	route.reverse()
+	return route
+
+
+func _walk_euler(
+	trails: Array[Vector2i], node: int, used: Array[int], route: Array[int]
+) -> void:
+	for i: int in trails.size():
+		var edge: Vector2i = trails[i]
+		if i not in used and (edge.x == node or edge.y == node):
+			used.append(i)
+			_walk_euler(trails, edge.y if edge.x == node else edge.x, used, route)
+			route.append(i)
+
+
 func test_woodland_run_waits_then_stops_on_a_missed_jump() -> void:
 	var run: WoodlandRun = _new_round(GatheringRound.WOODLAND_RUN, 7).woodland_run
 	run.jump()
